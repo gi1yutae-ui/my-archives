@@ -1412,14 +1412,17 @@ function mpUi(box,pv,g){
 const hv={id:null,t:0,au:null,w:0};
 async function pvLookup(g){const q=LK?.preview?pvQuery(g):null;if(!q||!q.track)return null;const k=g.id+'|'+q.track;
   if(pvCache[k]===undefined){try{pvCache[k]=await LK.preview(q)}catch(e){pvCache[k]=null}}return pvCache[k]}
-function hvFade(au,to,ms,then){const from=au.volume,t0=performance.now();clearInterval(au._f);
-  au._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);au.volume=Math.max(0,Math.min(1,from+(to-from)*k*k*(3-2*k)));if(k>=1){clearInterval(au._f);then&&then()}},40)}
+function hvFade(au,to,ms,then,ease){const from=au.volume,t0=performance.now();clearInterval(au._f);
+  au._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=ease==='in'?k*k*k:k*k*(3-2*k);au.volume=Math.max(0,Math.min(1,from+(to-from)*e));if(k>=1){clearInterval(au._f);then&&then()}},40)}
 function hvStop(){clearTimeout(hv.t);hv.t=0;hv.id=null;clearInterval(hv.w);const au=hv.au;hv.au=null;if(au)hvFade(au,0,350,()=>{au.pause();au.removeAttribute('src')})}
 function hvStart(id){hvStop();if(!PLAYER_ON)return;const g=S.items[id];if(!g)return;hv.id=id;
   const here=()=>hv.id===id&&!stk.sel&&$('#pv')?.dataset.id===id&&!document.hidden;
-  hv.t=setTimeout(async()=>{const pv=await pvLookup(g);   // 2초 머문 뒤에만 찾음(훑어 내릴 때 검색을 너무 많이 하지 않게)if(!here()||!pv?.url)return;
-    const au=new Audio(pv.url);au.volume=0;hv.au=au;au.play().then(()=>hvFade(au,mpVol(),1800)).catch(()=>{});
-    hv.w=setInterval(()=>{if(!here())hvStop()},200)},2000)}
+  // 0.4초 머물면 곡을 찾아 두고(훑어 내릴 땐 안 찾음), 1초부터 소리 0에서 아주 천천히 커져 2초쯤 설정 크기(기본 10%)에 닿음 (2026-12-22 사용자)
+  const t1=performance.now();
+  hv.t=setTimeout(async()=>{const pv=await pvLookup(g);if(!here()||!pv?.url)return;
+    await new Promise(r=>setTimeout(r,Math.max(0,1000-(performance.now()-t1))));if(!here())return;
+    const au=new Audio(pv.url);au.volume=0;hv.au=au;au.play().then(()=>hvFade(au,mpVol(),1000,null,'in')).catch(()=>{});
+    hv.w=setInterval(()=>{if(!here())hvStop()},200)},400)}
 async function playerStart(g){hvStop();playerStop();if(!PLAYER_ON||!g)return;
   const box=$('#pick .pk-pl');if(!box)return;const id=g.id;
   const q=LK?.preview?pvQuery(g):null;
