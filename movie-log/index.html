@@ -1023,7 +1023,8 @@ async function infoSearch(title,year,director,ref){
 function bindLookup(){
   const box=$('#lkBox'),go=$('#lkGo'),out=$('#lkOut');if(!box)return;box.hidden=!(SMP||LK);if(LK&&!SMP&&!$('#lkSet')){const sb=document.createElement('button');sb.type='button';sb.id='lkSet';sb.className='lkb';sb.title='자동 채우기 설정(키)';sb.setAttribute('aria-label','자동 채우기 설정');sb.textContent='⚙';sb.style.cssText='padding-left:12px;padding-right:12px';sb.onclick=()=>window.AutoFill?.openSettings();const w=document.createElement('div');w.style.cssText='display:flex;gap:8px;align-items:center;justify-self:start';go.before(w);w.append(go,sb);box.style.gridTemplateColumns='minmax(0,1fr)'}
   const say=t=>{out.textContent=t};
-  const set=(id,v)=>{const el=$('#e_'+id);if(el&&!el.value.trim()&&v!=null&&v!=='')el.value=String(v)};
+  const set=(id,v)=>{const el=$('#e_'+id);if(el&&v!=null&&v!=='')el.value=String(v)};   // 정보 채우기(2026-12-21 사용자 요청): 바깥 정보 칸은 찾은 값으로 새로 덮어씀(최신화). 한글 제목은 빈 칸일 때만, 내가 쓴 칸(점수·한줄평·리뷰 등)은 건드리지 않음
+  const setEmpty=(id,v)=>{const el=$('#e_'+id);if(el&&!el.value.trim()&&v!=null&&v!=='')el.value=String(v)};
   const fill=async(r)=>{
     clearTimeout(acT);acSeq++;out.innerHTML='';
     if(r){if(r.title)$('#e_titleKo').value=r.title;set('titleEn',r.titleEn);set('director',r.director)}
@@ -1032,7 +1033,7 @@ function bindLookup(){
     try{const d=await infoSearch(t,r?.year||'',$('#e_director').value.trim(),r?.ref);
       if(!d||typeof d!=='object')throw new Error('답이 비었어요');
       const str=v=>typeof v==='string'&&v.trim()&&v!=='null'?v.trim():'';
-      if(str(d.titleKo)&&!r)set('titleKo',str(d.titleKo));
+      if(str(d.titleKo)&&!r)setEmpty('titleKo',str(d.titleKo));
       if(str(d.titleEn)&&keyTitle(d.titleEn)!==keyTitle($('#e_titleKo').value))set('titleEn',str(d.titleEn));
       set('director',str(d.director));
       if(/^\d{4}(-\d{2}(-\d{2})?)?$/.test(str(d.releaseDate)))set('releaseDate',str(d.releaseDate));
