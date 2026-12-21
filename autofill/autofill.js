@@ -624,6 +624,48 @@ ${cand.kind === 'track' ? '곡' : '앨범'}: "${out.name}"
       const want = nk(track), hit = rs.find(t => nk(t.name) === want) || rs.find(t => nk(t.name).includes(want) || want.includes(nk(t.name)));
       return hit ? { uri: hit.uri, url: (hit.external_urls || {}).spotify || `https://open.spotify.com/track/${hit.id}`, kind: 'track' } : null;
     },
+    // 미리듣기(2026-12-22): iTunes 30초 미리듣기 주소. 키 없이 됨.
+    // 앨범이면 그 앨범의 수록곡 안에서만 찾아서 리믹스·다른 가수 곡이 잘못 걸리지 않게 함.
+    // {artist, album, track, itunesId} → {url, name, artist, album, cover, store} 또는 null
+    async preview({ artist = '', album = '', track = '', itunesId = '' } = {}) {
+      if (!track) return null;
+      const base = s => nk(String(s || '').replace(/\s*[\(\[（【].*?[\)\]）】]\s*/g, ' ').replace(/\s+-\s+(single|ep)$/i, ''));
+      const wantT = nk(track), wantB = base(track), wantA = nk(artist), extra = /remix|live|instrumental|karaoke|acoustic|ver\.?|version|edit|mix/i;
+      const sameT = n => nk(n) === wantT || (wantB && base(n) === wantB && !(extra.test(n) && !extra.test(track)));
+      const sameA = n => { const a = nk(n); return !!wantA && !!a && (a.includes(wantA) || wantA.includes(a)); };
+      const pick = (songs, needArtist) => {
+        const ok = songs.filter(t => t.wrapperType === 'track' && t.kind === 'song' && t.previewUrl && sameT(t.trackName) && (!needArtist || sameA(t.artistName)));
+        return ok.find(t => nk(t.trackName) === wantT) || ok[0] || null;
+      };
+      const out = t => t && { url: t.previewUrl, name: t.trackName || '', artist: t.artistName || '', album: stripKind(t.collectionName).name, cover: art(t.artworkUrl100, 300), store: t._c || '' };
+      const stores = q => { const c = itCountry(q); return c === 'JP' ? ['JP', 'US'] : ['US', 'JP']; };
+      const get = (path, params, c) => { const u = new URL(IT + path); for (const [k, v] of Object.entries({ ...params, country: c })) u.searchParams.set(k, String(v)); if (c === 'JP') u.searchParams.set('lang', 'ja_jp');   // 일본 스토어는 원어 제목으로
+        const once = () => cached('itp:' + u.search, () => itunes(u));
+        return once().catch(e => e && e.code === 'rate_limited' ? new Promise(r => setTimeout(r, 2000)).then(() => itunes(u)) : Promise.reject(e))   // 너무 자주 부르면 한 번 쉬었다 다시
+          .then(r => (r.results || []).map(x => ({ ...x, _c: c })), () => []); };
+      const wantAl = base(album), sameAl = n => { const b = base(n); return !!b && !!wantAl && (b === wantAl || b.includes(wantAl) || wantAl.includes(b)); };
+      // 1) 앨범 수록곡에서
+      if (album) {
+        const tryAlbum = async (id, c) => pick(await get('/lookup', { id, entity: 'song', limit: 200 }, c), false);
+        if (itunesId) { for (const c of stores(album + track)) { const h = await tryAlbum(itunesId, c); if (h) return out(h); } }
+        for (const c of stores(album + track)) {
+          const rs = await get('/search', { term: `${artist} ${album}`.trim(), media: 'music', entity: 'album', limit: 10 }, c);
+          for (const a of rs.filter(a => sameAl(a.collectionName)).slice(0, 3)) { const h = await tryAlbum(a.collectionId, c); if (h) return out(h); }
+        }
+      }
+      // 2) 곡 검색: 가수 이름이 맞거나(로마자·원어 차이 대비) 앨범 이름이 맞는 것만
+      for (const c of stores(album + track)) {
+        const rs = await get('/search', { term: `${artist} ${track}`.trim(), media: 'music', entity: 'song', limit: 50 }, c);
+        const h = pick(rs.filter(t => sameA(t.artistName) || (album && sameAl(t.collectionName))), false); if (h) return out(h);
+      }
+      // 3) 한국어 곡 제목: 미국 스토어엔 영어 제목으로 올라 있는 경우가 많아서, 곡 제목으로 검색해 같은 앨범에 든 곡이면 인정
+      if (album && hasKo(track)) {
+        const rs = await get('/search', { term: track, media: 'music', entity: 'song', limit: 25 }, 'US');
+        const h = rs.find(t => t.kind === 'song' && t.previewUrl && sameAl(t.collectionName) && !/karaoke|노래방|MR\b|inst/i.test(t.trackName + ' ' + t.artistName));
+        if (h) return out(h);
+      }
+      return null;
+    },
     coverFile
   };
 
