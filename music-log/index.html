@@ -439,7 +439,19 @@ body.wide .pick .pk-tr li{white-space:nowrap}
 .pick .ln{display:flex;align-items:center;gap:12px;margin-top:16px}
 .pick .ol{margin:0;font-size:15.5px;font-weight:700;color:#f0f0f2;line-height:1.45}
 .pick .ftk{margin-top:12px;font-size:14px;color:#a3a3ab}.pick .ftk b{color:#c9b3ff;font-weight:700}
-.pick .pk-pl{margin-top:16px;border-radius:12px;overflow:hidden;min-height:80px}.pick .pk-pl[hidden]{display:none}
+.pick .pk-pl{margin-top:16px;border-radius:12px;overflow:hidden;min-height:72px}.pick .pk-pl[hidden]{display:none}
+.pick .pk-pl iframe{color-scheme:normal;background:transparent;border:0;display:block;border-radius:12px}   /* 다크 화면 위 Spotify 창 모서리 흰색 없앰 */
+/* 미리듣기 재생기(2026-12-22): iTunes 30초 미리듣기, 소리 크기 조절 */
+.mp{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 14px;box-sizing:border-box;background:#18181b;border-radius:12px}
+.mp img{width:60px;height:60px;border-radius:6px;object-fit:cover;flex:none}
+.mp .mpb{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;cursor:pointer;display:grid;place-items:center;padding:0}
+.mp .mpb svg{width:18px;height:18px}
+.mp .mpi{flex:1;min-width:0;display:grid;gap:3px}
+.mp .mpi b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp .mpi span{font-size:12px;color:#a1a1aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp .mpbar{height:3px;background:#3f3f46;border-radius:2px;overflow:hidden;margin-top:4px;cursor:pointer}.mp .mpbar i{display:block;height:100%;width:0;background:#fff}
+.mp .mpv{flex:none;display:flex;align-items:center;gap:6px;color:#a1a1aa}.mp .mpv svg{width:16px;height:16px;cursor:pointer}
+.mp .mpv input{width:60px;accent-color:#fff}
 .pick .bx{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
 .pick .bx a.sp2{display:inline-flex;align-items:center;gap:8px;border:1px solid #1db954;color:#fff;text-decoration:none;border-radius:999px;padding:9px 16px;min-height:44px;font-weight:700;font-size:14px;box-sizing:border-box}
 .pick .bx a.sp2 i{width:20px;height:20px;border-radius:50%;background:var(--spi) center/cover no-repeat}
@@ -968,7 +980,7 @@ function bindLookup(){
         if(name&&d.name&&d.name!==name)$('#e_titleKo').value=d.name;   // 후보의 로마자 제목을 원어 제목으로 바로잡은 경우
         if(d.spotifyUri)editing.ext={...editing.ext,spotifyUri:d.spotifyUri,spotifyUrl:d.spotifyUrl,source:'spotify'};else editing.ext={...editing.ext,source:editing.ext.source||'itunes'};
         if(d.ids?.itunes)editing.ext={...editing.ext,appleMusicId:String(d.ids.itunes)};
-        if(!editing.thumb&&(d.covers||[]).length){const f=await LK.coverFile(d.covers);if(f&&!editing.thumb){editing.thumb=await shrink(f);$('#eth').innerHTML=thumb(editing);const sp2=$('#edrop span');if(sp2)sp2.textContent='커버 바꾸기'}}}
+        if((d.covers||[]).length){const f=await LK.coverFile(d.covers);if(f){editing.thumb=await shrink(f);$('#eth').innerHTML=thumb(editing);const sp2=$('#edrop span');if(sp2)sp2.textContent='커버 바꾸기'}}}
       const set=(id,v)=>{const el=$('#e_'+id);if(el&&v)el.value=v};   // 정보 채우기(2026-12-21 사용자 요청): 바깥 정보 칸은 찾은 값으로 새로 덮어씀(최신화). 제목·아티스트는 예전 규칙대로, 빈 칸일 때만, 내가 쓴 칸(점수·한줄평·리뷰 등)은 건드리지 않음
       if(typeof d.artist==='string'&&d.artist.trim()){const ea=$('#e_artist');
         if(!ea.value.trim()||(ea.value.trim()===autoArtist&&artist))ea.value=d.artist.trim()}
@@ -1369,11 +1381,43 @@ let spApi=null,spCtl=null,spWait=[];
 function spLoad(){if(spApi)return Promise.resolve(spApi);return new Promise(res=>{spWait.push(res);if(spWait.length>1)return;
   window.onSpotifyIframeApiReady=api=>{spApi=api;spWait.forEach(f=>f(api));spWait=[]};
   const sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;document.head.appendChild(sc)})}
-function playerStop(){try{spCtl?.pause?.();spCtl?.destroy?.()}catch(e){}spCtl=null}
-async function playerStart(g){playerStop();const uri=favUri(g);if(!PLAYER_ON||!uri)return;
-  const box=$('#pick .pk-pl');if(!box)return;box.hidden=false;const el=document.createElement('div');box.appendChild(el);
-  try{const api=await spLoad();if(stk.sel!==g.id)return;
-    api.createController(el,{uri,width:'100%',height:80,theme:'dark'},c=>{spCtl=c;try{c.play()}catch(e){}})}catch(e){box.hidden=true}}
+function playerStop(){try{spCtl?.pause?.();spCtl?.destroy?.()}catch(e){}spCtl=null;if(mpAu){try{mpAu.pause()}catch(e){}mpAu.removeAttribute('src');mpAu=null}}
+/* 미리듣기(2026-12-22 사용자: Spotify 미리듣기가 안 되거나 다른 곡, 소리 큼, 멈춤 안 됨, 모서리 흰색)
+   → 사이트에서는 iTunes 30초 미리듣기를 우리 재생기로 틂(앨범이면 그 앨범 수록곡 안에서만 찾음). 소리 크기는 기억함(처음 25%).
+   iTunes에서 못 찾으면 예전처럼 Spotify 창(자동 재생 없이). */
+let mpAu=null;const pvCache={};
+const mpVol=()=>{const v=parseFloat(localStorage.getItem('musiclog.vol'));return v>=0&&v<=1?v:.25};
+const pvQuery=g=>isAlbum(g)?(g.favTrack?{artist:g.artist,album:g.titleKo,track:g.favTrack,itunesId:g.ext?.appleMusicId||''}:null):{artist:g.artist,album:'',track:g.titleKo||g.titleEn};
+const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',
+  vol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>',mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'};
+function mpUi(box,pv,g){
+  box.innerHTML=`<div class="mp"><button type="button" class="mpb" aria-label="재생">${IC.play}</button>
+    <div class="mpi"><b>${esc(pv.name)}</b><span>${esc(pv.artist)} · 30초 미리듣기</span><div class="mpbar"><i></i></div></div>
+    <label class="mpv"><span class="mpm" role="button" aria-label="음소거">${IC.vol}</span><input type="range" min="0" max="1" step="0.05" aria-label="소리 크기"></label></div>`;
+  const au=new Audio();mpAu=au;au.preload='auto';au.src=pv.url;au.volume=mpVol();
+  const btn=box.querySelector('.mpb'),bar=box.querySelector('.mpbar i'),vol=box.querySelector('.mpv input'),mute=box.querySelector('.mpm');
+  vol.value=String(au.volume);
+  const sync=()=>{btn.innerHTML=au.paused?IC.play:IC.pause;btn.setAttribute('aria-label',au.paused?'재생':'멈춤');mute.innerHTML=au.muted||au.volume===0?IC.mute:IC.vol};
+  au.addEventListener('play',sync);au.addEventListener('pause',sync);au.addEventListener('ended',()=>{au.currentTime=0;sync()});
+  au.addEventListener('timeupdate',()=>{bar.style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'});
+  btn.onclick=e=>{e.stopPropagation();if(au.paused)au.play().catch(()=>{});else au.pause()};
+  vol.oninput=e=>{au.volume=+vol.value;au.muted=false;try{localStorage.setItem('musiclog.vol',vol.value)}catch(x){}sync()};
+  mute.onclick=e=>{e.preventDefault();au.muted=!au.muted;sync()};
+  box.querySelector('.mpbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(au.duration)au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration};
+  box.querySelector('.mp').addEventListener('pointerdown',e=>e.stopPropagation());
+  sync();au.play().catch(()=>sync());   // 브라우저가 자동 재생을 막으면 ▶ 버튼으로
+}
+async function playerStart(g){playerStop();if(!PLAYER_ON||!g)return;
+  const box=$('#pick .pk-pl');if(!box)return;const id=g.id;
+  const q=LK?.preview?pvQuery(g):null;
+  if(q&&q.track){const k=id+'|'+q.track;
+    let pv=pvCache[k];if(pv===undefined){try{pv=await LK.preview(q)}catch(e){pv=null}pvCache[k]=pv}
+    if(stk.sel!==id||$('#pick .pk-pl')!==box)return;
+    if(pv&&pv.url){box.hidden=false;mpUi(box,pv,g);return}}
+  const uri=favUri(g);if(!uri)return;
+  box.hidden=false;const el=document.createElement('div');box.appendChild(el);
+  try{const api=await spLoad();if(stk.sel!==id)return;
+    api.createController(el,{uri,width:'100%',height:80,theme:'dark'},c=>{spCtl=c;const f=box.querySelector('iframe');if(f){f.style.colorScheme='normal';f.setAttribute('allowtransparency','true')}})}catch(e){box.hidden=true}}
 function pickInfo(g){
   const p=$('#pick');if(!p)return;
   document.body.classList.toggle('picking',!!g);
@@ -1381,6 +1425,7 @@ function pickInfo(g){
   const same=p.dataset.v&&p.classList.contains('on')&&p.dataset.id===g.id;p.dataset.v=cdSig(g);p.dataset.id=g.id;
   const fx=[`<span class="vb ty"><span>${TY[g.type]}</span></span>`,g.releaseDate?`<span>발매 <b>${esc(fmtD(g.releaseDate))}</b></span>`:'',g.runtime?`<span><b>${rt(g.runtime)}</b></span>`:''].join('');
   const nv=/naver\.com/i.test(g.blog),hasRv=g.oneLiner||g.review.trim();
+  const keepPl=same?p.querySelector('.pk-pl'):null;   // 같은 음반을 다시 그릴 땐 재생기를 그대로 둠(소리는 계속인데 버튼이 사라지던 문제)
   p.innerHTML=`<div class="pkw"><div class="pk-in"><h2>${T(g)}</h2>${g.titleKo&&g.titleEn?`<div class="en">${esc(g.titleEn)}</div>`:''}${g.artist?`<div class="ar">${esc(g.artist)}</div>`:''}
     <div class="fx">${fx}</div>${g.genres.length?`<div class="gn">${g.genres.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
     
@@ -1390,6 +1435,7 @@ function pickInfo(g){
     ${g.tracks.length?`<div class="pk-tr"><h4>수록곡</h4><ol>${trLi(g)}</ol></div>`:''}
     <div class="pk-rv"><h4>나의 감상</h4>${hasRv?`${g.oneLiner?`<h3>${esc(g.oneLiner)}</h3>`:''}<article class="art">${reviewHtml(g.review)}</article>`:`<p class="none">아직 리뷰가 없어요. 편집에서 적을 수 있어요.</p>`}
     ${g.blog?`<a class="blogl" href="${esc(g.blog)}" target="_blank" rel="noopener noreferrer"><i>${nv?'N':'B'}</i>${nv?'네이버 블로그':'블로그'} 리뷰 <span aria-hidden="true">↗</span></a>`:''}</div></div><button type="button" class="pedit" id="pEdit">편집</button>`;
+  if(keepPl)p.querySelector('.pk-pl')?.replaceWith(keepPl);
   {const tr=p.querySelector('.pk-tr');p.style.removeProperty('--trR');if(tr&&innerWidth>=1000)p.style.setProperty('--trR',Math.max(tr.offsetLeft+tr.offsetWidth+48,0)+'px')}   // 수록곡이 길면 감상 칸이 그만큼 오른쪽으로
   if(same)p.classList.add('on');else{requestAnimationFrame(()=>p.classList.add('on'));playerStart(g)}
 }

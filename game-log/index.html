@@ -1219,7 +1219,7 @@ function bindLookup(){
       {let n=num(d.userscore);if(n>10&&n<=100)n=n/10;n=Math.round(n*10)/10;if(n>=0&&n<=10)set('userScore',n)}
       const miss=[!(num(d.metascore)>=0)&&'메타 점수',!(num(d.userscore)>=0)&&'유저 점수'].filter(Boolean);
       const pl=Array.isArray(d.platforms)?d.platforms.map(String).filter(Boolean).join(', '):'';
-      let cov=false;if(LK&&!editing.thumb&&(d.covers||[]).length){say('커버 가져오는 중…');const f=await LK.coverFile(d.covers);if(f&&!editing.thumb){editing.thumb=await shrink(f);$('#eth').innerHTML=thumb(editing);const sp2=$('#edrop span');if(sp2)sp2.textContent='커버 바꾸기';cov=true}}   // 사이트에서만: 스팀 세로 커버
+      let cov=false;if(LK&&(d.covers||[]).length){say('커버 가져오는 중…');const f=await LK.coverFile(d.covers);if(f){editing.thumb=await shrink(f);$('#eth').innerHTML=thumb(editing);const sp2=$('#edrop span');if(sp2)sp2.textContent='커버 바꾸기';cov=true}}   // 사이트에서만(2026-12-22: 이미 있어도 새로 받음): 스팀 세로 커버
       say('채웠어요.'+(pl?` 출시 기기: ${pl}.`:'')+(miss.length?` ${miss.join('·')}는 찾은 곳이 없어 비워 뒀어요.`:'')+(cov?' 커버도 넣었어요. 내가 한 플랫폼은 직접 넣어 주세요.':' 커버와 내가 한 플랫폼은 직접 넣어 주세요.')+' 틀린 곳이 있으면 고쳐 주세요.')}
     catch(e){say(e&&e.code==='bad_key'?e.message+' ⚙ 설정에서 확인해 주세요.':e&&e.code==='not_granted'?'Claude 검색이 허용되지 않았어요.':e&&e.code==='rate_limited'?'잠시 뒤에 다시 해 주세요.':'정보를 찾지 못했어요. 직접 적어 주세요.')}
     finally{go.disabled=false}};
