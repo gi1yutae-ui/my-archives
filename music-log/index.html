@@ -1414,10 +1414,15 @@ async function playerStart(g){playerStop();if(!PLAYER_ON||!g)return;
     let pv=pvCache[k];if(pv===undefined){try{pv=await LK.preview(q)}catch(e){pv=null}pvCache[k]=pv}
     if(stk.sel!==id||$('#pick .pk-pl')!==box)return;
     if(pv&&pv.url){box.hidden=false;mpUi(box,pv,g);return}}
-  const uri=favUri(g);if(!uri)return;
+  // iTunes에 없으면 Spotify: 자주 듣는 곡 링크 → (Spotify 키가 있으면) 그 자리에서 곡 찾기 → 그래도 없으면 앨범 통째로
+  let uri=favUri(g);
+  if(!uri&&q&&LK?.trackSpotify&&window.AutoFill?.status?.().spotify){try{const h=await LK.trackSpotify(g.artist,q.track);if(h)uri=h.uri}catch(e){}
+    if(stk.sel!==id)return;if(uri&&!window.SITE_RO&&isAlbum(g))put({...S.items[id],ext:{...S.items[id].ext,favSpotifyUri:uri,favFor:g.favTrack}},true)}
+  if(!uri&&/^spotify:(album|track):/.test(g.ext?.spotifyUri||''))uri=g.ext.spotifyUri;
+  if(!uri)return;
   box.hidden=false;const el=document.createElement('div');box.appendChild(el);
   try{const api=await spLoad();if(stk.sel!==id)return;
-    api.createController(el,{uri,width:'100%',height:80,theme:'dark'},c=>{spCtl=c;const f=box.querySelector('iframe');if(f){f.style.colorScheme='normal';f.setAttribute('allowtransparency','true')}})}catch(e){box.hidden=true}}
+    api.createController(el,{uri,width:'100%',height:/^spotify:album:/.test(uri)?152:80,theme:'dark'},c=>{spCtl=c;const f=box.querySelector('iframe');if(f){f.style.colorScheme='normal';f.setAttribute('allowtransparency','true')}})}catch(e){box.hidden=true}}
 function pickInfo(g){
   const p=$('#pick');if(!p)return;
   document.body.classList.toggle('picking',!!g);
@@ -1450,11 +1455,11 @@ function select(id){
   const done=()=>{stk.at=setTimeout(()=>st.classList.remove('anim'),800)};
   if(id){   // 빠져나옴 → 앞으로 돌아섬
     stk.closing=false;
-    stk.sel=id;stk.phase='out';st.classList.add('picked');layout();
+    stk.sel=id;stk.phase='out';st.classList.add('picked');layout();window.SiteBack?.open('pick',()=>select(null));   // 뒤로가기 = CD 내려놓기
     stk.pt=setTimeout(()=>{if(stk.sel!==id)return;stk.phase='front';st.classList.add('picked');
       const cs=[...st.querySelectorAll('.cd')],i=cs.findIndex(c=>c.dataset.id===id);if(i>=0){stk.pos=i;addDisc(cs[i])}layout();pickInfo(S.items[id]);done()},300);
   }else if(stk.sel){   // 다시 옆으로 빠졌다가 제자리로 꽂힘
-    stk.closing=true;pickInfo(null);const dc=st.querySelectorAll('.cd.disc-out');st.classList.add('closing');dc.forEach(c=>c.classList.remove('disc-out'));
+    stk.closing=true;window.SiteBack?.done('pick');pickInfo(null);const dc=st.querySelectorAll('.cd.disc-out');st.classList.add('closing');dc.forEach(c=>c.classList.remove('disc-out'));
     const back=()=>{st.querySelectorAll('.dk').forEach(x=>x.remove());st.classList.remove('closing');stk.phase='out';layout();
       stk.pt=setTimeout(()=>{st.classList.remove('picked');stk.sel=null;stk.phase=null;stk.closing=false;pickInfo(null);layout();done()},520)};
     stk.pt=setTimeout(back,dc.length?320:0);

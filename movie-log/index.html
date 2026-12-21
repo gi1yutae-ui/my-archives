@@ -645,7 +645,7 @@ function hinText(g,tab){tab=tab||car.tab||'ov';
     <div class="tb" role="tablist"><button type="button" role="tab" data-htab="ov" aria-selected="${tab!=='rv'||!hasRv}">개요</button>${hasRv?`<button type="button" role="tab" data-htab="rv" aria-selected="${tab==='rv'}">리뷰</button>`:''}</div>
     <div class="bd2">${body}</div>
     <div class="ac"><button type="button" id="hinEdit">편집</button>${g.blog?`<a class="nvb" href="${esc(g.blog)}" target="_blank" rel="noopener noreferrer"><i>${nv?'N':'B'}</i>${nv?'네이버 블로그':'블로그'} 리뷰 ↗</a>`:''}</div>`}
-function heroOpen(id){const f=$('#hero'),h=$('#hin');if(!f||!h)return;car.open=id;car.tab='ov';if(id){h.innerHTML=hinText(S.movies[id]);h.querySelector('.bd2').scrollTop=0}f.classList.toggle('open',!!id);carLayout();if(id)setTimeout(()=>$('#hinX')?.focus({preventScroll:true}),500)}
+function heroOpen(id){const f=$('#hero'),h=$('#hin');if(!f||!h)return;car.open=id;if(id)window.SiteBack?.open('hero',()=>heroOpen(null));else window.SiteBack?.done('hero');car.tab='ov';if(id){h.innerHTML=hinText(S.movies[id]);h.querySelector('.bd2').scrollTop=0}f.classList.toggle('open',!!id);carLayout();if(id)setTimeout(()=>$('#hinX')?.focus({preventScroll:true}),500)}
 const wideHero=()=>innerWidth>=820;
 /* 라이브러리 포스터 펼치기: FLIP으로 포스터를 원래 자리에서 왼쪽 큰 자리로 옮기고 오른쪽에 hinText 정보 */
 const lv={el:null,id:null};
@@ -657,7 +657,7 @@ function libOpen(card){const id=card.dataset.id,g=S.movies[id];if(!g||lv.el)retu
   const gl=GLC[id]||$('#hero')?.style.getPropertyValue('--gl')||'';if(gl)w.style.setProperty('--gl',gl);
   w.innerHTML=`<div class="lvbg"></div><div class="lvp" style="left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;transform:${lvT(r,G)}"><div>${thumb(g)}</div></div>
     <div class="hin" style="--cw:${G.W}px;top:${G.T}px;height:${G.H}px;left:${G.L+G.W+Math.min(64,innerWidth*.04)}px;right:max(5vw,calc(50vw - 640px))">${hinText(g,'ov')}</div>`;
-  document.body.appendChild(w);lv.el=w;card.classList.add('lvh');document.documentElement.style.overflow='hidden';
+  document.body.appendChild(w);lv.el=w;card.classList.add('lvh');window.SiteBack?.open('lib',libClose);document.documentElement.style.overflow='hidden';
   w.querySelector('.lvp').getBoundingClientRect();requestAnimationFrame(()=>{w.classList.add('on');w.querySelector('.lvp').style.transform='none'});
   setTimeout(()=>w.querySelector('.hin .x')?.focus({preventScroll:true}),800);
   w.addEventListener('click',e=>{const t=e.target;
@@ -672,7 +672,7 @@ function libSwap(id,keepTab){const w=lv.el,g=S.movies[id];if(!w||!g)return;const
   if(!same){const n=document.createElement('div');n.innerHTML=thumb(g);n.style.opacity=0;p.appendChild(n);requestAnimationFrame(()=>{n.style.opacity=1});setTimeout(()=>{while(p.children.length>1)p.firstChild.remove()},400)}
   if(GLC[id])w.style.setProperty('--gl',GLC[id]);
   setTimeout(()=>{w.querySelector('.hin').innerHTML=hinText(g,car.tab);w.classList.remove('sw')},same?0:180)}
-function libClose(){const w=lv.el;if(!w)return;lv.el=null;const id=lv.id;lv.id=null;const G=lvGeo(),p=w.querySelector('.lvp');
+function libClose(){const w=lv.el;if(!w)return;lv.el=null;window.SiteBack?.done('lib');const id=lv.id;lv.id=null;const G=lvGeo(),p=w.querySelector('.lvp');
   w.classList.remove('on');const im=lvFrom(id);document.querySelectorAll('.pc.lvh').forEach(c=>c.classList.remove('lvh'));im?.closest('.pc')?.classList.add('lvh');
   setTimeout(()=>{if(im)p.style.transform=lvT(im.getBoundingClientRect(),G);else{p.style.transition='transform .5s,opacity .5s';p.style.opacity=0}},120);
   setTimeout(()=>{im?.closest('.pc')?.classList.remove('lvh');w.remove();document.documentElement.style.overflow=''},900)}
