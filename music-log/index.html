@@ -1414,15 +1414,13 @@ async function pvLookup(g){const q=LK?.preview?pvQuery(g):null;if(!q||!q.track)r
   if(pvCache[k]===undefined){try{pvCache[k]=await LK.preview(q)}catch(e){pvCache[k]=null}}return pvCache[k]}
 function hvFade(au,to,ms,then,ease){const from=au.volume,t0=performance.now();clearInterval(au._f);
   au._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=ease==='in'?k*k*k:k*k*(3-2*k);au.volume=Math.max(0,Math.min(1,from+(to-from)*e));if(k>=1){clearInterval(au._f);then&&then()}},40)}
-function hvStop(){clearTimeout(hv.t);hv.t=0;hv.id=null;clearInterval(hv.w);const au=hv.au;hv.au=null;if(au)hvFade(au,0,350,()=>{au.pause();au.removeAttribute('src')})}
+function hvStop(){clearTimeout(hv.t);hv.t=0;hv.id=null;clearInterval(hv.w);const au=hv.au;hv.au=null;if(au)hvFade(au,0,700,()=>{au.pause();au.removeAttribute('src')})}   // 다른 음반으로 옮기면 앞 곡은 0.7초 동안 줄어들며 새 곡과 살짝 겹침
 function hvStart(id){hvStop();if(!PLAYER_ON)return;const g=S.items[id];if(!g)return;hv.id=id;
   const here=()=>hv.id===id&&!stk.sel&&$('#pv')?.dataset.id===id&&!document.hidden;
-  // 0.4초 머물면 곡을 찾아 두고(훑어 내릴 땐 안 찾음), 1초부터 소리 0에서 아주 천천히 커져 2초쯤 설정 크기(기본 10%)에 닿음 (2026-12-22 사용자)
-  const t1=performance.now();
+  // 거의 바로(0.3초 머물면) 시작, 0.9초 동안 소리 0에서 설정 크기로 (2026-12-22 사용자: 지연 거의 없이, 음반 바꿀 때 툭툭 바뀌지 않게)
   hv.t=setTimeout(async()=>{const pv=await pvLookup(g);if(!here()||!pv?.url)return;
-    await new Promise(r=>setTimeout(r,Math.max(0,1000-(performance.now()-t1))));if(!here())return;
-    const au=new Audio(pv.url);au.volume=0;hv.au=au;au.play().then(()=>hvFade(au,mpVol(),1000,null,'in')).catch(()=>{});
-    hv.w=setInterval(()=>{if(!here())hvStop()},200)},400)}
+    const au=new Audio(pv.url);au.volume=0;hv.au=au;au.play().then(()=>hvFade(au,mpVol(),900)).catch(()=>{});
+    hv.w=setInterval(()=>{if(!here())hvStop()},200)},300)}
 async function playerStart(g){hvStop();playerStop();if(!PLAYER_ON||!g)return;
   const box=$('#pick .pk-pl');if(!box)return;const id=g.id;
   const q=LK?.preview?pvQuery(g):null;
