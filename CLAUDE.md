@@ -2,7 +2,8 @@
 
 - 정적 사이트(빌드 없음). GitHub Pages: main 브랜치 / (root). 주소 https://gi1yutae-ui.github.io/my-archives/
 - 사용자는 한국어, 사이트 초보. 화면 문구·안내는 한국어로 짧게.
-- 기록 저장: Supabase `records` 표(user_id, app, id, data jsonb). RLS로 본인만. 스키마 `supabase/schema.sql`.
+- 기록 저장: Supabase `records` 표(user_id, app, id, data jsonb). RLS: 누구나 주인(site_owner) 기록 읽기, 주인 로그인 때만 쓰기. 스키마 `supabase/schema.sql`.
+- 보기 전용(사용자 결정 2026-12-21): 로그인 안 한 방문자는 `window.SITE_RO=true`, `html.ro` → 편집·추가·삭제 버튼 CSS로 숨김, 앱의 put/del/openEdit/setTier/티어 끌기 시작은 SITE_RO면 바로 return. 새 편집 기능을 만들면 같은 가드를 넣을 것. 로그인은 backup/ 화면에서만(허브 ⚙).
   앱들은 Claude 아티팩트 db API 모양(doc().set/delete, collection().onSnapshot)을 그대로 쓰고, `lib/site.js`가 그 모양을 Supabase로 흉내 냄.
   각 앱 connect()는 `window.claude`(아티팩트) 없으면 `window.Site`를 씀. 그래서 앱 파일은 아티팩트에 다시 올려도 동작함.
 - 기록 스키마를 바꿀 땐 예전 기록 호환 유지(norm()에서 보정). data 칸은 앱의 레코드 JSON 그대로.

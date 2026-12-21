@@ -530,11 +530,11 @@ const inYear=y=>list().filter(g=>y==='ALL'||g.year===y||(y===OLD&&!YEARS.include
 
 /* ---------- persistence ---------- */
 const path=id=>'data/users/'+uidUser+'/'+id;
-async function put(g,quiet){
+async function put(g,quiet){if(window.SITE_RO)return;
   g=norm(g);g.updatedAt=Date.now();S.movies[g.id]=g;saveLocal();
   if(db&&uidUser){try{await db.doc(path(g.id)).set(g)}catch(e){if(!quiet)toast('클라우드 저장 실패: 이 브라우저에는 저장됨')}}
 }
-async function del(id){delete S.movies[id];saveLocal();if(db&&uidUser){try{await db.doc(path(id)).delete()}catch(e){}}}
+async function del(id){if(window.SITE_RO)return;delete S.movies[id];saveLocal();if(db&&uidUser){try{await db.doc(path(id)).delete()}catch(e){}}}
 async function connect(){
   const CL=window.claude?.use?window.claude:window.Site;if(!CL?.use)return;   // 사이트에선 Supabase(lib/site.js)
   try{
@@ -1071,7 +1071,7 @@ JSON 배열로만 답하세요: [{"title":"한국 개봉 제목","titleEn":"원�
         out.append(ul)}catch(e){if(my===acSeq)out.innerHTML=''}},700)};
   $('#e_titleKo').addEventListener('input',ac);
 }
-function openEdit(id){
+function openEdit(id){if(window.SITE_RO)return;
   const g=id?S.movies[id]:norm({year:ui.year==='ALL'||!YEARS.includes(ui.year)?defYear:ui.year,watchDate:ui.year===thisYear?today():'',venueType:'theater'});   // 새 기록은 극장 기본(사용자 요청 2026-12-20)
   editing={...g};const isNew=!id;
   dlg.innerHTML=`<form id="ef" class="vw" autocomplete="off">
@@ -1194,7 +1194,7 @@ function datePicker(inp,onPick){
 function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const sw=Math.min(img.width,img.height*2/3),sh=sw*3/2;const k=Math.min(1,480/sw);const W=Math.max(1,Math.round(sw*k)),H=Math.max(1,Math.round(sh*k));const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,W,H);res(c.toDataURL('image/jpeg',.9));URL.revokeObjectURL(img.src)};img.onerror=()=>res('');img.src=URL.createObjectURL(file)})}
 
 const sigOf=o=>Object.values(o).map(g=>g.id+':'+g.updatedAt+':'+(g.tier||'')+':'+g.tierRank).sort().join('|');
-async function setTier(id,tier,beforeId){
+async function setTier(id,tier,beforeId){if(window.SITE_RO)return;
   const g=S.movies[id];if(!g)return;
   const row=tierSorted(inYear(g.year).filter(x=>x.tier===tier&&x.id!==id));
   let at=beforeId?row.findIndex(x=>x.id===beforeId):-1;if(at<0)at=row.length;
@@ -1309,7 +1309,7 @@ const onPM=e=>{if(!drag||(drag.touch&&!drag.on))return;e.preventDefault();queueM
 const onPU=()=>drag&&endDrag(false);
 const onPC=()=>{if(!drag||(drag.touch&&drag.on))return;endDrag(true)};
 addEventListener('touchend',()=>{if(drag?.touch)endDrag(!drag.on)});addEventListener('touchcancel',()=>{if(drag?.touch)endDrag(true)});
-app.addEventListener('pointerdown',e=>{const c=e.target.closest('.tc');if(!c||e.button>0)return;
+app.addEventListener('pointerdown',e=>{if(window.SITE_RO)return;const c=e.target.closest('.tc');if(!c||e.button>0)return;
   drag={id:c.dataset.id,card:c,x0:e.clientX,y0:e.clientY,on:false,touch:e.pointerType!=='mouse'};
   if(drag.touch){const d0=drag;d0.lt=setTimeout(()=>{if(drag===d0){startDrag();navigator.vibrate?.(15)}},220)}else e.preventDefault();
   addEventListener('pointermove',onPM,{passive:false});addEventListener('pointerup',onPU);addEventListener('pointercancel',onPC)});

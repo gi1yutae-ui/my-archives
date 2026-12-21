@@ -567,11 +567,11 @@ const isAlbum=g=>g.type==='album'||g.type==='ep';
 
 /* ---------- persistence ---------- */
 const path=id=>'data/users/'+uidUser+'/'+id;
-async function put(g,quiet){
+async function put(g,quiet){if(window.SITE_RO)return;
   g=norm(g);g.updatedAt=Date.now();S.items[g.id]=g;saveLocal();
   if(db&&uidUser){try{await db.doc(path(g.id)).set(g)}catch(e){if(!quiet)toast('클라우드 저장 실패: 이 브라우저에는 저장됨')}}
 }
-async function del(id){delete S.items[id];saveLocal();if(db&&uidUser){try{await db.doc(path(id)).delete()}catch(e){}}}
+async function del(id){if(window.SITE_RO)return;delete S.items[id];saveLocal();if(db&&uidUser){try{await db.doc(path(id)).delete()}catch(e){}}}
 async function connect(){
   initLookup();   // 사이트에서도 자동 채우기 켜기 (Claude 밖이면 initLookup이 AutoFill을 씀)
   const CL=window.claude?.use?window.claude:window.Site;if(!CL?.use)return;   // 사이트에선 Supabase(lib/site.js)
@@ -1056,7 +1056,7 @@ function openView(id){
   $('#mDel').onclick=()=>{const b=$('#mDel');if(b.dataset.c){del(id);if(stk.sel===id)stk.sel=null;dlg.close();render();toast('삭제했어요')}else{b.dataset.c=1;b.textContent='정말 삭제할까요?'}};
 }
 function srcOpts(st,cur){const ps=SOURCES[st]||[];const ex=cur&&!ps.includes(cur)?[cur]:[];return `<option value="">${st?'선택':'들은 곳 구분부터'}</option>`+[...ps,...ex].map(v=>`<option ${v===cur?'selected':''}>${esc(v)}</option>`).join('')+(st?'<option value="__own">직접 입력…</option>':'')}
-function openEdit(id){
+function openEdit(id){if(window.SITE_RO)return;
   const g=id?S.items[id]:norm({type:ui.mode==='single'?'single':'album',year:ui.yf||(ui.year==='ALL'||!YEARS.includes(ui.year)?defYear:ui.year)});
   editing={...g};const isNew=!id;
   dlg.innerHTML=`<form id="ef" class="vw" autocomplete="off">

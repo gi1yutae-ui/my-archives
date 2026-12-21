@@ -590,11 +590,11 @@ const inYear=y=>list().filter(g=>y==='ALL'||g.year===y||(y===OLD&&!YEARS.include
 
 /* ---------- persistence ---------- */
 let pendingW=0;
-async function put(g,quiet){
+async function put(g,quiet){if(window.SITE_RO)return;
   g=norm(g);g.updatedAt=Date.now();S.games[g.id]=g;saveLocal();
   if(db&&uidUser){try{await db.doc('data/users/'+uidUser+'/'+g.id).set(g)}catch(e){if(!quiet)toast('클라우드 저장 실패: 이 브라우저에는 저장됨')}}
 }
-async function del(id){
+async function del(id){if(window.SITE_RO)return;
   delete S.games[id];saveLocal();
   if(db&&uidUser){try{await db.doc('data/users/'+uidUser+'/'+id).delete()}catch(e){}}
 }
@@ -1244,7 +1244,7 @@ JSON 배열로만 답하세요: [{"title":"한국 정식 제목(없으면 원제
         out.append(ul)}catch(e){if(my===acSeq)out.innerHTML=''}},700)};
   $('#e_titleKo').addEventListener('input',ac);
 }
-function openEdit(id){
+function openEdit(id){if(window.SITE_RO)return;
   const g=id?S.games[id]:norm({year:ui.year==='ALL'||!YEARS.includes(ui.year)?String(new Date().getFullYear()):ui.year,startDate:ui.year===String(new Date().getFullYear())?today():'',ending:'진행중',tier:'P'});   // 새 게임은 티어 '진행중'에서 시작
   editing={...g};
   const isNew=!id;
@@ -1358,7 +1358,7 @@ function shrink(file){return new Promise(res=>{const img=new Image();img.onload=
 
 /* tier change shared by drag & drop and modal */
 const sigOf=o=>Object.values(o).map(g=>g.id+':'+g.updatedAt+':'+(g.tier||'')+':'+g.tierRank).sort().join('|');
-async function setTier(id,tier,beforeId){
+async function setTier(id,tier,beforeId){if(window.SITE_RO)return;
   const g=S.games[id];if(!g)return;
   const row=tierSorted(inYear(g.year).filter(x=>x.tier===tier&&x.id!==id));
   let at=beforeId?row.findIndex(x=>x.id===beforeId):-1;if(at<0)at=row.length;
@@ -1497,7 +1497,7 @@ const onPM=e=>{if(!drag)return;if(drag.touch&&!drag.on)return;e.preventDefault()
 const onPU=()=>drag&&endDrag(false);
 const onPC=()=>{if(!drag||(drag.touch&&drag.on))return;endDrag(true)};
 addEventListener('touchend',()=>{if(drag?.touch)endDrag(!drag.on)});addEventListener('touchcancel',()=>{if(drag?.touch)endDrag(true)});
-app.addEventListener('pointerdown',e=>{
+app.addEventListener('pointerdown',e=>{if(window.SITE_RO)return;
   const c=e.target.closest('.tc');if(!c||e.button>0)return;
   drag={id:c.dataset.id,card:c,x0:e.clientX,y0:e.clientY,on:false,touch:e.pointerType!=='mouse'};
   if(drag.touch){const d0=drag;d0.lt=setTimeout(()=>{if(drag===d0){startDrag();navigator.vibrate?.(15)}},220)}
