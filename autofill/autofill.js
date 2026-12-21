@@ -621,7 +621,9 @@ ${cand.kind === 'track' ? '곡' : '앨범'}: "${out.name}"
       if (!keys().spotifyId) return null;
       const r = await sp(`/search?type=track&market=KR&limit=10&q=${encodeURIComponent(`${artist || ''} ${track}`.trim())}`);
       const rs = ((r && r.tracks && r.tracks.items) || []).filter(Boolean);
-      const want = nk(track), hit = rs.find(t => nk(t.name) === want) || rs.find(t => nk(t.name).includes(want) || want.includes(nk(t.name)));
+      const want = nk(track), wa = nk(artist), byA = t => !wa || (t.artists || []).some(a => { const n = nk(a.name); return n && (n.includes(wa) || wa.includes(n)); });
+      const extra = /remix|live|instrumental|karaoke|sped up|slowed/i, okX = t => !(extra.test(t.name) && !extra.test(track));   // 남의 리믹스 등이 걸리지 않게
+      const hit = rs.find(t => nk(t.name) === want && byA(t)) || rs.find(t => nk(t.name) === want && okX(t)) || rs.find(t => byA(t) && okX(t) && (nk(t.name).includes(want) || want.includes(nk(t.name))));
       return hit ? { uri: hit.uri, url: (hit.external_urls || {}).spotify || `https://open.spotify.com/track/${hit.id}`, kind: 'track' } : null;
     },
     // 미리듣기(2026-12-22): iTunes 30초 미리듣기 주소. 키 없이 됨.
