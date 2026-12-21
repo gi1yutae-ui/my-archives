@@ -958,7 +958,7 @@ function bindLookup(){
   const fill=async(name,artist,kind,sp)=>{
     if(name)$('#e_titleKo').value=name;if(artist)$('#e_artist').value=artist;
     const autoArtist=$('#e_artist').value.trim();   // 자동으로 넣은 아티스트 (웹 검색 답의 표기 규칙이 이기게)
-    if(sp&&sp.uri){editing.ext={...editing.ext,spotifyUri:sp.uri,spotifyUrl:sp.url,source:'spotify'};const er=$('#e_runtime');if(sp.ms&&sp.kind==='track'&&er&&!er.value.trim())er.value=rtEdit(rtParse(sp.ms/60000))}
+    if(sp&&sp.uri){editing.ext={...editing.ext,spotifyUri:sp.uri,spotifyUrl:sp.url,source:'spotify'};const er=$('#e_runtime');if(sp.ms&&sp.kind==='track'&&er)er.value=rtEdit(rtParse(sp.ms/60000))}
     if(kind==='track'&&isAlbum(editing))$('#ety [data-ty="track"]')?.click();
     if(!SMP&&!LK){say('Spotify 정보를 채웠어요.');return}
     say('발매일·수록곡 찾는 중…');go.disabled=true;
@@ -969,7 +969,7 @@ function bindLookup(){
         if(d.spotifyUri)editing.ext={...editing.ext,spotifyUri:d.spotifyUri,spotifyUrl:d.spotifyUrl,source:'spotify'};else editing.ext={...editing.ext,source:editing.ext.source||'itunes'};
         if(d.ids?.itunes)editing.ext={...editing.ext,appleMusicId:String(d.ids.itunes)};
         if(!editing.thumb&&(d.covers||[]).length){const f=await LK.coverFile(d.covers);if(f&&!editing.thumb){editing.thumb=await shrink(f);$('#eth').innerHTML=thumb(editing);const sp2=$('#edrop span');if(sp2)sp2.textContent='커버 바꾸기'}}}
-      const set=(id,v)=>{const el=$('#e_'+id);if(el&&!el.value.trim()&&v)el.value=v};
+      const set=(id,v)=>{const el=$('#e_'+id);if(el&&v)el.value=v};   // 정보 채우기(2026-12-21 사용자 요청): 바깥 정보 칸은 찾은 값으로 새로 덮어씀(최신화). 제목·아티스트는 예전 규칙대로, 빈 칸일 때만, 내가 쓴 칸(점수·한줄평·리뷰 등)은 건드리지 않음
       if(typeof d.artist==='string'&&d.artist.trim()){const ea=$('#e_artist');
         if(!ea.value.trim()||(ea.value.trim()===autoArtist&&artist))ea.value=d.artist.trim()}
       if(typeof d.titleEn==='string'&&keyTitle(d.titleEn)!==keyTitle($('#e_titleKo').value)&&needTr($('#e_titleKo').value)&&/[가-힣]/.test(d.titleEn))set('titleEn',d.titleEn.trim());
@@ -978,7 +978,8 @@ function bindLookup(){
       {const m=rtParse(d.duration)??rtParse(+d.totalMinutes);if(m)set('runtime',rtEdit(m))}
       const tr=Array.isArray(d.tracks)?d.tracks.map(x=>String(typeof x==='object'&&x?x.title||'':x).trim()).filter(Boolean).slice(0,60):[];
       const trk=Array.isArray(d.tracksKo)?d.tracksKo:[];
-      if(tr.length){set('tracks',tr.map((t,i)=>{const k=String(trk[i]||'').trim();return k&&needTr(t)&&/[가-힣]/.test(k)&&k!==t?`${t} | ${k}`:t}).join('\n'))}
+      if(tr.length){const old={};for(const l of $('#e_tracks').value.split('\n')){const m=/^(.*?)\s+\|\s+(.+)$/.exec(l.trim());if(m)old[m[1].trim()]=m[2].trim()}   // 예전에 적힌 한국어 번역(곡 | 번역)은 같은 곡이면 살림
+        set('tracks',tr.map((t,i)=>{const k=String(trk[i]||'').trim()||old[t]||'';return k&&needTr(t)&&/[가-힣]/.test(k)&&k!==t?`${t} | ${k}`:t}).join('\n'))}
       const ty={album:'album',ep:'ep',single:'single',track:'track'}[d.type];if(ty&&ty!==editing.type&&!(kind==='album'&&ty==='track')&&!(kind==='track'&&(ty==='album'||ty==='ep')))$(`#ety [data-ty="${ty}"]`)?.click();
       say('채웠어요. 틀린 곳이 있으면 고쳐 주세요.')}
     catch(e){say(e&&e.code==='bad_key'?e.message+' ⚙ 설정에서 확인해 주세요.':e&&e.code==='not_granted'?'Claude 검색이 허용되지 않았어요.':e&&e.code==='rate_limited'?'잠시 뒤에 다시 해 주세요.':'발매일·수록곡은 찾지 못했어요. 직접 적어 주세요.')}
