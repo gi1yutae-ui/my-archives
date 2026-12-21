@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>window.SITE_APP='backup'</script>
+<script src="../lib/config.js"></script>
+<script src="../lib/supabase.js"></script>
+<script src="../lib/site.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>계정·백업 · My Playlist</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0b0b0c;color:#f4f4f5;font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:28px 20px 60px}
+a{color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.top a{text-decoration:none;opacity:.7}.top a:hover{opacity:1}
+h1{font:900 26px/1.1 system-ui,sans-serif;font-style:italic;margin:0}
+h2{font-size:16px;margin:30px 0 10px}
+p{color:#b4b4bb;line-height:1.6;margin:6px 0}
+.box{border:1px solid #2a2a2e;border-radius:8px;padding:16px;background:#121214}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,.btn{font:inherit;font-weight:700;font-size:15px;padding:10px 14px;border:1px solid #3a3a40;border-radius:6px;background:#1b1b1e;color:inherit;cursor:pointer}
+button.main{background:#f4f4f5;color:#0b0b0c;border-color:#f4f4f5}
+button:disabled{opacity:.5;cursor:wait}
+table{width:100%;border-collapse:collapse;margin-top:4px}
+td{padding:8px 4px;border-bottom:1px solid #222}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#log{white-space:pre-wrap;font-size:14px;color:#d4d4d8;margin-top:12px}
+.off{padding:18px;border:1px dashed #444;border-radius:8px}
+input{font:inherit;font-size:16px;padding:12px 14px;border:1px solid #333;border-radius:6px;background:#0b0b0c;color:inherit}
+input:focus{outline:2px solid #e10c04;outline-offset:1px}
+.err{color:#ff6b6b;min-height:1.2em;margin:0}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>계정·백업</h1><a href="../">← My Playlist</a></div>
+
+  <div id="off" class="off" hidden>
+    <p>아직 Supabase 설정 전이에요(lib/config.js가 비어 있음). 설정이 끝나면 이 화면에서 기록을 옮길 수 있어요.</p>
+  </div>
+
+  <form id="login" class="box" hidden autocomplete="on">
+    <p style="margin-top:0">사이트 주인만 로그인해서 기록을 고칠 수 있어요. 로그인하지 않으면 보기만 돼요.</p>
+    <div style="display:grid;gap:10px;margin-top:12px">
+      <input name="email" type="email" placeholder="이메일" autocomplete="username" required>
+      <input name="password" type="password" placeholder="비밀번호" autocomplete="current-password" required>
+      <button class="main" type="submit">로그인</button>
+      <p class="err" id="err" aria-live="polite"></p>
+    </div>
+  </form>
+
+  <div id="on" hidden>
+    <div class="box row" style="justify-content:space-between">
+      <span id="who">…</span>
+      <button id="out">로그아웃</button>
+    </div>
+
+    <h2>저장된 기록</h2>
+    <div class="box">
+      <table><tbody id="counts">
+        <tr><td>게임</td><td data-app="game">…</td></tr>
+        <tr><td>영화</td><td data-app="movie">…</td></tr>
+        <tr><td>음악</td><td data-app="music">…</td></tr>
+      </tbody></table>
+    </div>
+
+    <h2>백업 파일 가져오기</h2>
+    <div class="box">
+      <p>game-backup.json · movie-backup.json · music-backup.json 같은 백업 파일을 한 번에 여러 개 골라도 돼요.
+         같은 기록이 이미 있으면 파일 내용으로 덮어쓰고, 지우지는 않아요.</p>
+      <div class="row" style="margin-top:10px">
+        <input id="file" type="file" accept=".json,application/json" multiple hidden>
+        <button class="main" id="pick">파일 고르기</button>
+      </div>
+      <div id="log"></div>
+    </div>
+
+    <h2>내보내기</h2>
+    <div class="box">
+      <p>지금 저장된 기록을 백업 파일로 내려받아요. 가끔 받아 두면 안심이에요.</p>
+      <div class="row" style="margin-top:10px">
+        <button data-exp="game">게임</button><button data-exp="movie">영화</button><button data-exp="music">음악</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const NAMES={game:'게임',movie:'영화',music:'음악'};
+  if(!window.Site){$('#off').hidden=false;return}
+  const sb=Site.client;
+  const log=m=>{$('#log').textContent+=m+'\n'};
+
+  async function counts(){
+    for(const app of Object.keys(NAMES)){
+      const {count,error}=await sb.from('records').select('id',{count:'exact',head:true}).eq('app',app);
+      document.querySelector(`[data-app="${app}"]`).textContent=error?'읽기 실패':count+'개';
+    }
+  }
+
+  // 백업 파일 모양 → [{app, items}] (이 사이트 백업, 앱의 브라우저 저장 모양 둘 다 받음)
+  const appOfId=id=>/^g_/.test(id)?'game':/^m_/.test(id)?'movie':/^[as]_/.test(id)?'music':null;
+  function parse(obj,fname){
+    let items=null,app=obj&&obj.app;
+    if(Array.isArray(obj))items=obj;
+    else if(obj&&Array.isArray(obj.items))items=obj.items;
+    else if(obj&&obj.games)items=Object.values(obj.games),app='game';
+    else if(obj&&obj.movies)items=Object.values(obj.movies),app='movie';
+    else if(obj&&obj.items&&typeof obj.items==='object')items=Object.values(obj.items),app='music';
+    if(!items)throw new Error('기록 목록을 찾지 못했어요');
+    items=items.filter(x=>x&&typeof x==='object'&&x.id);
+    const groups={};
+    for(const it of items){
+      const a=NAMES[app]?app:appOfId(it.id)||(/game/i.test(fname)?'game':/movie/i.test(fname)?'movie':/music/i.test(fname)?'music':null);
+      if(!a)continue;(groups[a]||=[]).push(it);
+    }
+    return groups;
+  }
+
+  async function importFiles(files){
+    $('#log').textContent='';$('#pick').disabled=true;
+    const uid=Site.user.id;
+    try{
+      for(const f of files){
+        let groups;
+        try{groups=parse(JSON.parse(await f.text()),f.name)}catch(e){log(`✕ ${f.name}: ${e.message}`);continue}
+        for(const [app,items] of Object.entries(groups)){
+          let ok=0;
+          for(let i=0;i<items.length;i+=10){
+            const rows=items.slice(i,i+10).map(it=>({user_id:uid,app,id:String(it.id),data:it,updated_at:new Date().toISOString()}));
+            const {error}=await sb.from('records').upsert(rows);
+            if(error){log(`✕ ${f.name} (${NAMES[app]}): ${error.message}`);break}
+            ok+=rows.length;
+          }
+          log(`✓ ${f.name}: ${NAMES[app]} ${ok}/${items.length}개 옮김`);
+        }
+      }
+      // 각 앱이 이 브라우저에 남겨 둔 예전 사본은 지워서 새로 받게 함
+      ['gamelog.v1','movielog.v1','musiclog.v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+    }finally{$('#pick').disabled=false;counts()}
+  }
+
+  async function exportApp(app){
+    const all=[];
+    for(let from=0;;from+=500){
+      const {data,error}=await sb.from('records').select('data').eq('app',app).order('id').range(from,from+499);
+      if(error){alert('내보내기 실패: '+error.message);return}
+      all.push(...data.map(r=>r.data));if(data.length<500)break;
+    }
+    const d=new Date(),stamp=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+    const blob=new Blob([JSON.stringify({app,source:'my-archives',exportedAt:Date.now(),items:all})],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${app}-backup-${stamp}.json`;
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  }
+
+  function show(u){
+    $('#on').hidden=!u;$('#login').hidden=!!u;
+    if(u){$('#who').textContent=(u.email||'로그인됨')+' · 편집 가능';counts()}
+    else{const f=$('#login');try{f.email.value=localStorage.getItem('site.email')||''}catch(e){}}
+  }
+  Site.ready.then(show);
+  $('#login').addEventListener('submit',async e=>{
+    e.preventDefault();const f=e.target,btn=f.querySelector('button');$('#err').textContent='';btn.disabled=true;
+    const email=f.email.value.trim(),err=await Site.signIn(email,f.password.value);btn.disabled=false;
+    if(err){$('#err').textContent=/invalid/i.test(err.message)?'이메일이나 비밀번호가 맞지 않아요.':'로그인하지 못했어요: '+err.message;return}
+    try{localStorage.setItem('site.email',email)}catch(e){}f.password.value='';show(Site.user);
+  });
+  $('#out').onclick=async()=>{await Site.signOut();show(null)};
+  $('#pick').onclick=()=>$('#file').click();
+  $('#file').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importFiles(fs)};
+  document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>exportApp(b.dataset.exp));
+})();
+</script>
+</body>
+</html>

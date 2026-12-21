@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자동 채우기 시험판</title>
+<script src="autofill.js"></script>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#0b0b0b;color:#eee;font:14px/1.5 system-ui,-apple-system,"Pretendard",sans-serif}
+  main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:#999;margin:0 0 18px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .chip{padding:3px 10px;border-radius:99px;border:1px solid #333;font-size:12px;color:#aaa}
+  .chip.on{border-color:#3a7;color:#7e9}
+  button{font:inherit;cursor:pointer}
+  .btn{padding:7px 14px;border-radius:8px;border:1px solid #444;background:#1a1a1a;color:#eee}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{padding:7px 16px;border-radius:99px;border:1px solid #333;background:none;color:#bbb}
+  .tabs button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff;font-weight:700}
+  input[type=search]{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid #333;background:#151515;color:#fff;font-size:15px}
+  .list{display:grid;gap:4px;margin:8px 0}
+  .list button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid #222;background:#121212;color:#eee}
+  .list button:hover{border-color:#555}
+  .list img{width:34px;height:34px;object-fit:cover;border-radius:4px;background:#222}
+  .list span{color:#888;font-size:12px;margin-left:auto}
+  .out{display:grid;grid-template-columns:200px 1fr;gap:16px;margin-top:14px}
+  .out img{width:200px;border-radius:8px;background:#1a1a1a}
+  pre{margin:0;white-space:pre-wrap;word-break:break-all;background:#121212;border:1px solid #222;border-radius:8px;padding:12px;font-size:12.5px;max-height:520px;overflow:auto}
+  .msg{color:#aaa;min-height:20px}
+  @media (max-width:640px){.out{grid-template-columns:1fr}.out img{width:160px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>자동 채우기 시험판</h1>
+  <p class="sub">독립 사이트에서 게임·영화·음악 앱이 쓸 자동 채우기를 미리 시험해 보는 페이지예요. 제목을 치고 후보를 누르면 앱 편집 창에 들어갈 값이 아래에 보여요.</p>
+  <div class="bar" id="st"></div>
+  <div class="tabs" id="tabs">
+    <button data-k="game" aria-pressed="true">게임</button>
+    <button data-k="movie" aria-pressed="false">영화</button>
+    <button data-k="music" aria-pressed="false">음악</button>
+  </div>
+  <input type="search" id="q" placeholder="제목 (음악은 '아티스트 제목'도 돼요)" autocomplete="off">
+  <div class="msg" id="msg"></div>
+  <div class="list" id="list"></div>
+  <div class="out" id="out" hidden><div><img id="cov" alt=""><p class="msg" id="covMsg"></p></div><pre id="json"></pre></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let kind='game',seq=0,t=0;
+function renderStatus(){const s=AutoFill.status();
+  $('#st').innerHTML=[['wikidata','위키데이터'],['itunes','iTunes'],['musicbrainz','MusicBrainz'],['spotify','Spotify'],['tmdb','TMDB'],['omdb','OMDb'],['rawg','RAWG'],['claude','Claude API']].map(([k,n])=>`<span class="chip ${s[k]?'on':''}">${s[k]?'✓':'·'} ${n}</span>`).join('')+'<button class="btn" id="set">⚙ 키 넣기</button>';
+  $('#set').onclick=()=>{const d=AutoFill.openSettings();d.addEventListener('close',renderStatus)}}
+renderStatus();
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#list').innerHTML='';$('#out').hidden=true;run()};
+$('#q').oninput=()=>{clearTimeout(t);t=setTimeout(run,600)};
+async function run(){const q=$('#q').value.trim(),my=++seq;if(!q){$('#list').innerHTML='';return}
+  $('#msg').textContent='찾는 중…';const t0=performance.now();
+  try{const rs=await AutoFill[kind].suggest(q);if(my!==seq)return;
+    $('#msg').textContent=`후보 ${rs.length}개 (${Math.round(performance.now()-t0)}ms)`;
+    $('#list').innerHTML='';
+    rs.forEach(r=>{const b=document.createElement('button');
+      const name=kind==='music'?`${r.artist} - ${r.name}`:`${r.title}${r.year?` (${r.year})`:''}`;
+      const sub=kind==='music'?({album:'앨범',ep:'EP',single:'싱글',track:'곡'}[r.type]||r.kind)+(r.year?` · ${r.year}`:''):[r.titleEn&&r.titleEn!==r.title?r.titleEn:'',r.maker||r.director||''].filter(Boolean).join(' · ');
+      b.innerHTML=(r.cover?`<img src="${r.cover.replace('1200x1200','100x100')}" alt="">`:'')+'<b></b><span></span>';b.querySelector('b').textContent=name;b.querySelector('span').textContent=sub;
+      b.onclick=()=>pick(r);$('#list').appendChild(b)})}
+  catch(e){if(my===seq)$('#msg').textContent='오류: '+(e.message||e)}}
+async function pick(r){const my=++seq;$('#msg').textContent='자세한 정보 찾는 중…';const t0=performance.now();
+  try{const d=await AutoFill[kind].details(r);if(my!==seq)return;
+    $('#msg').textContent=`채울 값 (${Math.round(performance.now()-t0)}ms, 출처: ${d.sources.join(', ')})`;
+    $('#out').hidden=false;$('#json').textContent=JSON.stringify(d,null,2);
+    $('#cov').removeAttribute('src');$('#covMsg').textContent=d.covers?.length?'커버 가져오는 중…':'커버 후보 없음';
+    if(d.covers?.length){const f=await AutoFill.coverFile(d.covers);if(my!==seq)return;
+      if(f){$('#cov').src=URL.createObjectURL(f);$('#covMsg').textContent=`커버 OK (${Math.round(f.size/1024)}KB) — 앱 편집 창에 자동으로 들어가요`}
+      else $('#covMsg').textContent='커버를 가져오지 못했어요 (그 사이트가 막음)'}}
+  catch(e){if(my===seq)$('#msg').textContent='오류: '+(e.message||e)}}
+</script>
+</body>
+</html>
