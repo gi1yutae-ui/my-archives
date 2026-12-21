@@ -1349,7 +1349,7 @@ function pvSync(){if(innerWidth<1000)return;let pv=$('#pv');
   const i=stk.hov;
   const id=cds[i]?.dataset.id,g=id&&S.items[id];if(!g||pv.dataset.id===id)return;
   const gf=$('#gf');if(gf){const b=gf.getBoundingClientRect().bottom;pv.style.setProperty('--pvt',Math.round(Math.max(200,b+48))+'px')}
-  pv.dataset.id=id;
+  pv.dataset.id=id;hvStart(id);
   pv.querySelectorAll('.pvc').forEach(o=>{if(o.classList.contains('out'))return;o.classList.remove('in');o.classList.add('out');setTimeout(()=>o.remove(),260)});
   const fx=[TY[g.type]?`<span>${TY[g.type]}</span>`:'',g.releaseDate?`<span>발매 <b>${esc(fmtD(g.releaseDate))}</b></span>`:'',g.runtime?`<span><b>${rt(g.runtime)}</b></span>`:''].join('');
   const c=document.createElement('div');c.className='pvc';
@@ -1386,7 +1386,7 @@ function playerStop(){try{spCtl?.pause?.();spCtl?.destroy?.()}catch(e){}spCtl=nu
    → 사이트에서는 iTunes 30초 미리듣기를 우리 재생기로 틂(앨범이면 그 앨범 수록곡 안에서만 찾음). 소리 크기는 기억함(처음 25%).
    iTunes에서 못 찾으면 예전처럼 Spotify 창(자동 재생 없이). */
 let mpAu=null;const pvCache={};
-const mpVol=()=>{const v=parseFloat(localStorage.getItem('musiclog.vol'));return v>=0&&v<=1?v:.25};
+const mpVol=()=>{const v=parseFloat(localStorage.getItem('musiclog.vol2'));return v>=0&&v<=1?v:.1};   // 처음 10%(2026-12-22 사용자: 브라우저에선 너무 큼)
 const pvQuery=g=>isAlbum(g)?(g.favTrack?{artist:g.artist,album:g.titleKo,track:g.favTrack,itunesId:g.ext?.appleMusicId||''}:null):{artist:g.artist,album:'',track:g.titleKo||g.titleEn};
 const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',
   vol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>',mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'};
@@ -1401,13 +1401,26 @@ function mpUi(box,pv,g){
   au.addEventListener('play',sync);au.addEventListener('pause',sync);au.addEventListener('ended',()=>{au.currentTime=0;sync()});
   au.addEventListener('timeupdate',()=>{bar.style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'});
   btn.onclick=e=>{e.stopPropagation();if(au.paused)au.play().catch(()=>{});else au.pause()};
-  vol.oninput=e=>{au.volume=+vol.value;au.muted=false;try{localStorage.setItem('musiclog.vol',vol.value)}catch(x){}sync()};
+  vol.oninput=e=>{au.volume=+vol.value;au.muted=false;try{localStorage.setItem('musiclog.vol2',vol.value)}catch(x){}sync()};
   mute.onclick=e=>{e.preventDefault();au.muted=!au.muted;sync()};
   box.querySelector('.mpbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(au.duration)au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration};
   box.querySelector('.mp').addEventListener('pointerdown',e=>e.stopPropagation());
   sync();au.play().catch(()=>sync());   // 브라우저가 자동 재생을 막으면 ▶ 버튼으로
 }
-async function playerStart(g){playerStop();if(!PLAYER_ON||!g)return;
+/* 마우스를 올린 요약 화면에서도 미리듣기(2026-12-22 사용자 요청): 2초 머물면 소리 0에서 천천히 커짐, 벗어나면 살짝 줄이며 멈춤.
+   (브라우저 규칙상 이 페이지를 한 번이라도 누른 뒤부터 소리가 남) */
+const hv={id:null,t:0,au:null,w:0};
+async function pvLookup(g){const q=LK?.preview?pvQuery(g):null;if(!q||!q.track)return null;const k=g.id+'|'+q.track;
+  if(pvCache[k]===undefined){try{pvCache[k]=await LK.preview(q)}catch(e){pvCache[k]=null}}return pvCache[k]}
+function hvFade(au,to,ms,then){const from=au.volume,t0=performance.now();clearInterval(au._f);
+  au._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);au.volume=Math.max(0,Math.min(1,from+(to-from)*k*k*(3-2*k)));if(k>=1){clearInterval(au._f);then&&then()}},40)}
+function hvStop(){clearTimeout(hv.t);hv.t=0;hv.id=null;clearInterval(hv.w);const au=hv.au;hv.au=null;if(au)hvFade(au,0,350,()=>{au.pause();au.removeAttribute('src')})}
+function hvStart(id){hvStop();if(!PLAYER_ON)return;const g=S.items[id];if(!g)return;hv.id=id;
+  const here=()=>hv.id===id&&!stk.sel&&$('#pv')?.dataset.id===id&&!document.hidden;
+  hv.t=setTimeout(async()=>{const pv=await pvLookup(g);   // 2초 머문 뒤에만 찾음(훑어 내릴 때 검색을 너무 많이 하지 않게)if(!here()||!pv?.url)return;
+    const au=new Audio(pv.url);au.volume=0;hv.au=au;au.play().then(()=>hvFade(au,mpVol(),1800)).catch(()=>{});
+    hv.w=setInterval(()=>{if(!here())hvStop()},200)},2000)}
+async function playerStart(g){hvStop();playerStop();if(!PLAYER_ON||!g)return;
   const box=$('#pick .pk-pl');if(!box)return;const id=g.id;
   const q=LK?.preview?pvQuery(g):null;
   if(q&&q.track){const k=id+'|'+q.track;
