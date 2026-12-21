@@ -442,6 +442,7 @@ body.wide .pick .pk-tr li{white-space:nowrap}
 .pick .pk-pl{margin-top:16px;border-radius:12px;overflow:hidden;min-height:72px}.pick .pk-pl[hidden]{display:none}
 .pick .pk-pl iframe{color-scheme:normal;background:transparent;border:0;display:block;border-radius:12px}   /* 다크 화면 위 Spotify 창 모서리 흰색 없앰 */
 /* 미리듣기 재생기(2026-12-22): iTunes 30초 미리듣기, 소리 크기 조절 */
+.pvh{margin:14px 0 0;font-size:13px;color:#a1a1aa}
 .mp{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 14px;box-sizing:border-box;background:#18181b;border-radius:12px}
 .mp img{width:60px;height:60px;border-radius:6px;object-fit:cover;flex:none}
 .mp .mpb{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;cursor:pointer;display:grid;place-items:center;padding:0}
@@ -1419,8 +1420,12 @@ function hvStart(id){hvStop();if(!PLAYER_ON)return;const g=S.items[id];if(!g)ret
   const here=()=>hv.id===id&&!stk.sel&&$('#pv')?.dataset.id===id&&!document.hidden;
   // 거의 바로(0.3초 머물면) 시작, 0.9초 동안 소리 0에서 설정 크기로 (2026-12-22 사용자: 지연 거의 없이, 음반 바꿀 때 툭툭 바뀌지 않게)
   hv.t=setTimeout(async()=>{const pv=await pvLookup(g);if(!here()||!pv?.url)return;
-    const au=new Audio(pv.url);au.volume=0;hv.au=au;au.play().then(()=>hvFade(au,mpVol(),900)).catch(()=>{});
+    const au=new Audio(pv.url);au.volume=0;hv.au=au;au.play().then(()=>hvFade(au,mpVol(),900)).catch(e=>{if(e&&e.name==='NotAllowedError')hvBlocked(true)});
     hv.w=setInterval(()=>{if(!here())hvStop()},200)},300)}
+// 브라우저는 이 페이지를 한 번도 누르지 않았으면 소리 자동 재생을 막음 → 요약 화면에 작은 안내, 아무 데나 한 번 누르면 바로 이어서 재생
+function hvBlocked(on){hv.blocked=on;document.querySelectorAll('#pv .pvh').forEach(x=>x.remove());
+  if(on){const c=[...document.querySelectorAll('#pv .pvc')].pop();if(c&&!c.classList.contains('out'))c.querySelector('.tx')?.insertAdjacentHTML('beforeend','<p class="pvh">🔈 화면을 한 번 누르면 미리듣기가 나와요</p>')}}
+addEventListener('pointerdown',()=>{if(!hv.blocked)return;hvBlocked(false);const au=hv.au;if(au&&hv.id)au.play().then(()=>hvFade(au,mpVol(),900)).catch(()=>{})},true);
 async function playerStart(g){hvStop();playerStop();if(!PLAYER_ON||!g)return;
   const box=$('#pick .pk-pl');if(!box)return;const id=g.id;
   const q=LK?.preview?pvQuery(g):null;
