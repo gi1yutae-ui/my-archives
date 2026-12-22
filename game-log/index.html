@@ -7,7 +7,7 @@
 <script src="../lib/supabase.js?v=40"></script>
 <script src="../lib/site.js?v=40"></script>
 <script src="../autofill/autofill.js?v=40"></script>
-<script src="../lib/bgm.js?v=1"></script>
+<script src="../lib/bgm.js?v=2"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['gamelog.v1.ui'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -596,7 +596,7 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 .finf b{font:italic 900 calc(5*var(--v))/1 var(--sf);color:#fff;margin-right:.14em}.finf p span:first-child b{color:var(--y4)}
 .finf i{font:italic 900 calc(14.5*var(--v))/.8 var(--sf);color:var(--f3);margin-top:calc(-4*var(--v));-webkit-text-stroke:calc(1.2*var(--v)) var(--ink4);paint-order:stroke fill}
 .finf i.w{font:900 calc(3.4*var(--v))/1 Pretendard,sans-serif;margin:0;color:var(--y4);-webkit-text-stroke:0}
-.fdn{position:absolute;right:calc(2.4*var(--v));bottom:calc(1.2*var(--v));border:0;background:none;color:var(--ink4);font:900 calc(3*var(--v))/1 Pretendard,sans-serif;cursor:pointer;padding:.2em .4em}
+.fdn{position:absolute;right:calc(2.4*var(--v));bottom:calc(1.2*var(--v));border:0;background:none;color:var(--ink4);font:900 calc(3*var(--v))/1 Pretendard,sans-serif;cursor:pointer;padding:.2em .4em}.fdn.fbk{right:auto;bottom:auto;left:calc(1.6*var(--v));top:calc(1*var(--v));font-size:calc(3.8*var(--v));text-shadow:0 0 .12em #fff,0 0 .3em #fff;transition:translate .2s}.fdn.fbk:is(:hover,:focus-visible){translate:-.12em 0}
 /* 라이브러리 2: 전체 카드(가볍게, 구도만 — 나중에 다시 꾸밀 화면) */
 .grd{position:relative;min-height:100svh;padding:34px clamp(20px,3.2vw,64px) 90px;background:linear-gradient(116deg,var(--y4) 0 34%,#ffc400 34.1% 67%,#ff9f0a 67.1%);--ink:#17101c;--line:#17101c55;--mute:#5b2532}
 .grd .lib-h{align-items:center;margin-bottom:10px}
@@ -642,7 +642,7 @@ body[data-view=list] header h1{padding-right:0}
   <h1>Game Playlist</h1>
   <div class="sync" id="sync">이 브라우저에 저장 중</div>
   <nav class="tabs" id="tabs">
-    <a href="#list">목록</a><a href="#tier">티어리스트</a><a href="#recap">연말 결산</a>
+    <a href="#list">메인</a><a href="#tier">티어리스트</a><a href="#recap">연말 결산</a>
   </nav>
 </div></header>
 <main class="wrap" id="app"></main>
@@ -1101,7 +1101,7 @@ const TNC=t=>`--tn:var(--t${t&&t!=='P'?t:'N'})`,TT=g=>esc(g.titleKo||g.titleEn);
 const MENU=[['lib','LIBRARY','라이브러리','y','#ffe600'],['tier','TIER LIST','티어리스트','b','#00c8fa'],['recap','RECAP','연말 결산','r','#e2132b']];
 /* 메뉴 글자 그림: [viewBox, 글자마다 path] */
 const WORD={"lib":["0 -1120 6577 1740",["M0 522L189 517L189 -1014L0 -1024L0 -1120L1074 -1058L1074 -968L902 -977L902 499L1214 490L1453 -33L1516 -32L1516 572L0 620Z","M1495 302L1613 300L1613 -613L1495 -617L1495 -674L2173 -649L2173 -594L2063 -598L2063 293L2173 291L2173 347L1495 360Z","M2161 316L2274 314L2274 -598L2161 -602L2161 -658L2789 -635Q2866 -632 2932 -619Q2998 -606 3046 -577Q3094 -548 3122 -500Q3149 -453 3149 -382Q3149 -324 3130 -283Q3110 -241 3069 -215Q3028 -188 2962 -175Q2896 -162 2803 -162Q2854 -161 2903 -157Q2953 -153 2997 -144Q3042 -134 3079 -117Q3117 -100 3144 -73Q3172 -45 3187 -6Q3203 33 3203 88Q3203 166 3178 218Q3153 269 3107 300Q3060 331 2991 344Q2923 357 2834 359L2161 373ZM2701 -185Q2728 -184 2751 -192Q2775 -199 2792 -221Q2810 -243 2819 -283Q2829 -322 2829 -385Q2829 -448 2819 -487Q2810 -526 2792 -548Q2775 -570 2751 -578Q2728 -586 2701 -587ZM2701 306Q2734 306 2758 298Q2782 291 2798 271Q2814 250 2822 212Q2829 173 2829 110Q2829 -15 2798 -73Q2767 -131 2701 -132Z","M3192 299L3289 297L3289 -531L3192 -535L3192 -586L3806 -564Q3876 -562 3931 -546Q3986 -530 4023 -501Q4060 -471 4079 -426Q4098 -382 4098 -322Q4098 -270 4082 -230Q4065 -189 4024 -162Q3984 -134 3915 -119Q3847 -104 3743 -104Q3836 -102 3901 -92Q3966 -81 4006 -55Q4047 -29 4065 13Q4084 56 4084 121Q4084 140 4084 152Q4083 165 4083 183Q4082 201 4082 211Q4082 220 4082 233Q4082 252 4086 262Q4090 272 4100 272Q4117 272 4124 232Q4132 192 4132 116L4173 116L4173 136Q4173 197 4164 240Q4155 282 4131 309Q4108 336 4068 348Q4028 361 3966 362Q3906 364 3866 349Q3826 334 3801 304Q3777 274 3768 229Q3758 183 3758 124Q3758 59 3752 17Q3747 -24 3735 -48Q3724 -72 3705 -81Q3687 -90 3661 -90L3661 291L3752 289L3752 340L3192 352ZM3661 -141Q3689 -141 3710 -149Q3731 -157 3745 -178Q3759 -199 3765 -236Q3772 -272 3772 -329Q3772 -386 3765 -422Q3759 -459 3745 -480Q3731 -501 3710 -510Q3689 -518 3661 -519Z","M4164 272Q4206 271 4228 263Q4250 254 4256 232L4514 -709L4728 -699L5012 257L5091 256L5091 311L4555 323L4555 265L4649 263L4582 14L4364 14L4304 230Q4304 232 4304 235Q4304 246 4311 252Q4318 258 4330 262Q4342 266 4359 267Q4376 268 4396 268L4396 326L4164 331ZM4567 -42L4471 -388L4379 -43Z","M5083 265L5159 264L5159 -471L5083 -473L5083 -519L5567 -502Q5623 -500 5666 -486Q5709 -472 5739 -446Q5768 -419 5783 -380Q5798 -340 5798 -287Q5798 -241 5785 -205Q5772 -169 5740 -144Q5708 -119 5653 -106Q5599 -92 5517 -92Q5590 -91 5642 -81Q5693 -72 5725 -49Q5758 -26 5772 11Q5787 49 5787 108Q5787 124 5787 136Q5787 147 5786 163Q5785 179 5785 188Q5785 196 5785 208Q5785 225 5789 234Q5792 243 5800 242Q5813 242 5819 206Q5825 171 5825 103L5858 103L5858 121Q5858 176 5851 214Q5843 252 5825 275Q5806 299 5774 310Q5742 321 5693 322Q5646 324 5614 310Q5582 297 5563 270Q5544 244 5536 203Q5529 163 5529 110Q5529 52 5524 15Q5520 -21 5511 -42Q5502 -64 5487 -72Q5472 -80 5452 -80L5452 258L5524 257L5524 302L5083 311ZM5452 -125Q5474 -125 5491 -132Q5508 -139 5518 -158Q5529 -177 5535 -209Q5540 -242 5540 -293Q5540 -343 5535 -375Q5529 -408 5518 -427Q5508 -445 5491 -453Q5474 -461 5452 -461Z","M6023 415L6096 412L6096 109L5916 -503L5851 -505L5851 -562L6293 -544L6293 -489L6224 -491L6355 3L6469 -439Q6470 -444 6470 -451Q6470 -460 6465 -466Q6460 -472 6450 -476Q6441 -480 6428 -482Q6414 -484 6399 -485L6399 -540L6576 -533L6576 -479Q6559 -479 6548 -478Q6536 -476 6529 -472Q6521 -467 6517 -459Q6512 -451 6509 -438L6375 74L6375 404L6444 402L6444 457L6023 472Z"]],"tier":["0 -1120 6695 1729",["M317 513L506 508L506 -995L350 -1004L78 -415L0 -417L0 -1120L1658 -1015L1658 -378L1592 -380L1358 -946L1216 -954L1216 487L1388 482L1388 571L317 608Z","M1550 300L1670 297L1670 -588L1550 -593L1550 -648L2235 -621L2235 -568L2125 -572L2125 289L2235 287L2235 341L1550 356Z","M2223 312L2336 309L2336 -571L2223 -575L2223 -630L3165 -592L3165 -270L3126 -270L2965 -548L2764 -555L2764 -150L2854 -150L2932 -371L2971 -370L2971 126L2932 126L2854 -97L2764 -97L2764 301L2985 296L3153 -7L3192 -7L3192 344L2223 367Z","M3182 293L3281 291L3281 -521L3182 -524L3182 -575L3806 -550Q3877 -547 3932 -532Q3987 -516 4024 -487Q4062 -458 4081 -415Q4100 -371 4100 -313Q4100 -263 4083 -224Q4067 -184 4026 -157Q3985 -130 3916 -115Q3847 -101 3742 -101Q3836 -100 3901 -89Q3967 -79 4008 -54Q4049 -29 4067 12Q4086 54 4086 118Q4086 136 4086 148Q4085 161 4085 178Q4084 195 4084 205Q4084 214 4084 226Q4084 245 4088 255Q4092 265 4102 265Q4119 264 4126 225Q4134 186 4134 113L4176 112L4176 132Q4176 192 4166 233Q4157 274 4133 300Q4110 326 4070 339Q4029 351 3967 353Q3906 354 3866 340Q3825 326 3801 296Q3777 267 3767 223Q3757 179 3757 121Q3757 57 3751 17Q3746 -23 3734 -46Q3723 -70 3704 -79Q3685 -88 3659 -88L3659 284L3751 282L3751 331L3182 345ZM3659 -138Q3688 -137 3709 -145Q3730 -153 3744 -174Q3758 -194 3765 -230Q3772 -265 3772 -321Q3772 -376 3765 -412Q3758 -447 3744 -468Q3730 -489 3709 -497Q3688 -506 3659 -507Z","M4326 360L4425 357L4425 -659L4326 -663L4326 -727L4893 -696L4893 -636L4801 -640L4801 347L4967 343L5096 -9L5130 -9L5130 399L4326 424Z","M5117 241L5190 240L5190 -453L5117 -456L5117 -499L5539 -482L5539 -441L5470 -443L5470 234L5539 233L5539 275L5117 285Z","M5533 -3L5560 -3Q5570 23 5585 55Q5599 87 5619 118Q5639 149 5664 178Q5689 206 5720 227Q5751 248 5788 261Q5824 273 5867 272Q5880 272 5895 269Q5911 267 5924 260Q5938 254 5947 242Q5956 230 5956 210Q5956 190 5945 174Q5933 158 5909 143Q5884 128 5847 113Q5810 98 5759 79Q5644 37 5588 -39Q5531 -116 5531 -227Q5531 -296 5552 -350Q5572 -404 5607 -439Q5641 -475 5687 -492Q5733 -509 5785 -507Q5811 -506 5840 -498Q5868 -491 5895 -478Q5922 -465 5945 -448Q5969 -431 5987 -412L6043 -489L6068 -488L6068 -253L6045 -253Q6029 -296 6003 -334Q5977 -372 5944 -400Q5911 -429 5869 -446Q5828 -463 5782 -465Q5773 -466 5759 -465Q5745 -465 5732 -461Q5718 -456 5708 -446Q5699 -435 5699 -416Q5699 -384 5739 -353Q5779 -323 5858 -291Q5891 -278 5921 -263Q5952 -249 5978 -230Q6005 -212 6026 -189Q6047 -167 6062 -136Q6077 -106 6086 -67Q6094 -28 6094 22Q6094 81 6079 133Q6064 186 6035 226Q6006 266 5961 290Q5917 314 5859 316Q5826 317 5797 310Q5768 304 5741 290Q5714 276 5687 255Q5659 233 5631 204L5563 313L5533 314Z","M6199 353L6267 350L6267 -468L6211 -470L6114 -149L6087 -149L6087 -527L6694 -500L6694 -141L6669 -142L6581 -455L6527 -457L6527 343L6592 341L6592 391L6199 404Z"]],"recap":["0 -1120 5345 1740",["M0 522L198 516L198 -1011L0 -1024L0 -1120L1211 -1035Q1344 -1026 1446 -994Q1548 -963 1616 -908Q1685 -853 1720 -775Q1755 -696 1755 -592Q1755 -502 1724 -431Q1694 -361 1619 -313Q1545 -265 1416 -239Q1288 -214 1091 -216Q1268 -212 1389 -192Q1511 -172 1586 -127Q1661 -81 1695 -6Q1729 68 1729 183Q1729 215 1728 238Q1728 260 1727 291Q1725 323 1725 340Q1725 357 1725 379Q1725 413 1733 430Q1740 447 1759 447Q1789 446 1802 375Q1816 305 1816 174L1891 173L1891 207Q1891 315 1874 389Q1858 463 1815 510Q1772 558 1699 581Q1626 604 1511 609Q1399 614 1324 589Q1248 564 1203 511Q1157 459 1138 378Q1120 298 1120 191Q1120 75 1109 0Q1099 -73 1077 -116Q1055 -159 1019 -176Q983 -192 934 -193L934 492L1109 486L1109 577L0 620ZM934 -284Q988 -283 1029 -297Q1069 -311 1095 -348Q1122 -386 1134 -451Q1147 -516 1147 -618Q1147 -719 1134 -784Q1122 -849 1095 -888Q1069 -927 1029 -944Q988 -961 934 -964Z","M1852 272L1967 269L1967 -603L1852 -608L1852 -663L2809 -618L2809 -301L2770 -302L2607 -576L2403 -585L2403 -185L2495 -184L2574 -402L2613 -400L2613 88L2574 88L2495 -132L2403 -132L2403 261L2627 257L2797 -42L2837 -42L2837 304L1852 327Z","M2824 -116Q2824 -234 2855 -334Q2886 -434 2947 -505Q3008 -576 3098 -614Q3187 -651 3304 -645Q3387 -641 3457 -605Q3528 -570 3586 -497L3650 -617L3686 -615L3686 -185L3645 -186Q3627 -292 3595 -363Q3563 -434 3524 -478Q3485 -521 3443 -540Q3401 -559 3362 -561Q3344 -562 3326 -559Q3308 -556 3291 -543Q3274 -530 3259 -506Q3244 -481 3233 -438Q3223 -394 3216 -330Q3210 -267 3210 -176Q3210 -82 3215 -11Q3219 60 3229 112Q3239 164 3253 199Q3267 233 3286 253Q3304 273 3328 281Q3351 289 3379 288Q3432 287 3478 266Q3525 244 3560 199Q3595 154 3617 85Q3640 16 3646 -81L3692 -80Q3688 12 3666 93Q3644 175 3599 236Q3553 298 3481 335Q3408 372 3302 375Q3196 378 3109 344Q3021 310 2957 245Q2894 180 2859 88Q2824 -4 2824 -116Z","M3681 265Q3721 264 3743 255Q3764 247 3770 225L4020 -704L4225 -692L4496 247L4572 246L4572 300L4059 313L4059 257L4150 255L4085 9L3875 9L3817 222Q3817 224 3817 228Q3817 238 3823 244Q3830 250 3842 254Q3854 258 3870 259Q3887 260 3906 260L3906 317L3681 323ZM4070 -46L3979 -387L3890 -47Z","M4562 507L4647 503L4647 -519L4562 -522L4562 -586L5098 -559Q5163 -555 5209 -526Q5256 -496 5286 -447Q5316 -399 5330 -333Q5344 -267 5344 -191Q5344 -114 5328 -50Q5312 12 5280 58Q5248 104 5200 130Q5152 155 5090 156L4969 158L4969 489L5047 486L5047 548L4562 572ZM4969 101Q4995 101 5014 80Q5032 59 5044 21Q5055 -15 5060 -68Q5065 -120 5065 -184Q5065 -266 5060 -327Q5055 -388 5043 -428Q5032 -467 5014 -487Q4995 -507 4969 -509Z"]]};
-const menuHref=k=>k==='lib'?'#list':'#'+k;
+const menuHref=k=>'#'+k;
 const ZONE={lib:'polygon(46% 0,97% 0,97% 30%,100% 55%,86% 66%,78% 48%,58% 35%,49% 30%,42% 18%)',tier:'polygon(4% 24%,22% 12%,44% 15%,49% 34%,38% 48%,46% 74%,33% 100%,14% 90%,0 60%)',recap:'polygon(50% 35%,64% 36%,80% 50%,78% 66%,90% 69%,98% 100%,34% 100%,34% 86%,46% 74%,38% 48%)'};
 function vHero(){return `<section class="gh go" id="gh" aria-label="게임 메뉴">
     <div class="gb gb-0"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><circle class="r1" cx="800" cy="470" r="395"/><circle class="r2" cx="1290" cy="210" r="150"/>${['M0 742H1600','M1392 0V1000','M150 1000L1010 0','M820 1000L1600 236','M0 176L690 0'].map((d,i)=>`<path class="ln" pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}${[[1290,210,170],[170,742,150],[1392,742,130]].map(([x,y,q],i)=>`<circle class="pu" style="--i:${i}" cx="${x}" cy="${y}" r="${q}"/>`).join('')}</svg></div><div class="gb gb-y">${[['150vmax','#f0a413'],['112vmax','#ffcf12'],['84vmax','#ffe81f'],['50vmax','#fff04a'],['26vmax','#ffd91a']].map(([w,c],i)=>`<i style="--w:${w};--c:${c};--i:${i}"></i>`).join('')}</div>
@@ -1111,7 +1111,9 @@ function vHero(){return `<section class="gh go" id="gh" aria-label="게임 메�
     <nav aria-label="메뉴">${MENU.map(([k,,l],i)=>`<a class="mi mi-${k}" href="${menuHref(k)}" data-menu="${k}" aria-label="${l}" style="--i:${i};--mx:${k==='tier'?'-40vw':'40vw'}"><span class="mtw" aria-hidden="true"><svg viewBox="${WORD[k][0]}">${WORD[k][1].map((d,n)=>`<path style="--n:${n};--k:${(n*5+i*2)%7};--lx:${[-90,60,-40,110,-70,30,80][(n+i)%7]}%;--ly:${[40,-70,90,-30,60,-90,20][(n*2+i)%7]}%;--lr:${[-5,4,-3,6,-4,3,-6][n%7]}deg" d="${d}"/>`).join('')}</svg></span><em aria-hidden="true">${l}</em></a>`).join('')}</nav>
     <small class="ghcr">illust. FiFS</small></section>`}
 function menuPick(k){const h=$('#gh');if(!h||(h.dataset.on||'')===(k||''))return;if(k)h.dataset.on=k;else delete h.dataset.on;if(k)h.classList.remove('go');h.querySelectorAll('.mi').forEach(a=>a.classList.toggle('on',a.dataset.menu===k));h.querySelectorAll('[data-who]').forEach(a=>a.classList.toggle('on',a.dataset.who===k))}
-function menuGo(k){menuPick(k);const c=MENU.find(m=>m[0]===k)[4];if(k==='lib')tvGo(()=>$('#lib').scrollIntoView({behavior:'instant'}),c);else wipe(()=>{history.replaceState(history.state,'','#'+k);route();scrollTo(0,0)},c)}
+/* 라이브러리(#lib)는 메인과 이어지지 않는 다른 화면(TV 속 세계). 나가기 = 뒤로가기·Esc·왼쪽 위 화살표 */
+function libExit(){if(document.querySelector('.wp'))return;if(history.state?.lib)history.back();else wipe(()=>{history.replaceState(null,'','#list');route();scrollTo({top:0,behavior:'instant'})},'#ffe600')}
+function menuGo(k){menuPick(k);const c=MENU.find(m=>m[0]===k)[4];if(k==='lib')tvGo(()=>{history.scrollRestoration='manual';history.pushState({lib:1},'','#lib');history.scrollRestoration='manual';route();scrollTo({top:0,behavior:'instant'})},c);else wipe(()=>{history.replaceState(history.state,'','#'+k);route();scrollTo(0,0)},c)}
 /* 기본 배경: 물감 그림(art/bg.webp)이 천천히 흐르고 노랑·파랑·빨강 기운이 떠다님(WebGL).
    안 보이거나 메뉴를 고른 동안엔 멈춤. WebGL이 없거나 느리면 멈춘 그림 그대로 */
 const PAINT=`precision highp float;uniform sampler2D T;uniform vec2 R;uniform float t;uniform vec2 M;
@@ -1309,6 +1311,7 @@ function vFan(){if(!list().length)return '';
     <div class="hall" aria-hidden="true"><img class="bg" src="art/p4-hall.svg" alt=""><img class="bg ln" src="art/p4-line.svg" alt="">${CREW.map(pp).join('')}</div>
     <div class="fdeck" id="fdeck"></div>
     <div class="finf" id="finf" aria-live="off"></div>
+    <button type="button" class="fdn fbk" data-fgo="exit" aria-label="메인으로 나가기" title="메인으로">←</button>
     <button type="button" class="fdn" data-fgo="all" aria-label="전체 카드 보기">↓</button></section>`}
 function fanItems(){const L=list(),ids=new Set(L.map(g=>g.id));
   if(!FAN.ord.some(id=>ids.has(id))){FAN.ord=L.map(g=>g.id);for(let i=FAN.ord.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[FAN.ord[i],FAN.ord[j]]=[FAN.ord[j],FAN.ord[i]]}}
@@ -1335,29 +1338,29 @@ function fanInit(){const f=$('#fan');if(!f){clearInterval(FAN.t);return}if(f===F
   FAN.io?.disconnect();FAN.io=new IntersectionObserver(([e])=>{FAN.see=e.intersectionRatio>.5;if(!e.isIntersecting)f.classList.add('pre');else fanMeet(f)},{threshold:[0,.5,1]});FAN.io.observe(f);
   $('#fdeck').addEventListener('mouseenter',()=>FAN.hold=1,true);$('#fdeck').addEventListener('mouseleave',()=>FAN.hold=0,true);
   f.addEventListener('click',e=>{const c=e.target.closest('.fc');if(c){e.stopPropagation();const d=c._k-FAN.i;d?fanGo(d):openView(fanAt(c._k).id);return}
-    if(e.target.closest('[data-fgo]'))pageTo(2)});
+    const b=e.target.closest('[data-fgo]');if(b)b.dataset.fgo==='exit'?libExit():pageTo(2)});
   f.addEventListener('mousemove',e=>f.style.setProperty('--mx',(1-e.clientX/innerWidth*2).toFixed(3)))}
 /* 배경음악(lib/bgm.js): 메뉴에서 LIBRARY에 올리면 아주 작게 켜져 서서히 커지고, TV가 켜진 동안은 거의 안 들리게, 빨려들면 돌아와 라이브러리 내내 깔림 */
 function bgmTick(){const B=window.Bgm;if(!B?.ready)return;const tv=document.querySelector('.tvo');
   if(document.hidden)return B.to(0,.3);
-  if(tv)return tv._in?B.to(1,1.4):B.to(.04,.35);
-  const lib=ui.view==='list'&&!!$('#lib')&&(scrollY>innerHeight*.5||$('#gh')?.dataset.on==='lib');
+  if(tv)return tv._in?B.to(1,1.4):B.to(.1,.35);
+  const lib=ui.view==='lib'||ui.view==='list'&&$('#gh')?.dataset.on==='lib';
   B.to(lib?1:0,lib?(B.level?1.2:3):.9)}
 window.Bgm?.load().then(ok=>{if(ok){setInterval(bgmTick,150);document.addEventListener('visibilitychange',bgmTick)}});
-/* 한 화면씩 넘기기: 메뉴 → 카드 → 전체 카드. 전체 카드부터는 보통 스크롤 */
+/* 라이브러리 안에서 한 화면씩 넘기기: 카드(1) → 전체 카드(2). 전체 카드부터는 보통 스크롤. 카드에서 더 올려도 메인은 안 나옴 */
 const PG={on:0,last:0,dy:0,rest:1};
 const pageTop=i=>{const e=[null,$('#lib'),$('#grd')][i];return e?Math.round(e.getBoundingClientRect().top+scrollY):0};
 function pageTo(i,fn){const a=scrollY,b=pageTop(i),t0=performance.now(),D=matchMedia('(prefers-reduced-motion:reduce)').matches?1:620;PG.on=1;PG.rest=0;
   const st=n=>{const x=Math.min(1,(n-t0)/D),q=x<.5?8*x**4:1-(-2*x+2)**4/2;scrollTo({top:a+(b-a)*q,behavior:'instant'});if(x<1)requestAnimationFrame(st);else{PG.on=0;fn?.()}};requestAnimationFrame(st)}
-addEventListener('wheel',e=>{if(ui.view!=='list'||!$('#fan')||dlg.open||e.ctrlKey||e.shiftKey||Math.abs(e.deltaY)<Math.abs(e.deltaX)||document.querySelector('.wp'))return;
+addEventListener('wheel',e=>{if(ui.view!=='lib'||!$('#fan')||dlg.open||e.ctrlKey||e.shiftKey||Math.abs(e.deltaY)<Math.abs(e.deltaX)||document.querySelector('.wp'))return;
   const n=performance.now(),gap=n-PG.last,dy=Math.abs(e.deltaY);if(gap>140||dy>PG.dy*1.4&&!PG.on)PG.rest=1;PG.last=n;PG.dy=dy;
   const g=pageTop(2),y=scrollY;if(PG.on)return e.preventDefault();
   if(y>=g-2){if(e.deltaY>0){if(!PG.rest&&y<g+2)e.preventDefault();return}
     if(y>g+2){if(y+e.deltaY*(e.deltaMode?40:1)<=g){e.preventDefault();PG.rest=0;scrollTo({top:g,behavior:'instant'})}return}}   // 맨 위에 닿으면 한 번 멈춤
   e.preventDefault();if(!PG.rest)return;const l=pageTop(1);
-  if(e.deltaY>0)pageTo(y<l-2?1:2);else if(y>2)pageTo(y>l+2?1:0)},{passive:false});
-addEventListener('keydown',e=>{if(!$('#fan')||dlg.open||ui.view!=='list'||document.querySelector('.wp')||e.target.closest?.('input,select,textarea'))return;const l=pageTop(1);if(Math.abs(scrollY-l)>innerHeight*.4)return;
-  const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();fanGo(d)}else if(e.key==='Enter'&&e.target.matches?.('.fc'))openView(fanAt(FAN.i).id);else if(/^(PageDown|ArrowDown)$/.test(e.key)){e.preventDefault();pageTo(2)}else if(/^(PageUp|ArrowUp)$/.test(e.key)){e.preventDefault();pageTo(0)}});
+  if(e.deltaY>0)pageTo(2);else if(y>l+2)pageTo(1)},{passive:false});
+addEventListener('keydown',e=>{if(dlg.open||ui.view!=='lib'||document.querySelector('.wp')||e.target.closest?.('input,select,textarea'))return;if(e.key==='Escape'&&!e.defaultPrevented)return libExit();if(!$('#fan'))return;const l=pageTop(1);if(Math.abs(scrollY-l)>innerHeight*.4)return;
+  const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();fanGo(d)}else if(e.key==='Enter'&&e.target.matches?.('.fc'))openView(fanAt(FAN.i).id);else if(/^(PageDown|ArrowDown)$/.test(e.key)){e.preventDefault();pageTo(2)}});
 function vLib(){
   const plats=Object.keys(KINDS).filter(k=>list().some(g=>g.plays.some(p=>kindOf(p.label)===k)));
   const arr=sorted(filtered());
@@ -1370,7 +1373,8 @@ function vLib(){
   ${!list().length?`<div class="empty"><h2>첫 게임을 기록해 보세요</h2><div class="bar" style="justify-content:center"><button class="btn pri" id="add2">+ 게임 추가</button><button class="btn ghost" id="sample">예시 데이터 보기</button></div></div>`
   :!arr.length?`<div class="empty"><h2>이 조건에 맞는 기록이 없어요</h2><p class="note">다른 연도나 필터를 골라 보세요.</p></div>`
   :`<div class="gl">${arr.map(gCard).join('')}</div>`}`}
-const vList=()=>vHero()+`<section class="lib" id="lib">${vFan()}<div class="grd" id="grd">${vLib()}</div></section>`;
+const vList=()=>vHero();
+const vLibs=()=>`<section class="lib" id="lib">${vFan()}<div class="grd" id="grd">${vLib()}</div></section>`;
 
 function vTier(){
   const arr=inYear(ui.year);
@@ -2056,27 +2060,28 @@ function sample(){
 
 /* ---------- render & events ---------- */
 const app=$('#app');
-const VIEWS=['list','tier','recap'];
+const VIEWS=['list','lib','tier','recap'];
 function render(){
   const v=ui.view;
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const f=document.activeElement?.id;
   const keep=v==='platforms'?{k:$('#stKey')?.value||'',i:$('#stId')?.value||'',j:$('#pjson')?.value||''}:null;
-  document.body.dataset.view=v;
-  // 목록에서 거르기·검색만 바뀌면 첫 화면은 그대로 두고 라이브러리만 다시 그림
-  if(v==='list'&&$('#lib')&&!!$('#fan')===!!list().length)$('#grd').innerHTML=vLib();
-  else app.innerHTML=v==='tier'?vTier():v==='recap'?vRecap():v==='data'?vData():v==='platforms'?vPlatforms():vList();
+  document.body.dataset.view=v==='lib'?'list':v;   // 메인과 라이브러리는 둘 다 머리글 없는 화면
+  // 거르기·검색·기록만 바뀌면 카드 화면은 그대로 두고 전체 카드만 다시 그림. 메인 그림도 그대로
+  if(v==='list'&&$('#gh'));
+  else if(v==='lib'&&$('#lib')&&!!$('#fan')===!!list().length)$('#grd').innerHTML=vLib();
+  else app.innerHTML=v==='tier'?vTier():v==='recap'?vRecap():v==='data'?vData():v==='platforms'?vPlatforms():v==='lib'?vLibs():vList();
   if(keep){$('#pjson').value=keep.j;if($('#stKey')){$('#stKey').value=keep.k;$('#stId').value=keep.i}}
   if(f==='q'){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   if(v==='platforms'){aiAvail();stLink()}
-  bgPaint();fanInit();
+  bgPaint();fanInit();if(v==='list'&&!render.pre){render.pre=1;for(const n of ['hall','line',...CREW.map(c=>c[0])])new Image().src=`art/p4-${n}.svg`}   // TV 속에서 바로 보이게 미리 받음
   saveUi();
 }
 function stLink(){const a=$('#stLink');if(!a)return;const k=$('#stKey')?.value.trim(),i=$('#stId')?.value.trim();
   if(k&&/^\d{17}$/.test(i)){a.href=`https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(k)}&steamid=${i}&include_appinfo=1&include_played_free_games=1&format=json`;a.removeAttribute('aria-disabled');a.style.opacity=1}
   else{a.href='#';a.setAttribute('aria-disabled','true');a.style.opacity=.5}}
 function route(){const h=location.hash.slice(1);ui.view=VIEWS.includes(h)?h:'list';render()}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{const go=()=>{route();scrollTo({top:0,behavior:'instant'})};ui.view==='lib'||location.hash==='#lib'?wipe(go,'#ffe600'):go()});
 // 앱 안 탭 이동은 방문 기록에 안 쌓음(사용자 요청 2026-12-21): 뒤로 가기 = 허브(playlist)로
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||a.target)return;const h=a.getAttribute('href');if(h.length<2)return;e.preventDefault();const m=a.dataset.menu;if(m){menuGo(m);return}if(location.hash!==h)wipe(()=>{history.replaceState(history.state,'',h);route();scrollTo(0,0)})});
 
