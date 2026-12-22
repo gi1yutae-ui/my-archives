@@ -55,3 +55,5 @@
 - RECAP 배경음악(2026-12-23 사용자가 Beneath the Mask 연주곡 줌): bgm.js가 make(slot)으로 두 자리 — Bgm('song', 라이브러리)·BgmR('recap'). 브라우저 저장 이름은 recap만 '.recap'이 붙고, 보관함은 bgm/song·bgm/recap 폴더(music.sql은 그대로). RECAP 노래는 메뉴에서 빨간 인물에 올릴 때와 recap 화면에서. 반복은 3.9초↔237.42초(74bpm 72마디=233.5173초, 거의 전곡). ⚙ 카드 두 장은 bgCard()가 그림.
 - 노란 인물 머리 뒤 검은 자국 지움(2026-12-23 사용자): game-log/art/y.webp·y-sh.webp. 메뉴 그림을 고치면 vHero의 ?v=2를 올릴 것.
 - 미리듣기 소리 더 작게(2026-12-23 사용자): mpPos()=막대 자리(musiclog.vol3, 처음 .3) → mpVol()=자리²×.3(실제 약 3%, 최대 30%). 예전 저장값 vol2는 안 씀.
+- 첫 화면 부드럽게(2026-12-23 사용자: 처음 들어갈 때 캐릭터·글자가 가끔 버벅거림): 원인 = 등장하는 동안 셰이더 만들기(물감·TV)·노래 풀기가 겹치고, 글자(SVG path)·배경 선(점선)이 프레임마다 다시 그려짐. 이제 heroGo()가 그림이 다 풀릴 때까지 .gh.pre로 기다렸다 .go로 시작, 무거운 일은 `calm`(다 들어온 뒤) 뒤로. 글자는 글자마다 층 하나(b.lt), 움직이는 선은 PAINT 셰이더의 lines(). 셰이더는 glDone()으로 화면을 안 멈추고 기다림. 등장 중엔 새로 그리는 것(Paint)이 0이어야 함 — 첫 화면에 뭘 더할 땐 transform·opacity만 움직이고 준비는 calm 뒤에.
+- TIER LIST 배경음악(2026-12-23 사용자가 When the Moon's Reaching Out Stars 2시간 확장판 줌): BgmT('tier'), 파란 인물에 올릴 때와 tier 화면. 2시간 파일은 풀면 메모리 5GB라 bgm.js trim()이 파일 크기로 알아보고 앞 210초(5MB)만 잘라 보관, 16초↔208초(192.0013초)를 반복. 모르는 파일은 40MB까지만.
