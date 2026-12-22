@@ -1,4 +1,4 @@
-# My Playlist
+# My Archives
 
 게임·영화·음악 기록을 한곳에 모은 개인 사이트입니다. GitHub Pages로 배포하고, 기록은 Supabase에 저장합니다.
 누구나 기록을 볼 수 있고, 주인이 로그인했을 때만 고칠 수 있습니다.

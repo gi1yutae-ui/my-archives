@@ -1,0 +1,21 @@
+{
+  "name": "My Archives",
+  "short_name": "My Archives",
+  "description": "게임·영화·음악 기록",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0b0c",
+  "theme_color": "#0b0b0c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Game", "url": "game-log/" },
+    { "name": "Movie", "url": "movie-log/" },
+    { "name": "Music", "url": "music-log/" }
+  ]
+}

@@ -1,4 +1,4 @@
-/* My Playlist 자동 채우기 — 독립 사이트용 (2026-12-21)
+/* My Archives 자동 채우기 — 독립 사이트용 (2026-12-21)
  *
  * Claude 아티팩트 안에서는 앱들이 claude.use('sample')·Spotify 커넥터로 자동 채우기를 하지만,
  * 독립 사이트(GitHub Pages 등)에는 그게 없음. 이 파일이 그 자리를 대신한다.
