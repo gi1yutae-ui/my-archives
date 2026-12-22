@@ -273,6 +273,9 @@ ol.steps{margin:0;padding-left:1.3em;display:grid;gap:6px}
 .pb.k-switch{background:#f20000;color:#fff;border-color:light-dark(#f20000,rgba(255,255,255,.45))}
 .pb.big{height:34px;font-size:15px;padding:0 13px 0 9px}.pb.big svg,.pb.big img.sti{width:19px;height:19px}
 .stx{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px;margin-top:4px}#stBox{display:grid;gap:16px}#stBox[hidden]{display:none}
+.al h2{margin:0 40px 14px 0;font-size:26px}.al h3{display:flex;align-items:baseline;gap:8px;font:800 16px/1.3 Pretendard,sans-serif;margin:20px 0 6px}.al h3 i{color:var(--red);font-style:normal}.al h3 .lnk{margin-left:auto}.al .note{margin:6px 0}
+.aln{border-left:4px solid var(--red);background:var(--card);padding:10px 12px;margin:0}
+.all{border-top:1px solid var(--line)}.alr{display:flex;gap:12px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}.alr input{width:20px;height:20px;min-height:0;accent-color:var(--red);flex:none;margin:0}.alr b{display:block;font-size:15px;overflow-wrap:anywhere}.alr small{color:var(--mute);font-size:13px}.alr em{font-style:normal;font-weight:700;color:var(--ink)}
 .tks{display:flex;gap:10px;align-items:center}.tk{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.tk::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--tc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}.tk.kp{--tc:#7fb2e5}.tk.kg{--tc:#e3b23c}.tk.ks{--tc:#b4bcc6}.tk.kb{--tc:#b9774a}.stl .tk{margin-right:6px}
 .sth{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.sth h4{display:flex;align-items:center;gap:7px;margin:0;font-size:15px}.sth h4 img,.sth h4 svg{width:20px;height:20px;border-radius:4px}
 .sth>b{font-size:20px;font-variant-numeric:tabular-nums}.sth>b i{font-style:normal;font-weight:500;font-size:15px;color:var(--mute)}.stc{font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.stc.full{background:#e10c04;border-color:#e10c04;color:#fff}.stn{font-size:14px;color:var(--mute)}
@@ -646,6 +649,7 @@ async function connect(){
       if(!snap.metadata?.fromCache)synced=true;
       const same=sigOf(remote)===sigOf(S.games);S.games=remote;saveLocal();
       if(!snap.metadata?.fromCache)setTimeout(linkSyncAll,1200);
+      if(alignAsk&&!snap.metadata?.fromCache&&!window.SITE_RO){alignAsk=false;setTimeout(openAlign,50)}
       $('#sync').textContent='클라우드에 저장됨 · 기기 간 동기화';
       if(same)return;   // 내 저장의 메아리면 다시 그리지 않음(티어 끌기 후 렉 방지)
       if(drag?.on){drag.stale=true}else if(!dlg.open||!editing)render();
@@ -669,11 +673,15 @@ const LINKS={
     detail:h=>steamRpc('steam_achievements',{p_appid:h.id}),
     err:{PRIVATE:"스팀 프로필 설정에서 '게임 세부 정보'를 공개로 바꿔 주세요",KEY_REJECTED:'스팀이 키를 받지 않아요. ⚙ 화면에서 다시 연결해 주세요'}},
   psn:{kind:'ps',name:'플스',what:'트로피',
-    async load(){const r=await psnCall('games');
-      return r.titles.map(t=>{const ks=t.names.map(linkKey);const min=r.played.filter(p=>p.names.some(n=>ks.includes(linkKey(n)))).reduce((s,p)=>s+p.min,0);   // PS4판·PS5판을 둘 다 했으면 더함
-        return {id:t.id,svc:t.svc,names:t.names,plat:t.plat,min,done:t.done,rev:t.at+'|'+min}})},
+    async load(){const r=await psnCall('games');this.v=r.v||1;this.played=r.played;
+      return r.titles.map(t=>{const min=psnPlay(t.names).min;return {id:t.id,svc:t.svc,names:t.names,plat:t.plat,min,done:t.done,total:t.total,at:t.at,rev:t.at+'|'+min}})},
+    // 트로피 이름과 플레이 기록 이름이 다를 수 있어 내 기록 제목으로도 찾음
+    more:(h,g)=>{const min=psnPlay([...h.names,g.titleEn,g.titleKo]).min;return min>h.min?{...h,min,rev:h.at+'|'+min}:h},
     detail:h=>psnCall('trophies',{id:h.id,svc:h.svc}),
     err:{EXPIRED:'플스 연결 기간이 끝났어요. ⚙ 화면에서 다시 연결해 주세요',BLOCKED:'플레이스테이션이 접속을 막았어요. 나중에 다시 해 볼게요',JWT:'⚙ 화면의 플스 연결에서 준비를 마저 해 주세요'}}};
+// 이 이름들의 플레이 기록을 합침(PS4판·PS5판을 둘 다 했으면 시간은 더하고, 시작일은 빠른 쪽)
+function psnPlay(names){const ks=names.map(linkKey).filter(k=>k.length>1),ps=(LINKS.psn.played||[]).filter(p=>p.names.some(n=>ks.includes(linkKey(n))));
+  const ds=k=>ps.map(p=>p[k]).filter(Boolean).sort();return {ps,min:ps.reduce((s,p)=>s+p.min,0),first:ds('first')[0]||'',last:ds('last').pop()||'',img:ps.map(p=>p.img).find(Boolean)||''}}
 for(const [k,L] of Object.entries(LINKS))Object.assign(L,{key:k,list:null,busy:false,bad:'',tried:new Set(),pick:null,at:'gamelog.'+k+'.at'});
 const linkMsg=(L,e)=>L.err[e?.link]||(e?.link==='NOT_LINKED'?`⚙ 화면에서 ${L.name} 연결을 먼저 해 주세요`:`${L.name} 정보를 가져오지 못했어요. 나중에 다시 해 볼게요`);
 const hasLink=(L,g)=>g.plays.some(p=>kindOf(p.label)===L.kind);
@@ -686,6 +694,7 @@ function linkFind(L,g){const gs=L.list||[],st=g.ext[L.key];if(st?.id)return gs.f
   const ex=has(k=>ks.includes(k));if(ex.length)return ex.sort((a,b)=>(b.done||0)-(a.done||0)||b.min-a.min)[0];
   const nr=has(k=>ks.some(q=>near1(q,k)));return nr.length===1?nr[0]:null}
 async function linkOne(L,id,hit,force){
+  if(L.more&&S.games[id])hit=L.more(hit,S.games[id]);
   const st=S.games[id]?.ext[L.key];if(!force&&st&&st.id===hit.id&&st.rev===hit.rev)return false;
   const a=await L.detail(hit);
   const g=S.games[id];if(!g)return false;const h=Math.round(hit.min/6)/10;   // 기다리는 사이 고친 내용이 있을 수 있으니 지금 기록에 덧붙임
@@ -725,6 +734,74 @@ function linkPaint(id){const b=$('#stBox'),g=S.games[id];if(!b||!g||b.dataset.id
     if(q('.stPick'))q('.stPick').onclick=async()=>{if(!L.list)await linkSync(L,true,id);L.pick=L.pick===id?null:id;linkPaint(id)};
     if(q('.stSel'))q('.stSel').onchange=async e=>{const hit=L.list.find(y=>String(y.id)===e.target.value);if(!hit)return;e.target.disabled=true;L.pick=null;
       try{await linkOne(L,id,hit,true);toast('연결했어요')}catch(y){toast(linkMsg(L,y))}render();linkPaint(id)}})}
+
+/* ---------- 플스 기록을 계정에 맞추기 (2026-12-22 사용자 요청) ----------
+   ⚙ 화면 '기록 맞추기'(game-log/?align=psn)에서 열림. 바뀔 내용을 먼저 보여 주고, 고른 것만 바꿈.
+   시간·시작일만 계정 값으로 바꾸고(점수·티어·리뷰·엔딩은 그대로), 계정에만 있는 게임은 새 기록으로. 끝난 뒤 되돌리기 가능 */
+const psnDay=t=>{const d=new Date(t);return t&&!isNaN(d)?ymd(d):''};
+const fmtH=h=>h==null?'없음':(+h).toFixed(1).replace(/\.0$/,'')+'시간';
+function psnPlan(){
+  const L=LINKS.psn,same=[],adds=[],seen=new Set(),usedPlay=new Set(),mark=(names,ps)=>{names.forEach(n=>seen.add(linkKey(n)));ps.forEach(p=>{usedPlay.add(p);p.names.forEach(n=>seen.add(linkKey(n)))})};
+  for(const g of list().filter(g=>hasLink(L,g))){
+    const h=linkFind(L,g),p=psnPlay([...(h?.names||[]),g.titleEn,g.titleKo]);mark([g.titleEn,g.titleKo,...(h?.names||[])],p.ps);
+    const ch={},cur=g.plays.find(x=>kindOf(x.label)==='ps')?.hours??null,hrs=Math.round(p.min/6)/10,first=psnDay(p.first);
+    if(hrs>0&&hrs!==cur)ch.hours=[cur,hrs];
+    if(first&&first!==g.startDate)ch.start=[g.startDate,first];
+    if(ch.hours||ch.start)same.push({g,...ch})}
+  const groups=new Map(),add=(names,o)=>{const ks=names.map(linkKey).filter(Boolean);if(!ks.length||ks.some(k=>seen.has(k)))return;
+    let it=ks.map(k=>groups.get(k)).find(Boolean);if(!it){it={names:[],t:null};adds.push(it)}
+    it.names.push(...names);if(o&&(!it.t||o.done>it.t.done))it.t=o;ks.forEach(k=>groups.set(k,it))};
+  (L.list||[]).forEach(t=>add(t.names,t));(L.played||[]).filter(p=>!usedPlay.has(p)).forEach(p=>add(p.names));
+  const others=list().filter(g=>!hasLink(L,g));
+  for(const it of adds){Object.assign(it,psnPlay(it.names));const ks=it.names.map(linkKey);
+    it.ko=it.names.find(n=>/[가-힣]/.test(n))||it.names[0];it.en=it.names.find(n=>!/[가-힣]/.test(n)&&n!==it.ko)||'';
+    it.to=others.find(g=>[g.titleEn,g.titleKo].some(t=>linkKey(t).length>1&&ks.includes(linkKey(t))))||null}
+  adds.sort((a,b)=>b.min-a.min||(b.t?.done||0)-(a.t?.done||0));
+  return {same,adds}}
+async function openAlign(){
+  if(window.SITE_RO)return;const L=LINKS.psn;editing=null;
+  const shell=h=>{dlg.innerHTML=`<div class="vw al"><button type="button" class="xbtn" id="mClose" aria-label="닫기">✕</button><h2>플스 계정에 맞추기</h2>${h}</div>`;$('#mClose').onclick=()=>dlg.close();if(!dlg.open)dlg.showModal()};
+  shell('<p class="note" aria-live="polite">플스에서 가져오는 중…</p>');
+  try{L.list=await L.load()}catch(e){if($('.al'))shell(`<p class="note">${esc(linkMsg(L,e))}</p>`);return}
+  if(!dlg.open||!$('.al'))return;
+  const {same,adds}=psnPlan(),old=L.v<2;
+  const row=(k,i,on,title,sub)=>`<label class="alr"><input type="checkbox" data-k="${k}" data-i="${i}" ${on?'checked':''}><span><b>${title}</b><small>${sub}</small></span></label>`;
+  const chg=(n,a,b)=>`${n} ${a?`<s>${esc(a)}</s> `:''}<em>${esc(b)}</em>`;
+  const rows=same.flatMap((x,i)=>[
+    x.hours&&row('h',i,true,esc(x.g.titleKo||x.g.titleEn),chg('시간',x.hours[0]==null?'':fmtH(x.hours[0]),fmtH(x.hours[1]))),
+    x.start&&(d=>row('s',i,!x.start[0]||!d,esc(x.g.titleKo||x.g.titleEn),chg('시작일',x.start[0],x.start[1])+(x.start[0]&&d?' · 해가 달라 꺼 뒀어요':'')))(x.start[0].slice(0,4)!==x.start[1].slice(0,4))]).filter(Boolean);
+  shell(`${old?`<p class="aln">시작일을 맞추고 빠진 게임을 추가하려면 <a href="../backup/#psn">⚙ 화면</a>에서 준비 코드를 새로 복사해 psn 함수를 한 번 더 배포해 주세요. 지금은 시간만 맞출 수 있어요.</p>`:''}
+    <h3>지금 있는 기록 <i>${rows.length}</i></h3>
+    ${rows.length?`<div class="all">${rows.join('')}</div>`:'<p class="note">이미 계정과 같아요.</p>'}
+    ${old?'':`<h3>계정에만 있는 게임 <i>${adds.length}</i>${adds.length?'<button type="button" class="lnk" id="alAll">모두 고르기</button>':''}</h3>
+    ${adds.length?`<div class="all">${adds.map((x,i)=>row('a',i,false,esc(x.ko),[x.to?`${esc(x.to.platform||'다른')} 기록에 플스 추가`:'',x.min?fmtH(Math.round(x.min/6)/10):'',x.first?psnDay(x.first)+' 시작':'',x.t?.total?`트로피 ${+x.t.done}/${+x.t.total}`:''].filter(Boolean).join(' · '))).join('')}</div>`:'<p class="note">빠진 게임이 없어요.</p>'}`}
+    <p class="note">점수·티어·리뷰·엔딩은 바꾸지 않아요.</p>
+    <div class="vfoot"><span class="note" id="alMsg" aria-live="polite"></span><button type="button" class="btn pri" id="alGo">맞추기</button></div>`);
+  const go=$('#alGo'),boxes=()=>[...dlg.querySelectorAll('.alr input')],count=()=>{const n=boxes().filter(b=>b.checked).length;go.textContent=n?`${n}개 맞추기`:'맞추기';go.disabled=!n};
+  dlg.querySelectorAll('.alr input').forEach(b=>b.onchange=count);count();
+  if($('#alAll'))$('#alAll').onclick=()=>{const bs=boxes().filter(b=>b.dataset.k==='a'),on=!bs.every(b=>b.checked);bs.forEach(b=>b.checked=on);$('#alAll').textContent=on?'모두 빼기':'모두 고르기';count()};
+  go.onclick=async()=>{
+    const pick=boxes().filter(b=>b.checked).map(b=>[b.dataset.k,+b.dataset.i]);boxes().forEach(b=>b.disabled=true);go.disabled=true;
+    const before=[],made=[],say=t=>{const m=$('#alMsg');if(m)m.textContent=t},keep=g=>{if(!before.some(x=>x.id===g.id))before.push(structuredClone(g))};
+    const setH=(g,h)=>g.plays.some(p=>kindOf(p.label)==='ps')?g.plays.map(p=>kindOf(p.label)==='ps'?{...p,hours:h}:p):[...g.plays,{label:'PlayStation',hours:h||null}];
+    say('맞추는 중…');
+    for(const [k,i] of pick.filter(x=>x[0]!=='a')){const x=same[i],g=S.games[x.g.id];if(!g)continue;keep(g);await put(k==='h'?{...g,plays:setH(g,x.hours[1])}:{...g,startDate:x.start[1]},true)}
+    const al=pick.filter(x=>x[0]==='a');let n=0;
+    for(const [,i] of al){const x=adds[i],h=Math.round(x.min/6)/10,first=psnDay(x.first);say(`게임 추가하는 중 ${++n}/${al.length}`);
+      if(x.to&&S.games[x.to.id]){const g=S.games[x.to.id];keep(g);await put({...g,plays:setH(g,h)},true);continue}
+      const g=norm({year:(first||psnDay(x.t?.at)||today()).slice(0,4),titleKo:x.ko,titleEn:x.en,plays:[{label:'PlayStation',hours:h||null}],startDate:first,ending:x.t?.total>0&&x.t.done>=x.t.total?'O':'-',tier:'P'});
+      try{const d=LK?await LK.details({title:x.ko,titleEn:x.en}):null,ks=x.names.map(linkKey),ok=d&&[d.titleKo,d.titleEn].some(t=>t&&ks.includes(linkKey(t)));   // 이름이 같은 게임일 때만 정보를 채움
+        if(ok){if(/^\d{4}-\d{2}-\d{2}$/.test(d.releaseDate||''))g.releaseDate=d.releaseDate;if(d.metascore!=null)g.score=+d.metascore;if(d.userscore!=null)g.userScore=+d.userscore;if(!g.titleEn&&d.titleEn&&linkKey(d.titleEn)!==linkKey(g.titleKo))g.titleEn=d.titleEn}
+        const f=LK?await LK.coverFile([...(ok?d.covers||[]:[]),safeUrl(x.img)].filter(Boolean)):null;if(f)g.thumb=await shrink(f)}catch(e){console.warn('[align]',e?.message)}
+      await put(g,true);made.push(g.id)}
+    render();try{localStorage.removeItem(L.at)}catch(e){}
+    if($('.al')){shell(`<p>${before.length?`기록 ${before.length}개를 맞췄어요. `:''}${made.length?`게임 ${made.length}개를 추가했어요.`:''}</p><p class="note">창을 닫으면 되돌릴 수 없어요.</p><div class="vfoot"><button type="button" class="lnk" id="alUndo">되돌리기</button><button type="button" class="btn pri" id="alOk">확인</button></div>`);
+      $('#alOk').onclick=()=>dlg.close();
+      $('#alUndo').onclick=async e=>{e.target.disabled=true;e.target.textContent='되돌리는 중…';for(const id of made)await del(id);for(const g of before)await put(g,true);render();dlg.close();toast('되돌렸어요')}}
+    else toast('플스 계정에 맞췄어요');
+    linkSync(L)}
+}
+let alignAsk=/[?&]align=psn\b/.test(location.search);if(alignAsk)history.replaceState(history.state,'',location.pathname+location.hash);
 
 /* ---------- helpers ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
