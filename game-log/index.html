@@ -573,14 +573,15 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 .fdeck{position:absolute;left:50%;top:calc(50% + 16.5*var(--v));width:0;height:0;z-index:0}
 .fc{position:absolute;--w:calc(22*var(--v));--u:calc(var(--w)/100);width:var(--w);left:calc(var(--w)/-2);top:calc(var(--w)*-.78);transform-origin:50% calc(161*var(--v));transform:rotate(var(--r));transition:transform .75s cubic-bezier(.2,.85,.2,1),opacity .4s;cursor:pointer;z-index:var(--z);outline:0}
 .fc.gone{opacity:0;pointer-events:none}
-.fc .cd{transition:transform .75s cubic-bezier(.2,.85,.2,1),box-shadow .5s}
-.fc.on .cd{transform:translateY(calc(-24.5*var(--v))) scale(1.48);box-shadow:0 0 0 calc(var(--u)*.7) var(--f3),0 calc(var(--u)*5) calc(var(--u)*14) #3a140066}
+.fc .cd{transition:transform .75s cubic-bezier(.2,.85,.2,1),--ga 1.3s cubic-bezier(.3,.2,.2,1)}
+.fc.on .cd{transform:translateY(calc(-24.5*var(--v))) scale(1.48);padding:calc(var(--u)*1);--ga:395deg}
 .fc:not(.on):hover .cd{transform:translateY(calc(-1.6*var(--v)))}.fc:focus-visible .cd{outline:3px solid #fff}
 /* 카드 틀(직접 그린 무늬): 색은 티어, 아래 번호는 그해 시작한 순서 */
-.cd{height:calc(var(--w)*1.5);border-radius:calc(var(--u)*1.6);background:#111;box-shadow:0 0 0 calc(var(--u)*1) var(--f3),0 calc(var(--u)*4) calc(var(--u)*10) #3a140055;position:relative}
-.cd .in{height:100%;border-radius:inherit;overflow:hidden}
+/* 금속 테두리: 어두움·본색·밝음·반짝임이 도는 원뿔 그러데이션. 가운데로 오면 빛이 한 바퀴 훑음 */
+@property --ga{syntax:'<angle>';inherits:false;initial-value:215deg}
+.cd{height:calc(var(--w)*1.5);padding:calc(var(--u)*1.25);border-radius:calc(var(--u)*1.7);position:relative;background:conic-gradient(from var(--ga),var(--m2),var(--m4) 5%,var(--m3) 9%,var(--m2) 17%,var(--m1) 27%,var(--m2) 34%,var(--m3) 41%,var(--m2) 48%,var(--m1) 57%,var(--m3) 66%,var(--m4) 70%,var(--m2) 77%,var(--m1) 88%,var(--m2));box-shadow:0 0 0 calc(var(--u)*.22) #2a1a1a88,0 calc(var(--u)*4) calc(var(--u)*11) #3a140066}
+.cd .in{height:100%;border-radius:calc(var(--u)*.9);overflow:hidden;background:#111}
 .cd .thumb{width:100%;height:100%;border-radius:0;object-fit:cover;aspect-ratio:auto;font-size:calc(var(--u)*45);display:block}.cd div.thumb{display:grid;place-items:center}
-.cd .tr{position:absolute;right:calc(var(--u)*-4);top:calc(var(--u)*-7);font:italic 900 calc(var(--u)*25)/1 var(--sf);color:var(--f3);-webkit-text-stroke:calc(var(--u)*3.4) var(--ink4);paint-order:stroke fill;transition:opacity .3s}.fc.on .tr{opacity:0}
 /* 주인공: 그림에 없는 교복은 어두운 면으로 이어 그림 */
 .finf{position:absolute;left:0;right:0;bottom:calc(3.4*var(--v));height:calc(12.4*var(--v));color:#fff}
 .finf::before{content:"";position:absolute;inset:0 -4vw;background:var(--ink4);border-top:calc(.55*var(--v)) solid #19d3a2;border-bottom:calc(.55*var(--v)) solid #ff2f55;transform:rotate(-1.6deg)}
@@ -1289,6 +1290,8 @@ document.addEventListener('focusin',e=>{const a=e.target.closest?.('.mi');if(a&&
 addEventListener('keydown',e=>{const h=$('#gh');if(!h||dlg.open||scrollY>innerHeight*.6||!/^Arrow/.test(e.key)||e.target.closest?.('input,select,textarea'))return;e.preventDefault();const n=MENU.length,i=MENU.findIndex(m=>m[0]===h.dataset.on),d=/Down|Right/.test(e.key)?1:-1;h.querySelectorAll('.mi')[i<0?(d>0?0:n-1):(i+d+n)%n].focus({preventScroll:true})});
 /* 티어 색 [테두리 밝은 쪽, 어두운 쪽, 글자] */
 const TF={S:['#e2b21c','#8e6a06','#ffd400'],A:['#8c86c4','#4d4690','#ff5a36'],B:['#6fa3b8','#2f5f7c','#38c6ff'],C:['#7fae8c','#3c6a50','#7be05a'],N:['#a9a4ae','#66606e','#ffffff']};
+/* 첫 화면 카드의 금속 테두리 [어두움, 본색, 밝음, 반짝임]: 원래 티어 색을 차분하게 낮춘 금속 */
+const TM={S:['#8f6d2b','#d0a94f','#f5e2ab','#fffbee'],A:['#74291f','#bd4d3a','#eba898','#fff3ee'],B:['#27486a','#578cbb','#b3d4ee','#f8fcff'],C:['#33573a','#659a6d','#b9ddb7','#f9fff6'],N:['#5d6066','#9b9ea5','#d8dade','#ffffff']};
 const tfOf=g=>TF[g.tier]||TF.N,tfCss=g=>tfOf(g).map((c,i)=>`--f${i+1}:${c}`).join(';'),tierL=g=>g.tier&&g.tier!=='P'?g.tier:'';
 const stWord=g=>g.ending==='진행중'?'진행중':g.ending==='드랍'?'드랍':'';
 function gCard(g){
@@ -1311,13 +1314,13 @@ function fanItems(){const L=list(),ids=new Set(L.map(g=>g.id));
   FAN.ord=FAN.ord.filter(id=>ids.has(id));for(const g of L)if(!FAN.ord.includes(g.id))FAN.ord.splice(Math.random()*(FAN.ord.length+1)|0,0,g.id)}
 const fanAt=k=>{const n=FAN.ord.length;return S.games[FAN.ord[((k%n)+n)%n]]};
 const fanAng=d=>d?d*8.6+Math.sign(d)*2.6:0;
-const fanCard=g=>`<div class="cd"><div class="in">${thumb(g)}</div>${tierL(g)?`<div class="tr">${tierL(g)}</div>`:''}</div>`;
+const fanCard=g=>`<div class="cd"><div class="in">${thumb(g)}</div></div>`;
 /* 카드 자리 다시 잡기. fresh면 내용도 새로 */
 function fanDraw(fresh){const box=$('#fdeck');if(!box)return;if(box!==FAN.box){FAN.box=box;FAN.el.clear();fresh=1}
   fanItems();if(!FAN.ord.length)return;
   for(let d=-4;d<=4;d++){const k=FAN.i+d,g=fanAt(k);let e=FAN.el.get(k);
     if(!e){e=document.createElement('div');e.className='fc gone';e.tabIndex=-1;e.setAttribute('role','button');e.style.setProperty('--r',fanAng(d+Math.sign(d))+'deg');FAN.el.set(k,e);box.append(e);if(!fresh)e.offsetWidth}
-    const sig=[g.id,g.updatedAt,g.thumb?.length,g.tier].join();if(e._s!==sig){e._s=sig;e.innerHTML=fanCard(g);tfOf(g).forEach((c,i)=>e.style.setProperty('--f'+(i+1),c));e.setAttribute('aria-label',(g.titleKo||g.titleEn)+(d?'':' 상세'))}
+    const sig=[g.id,g.updatedAt,g.thumb?.length,g.tier].join();if(e._s!==sig){e._s=sig;e.innerHTML=fanCard(g);(TM[g.tier]||TM.N).forEach((c,i)=>e.style.setProperty('--m'+(i+1),c));e.setAttribute('aria-label',(g.titleKo||g.titleEn)+(d?'':' 상세'))}
     e._k=k;e.style.setProperty('--r',fanAng(d)+'deg');e.style.setProperty('--z',9-Math.abs(d));e.classList.toggle('on',!d);e.classList.toggle('gone',d<-2||d>2);e.tabIndex=d?-1:0}
   for(const [k,e] of FAN.el)if(Math.abs(k-FAN.i)>4){FAN.el.delete(k);e.classList.add('gone');e.style.setProperty('--r',fanAng(k-FAN.i)+'deg');setTimeout(()=>e.remove(),800)}
   const g=fanAt(FAN.i),t=g.titleKo||g.titleEn,inf=`<div style="${tfCss(g)}">${tierL(g)?`<i>${tierL(g)}</i>`:stWord(g)?`<i class="w">${stWord(g)}</i>`:''}<section><small>${g.titleEn&&g.titleEn!==t?esc(g.titleEn):''}</small><h2${t.length>15?' class="l"':''}>${esc(t)}</h2></section><p>${[g.myScore!=null?`<b>${Math.round(g.myScore)}</b>내 점수`:'',g.score!=null?`<b>${Math.round(g.score)}</b>메타`:'',g.playtime?`<b>${hShort(g.playtime).replace('h','')}</b>시간`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p></div>`;
