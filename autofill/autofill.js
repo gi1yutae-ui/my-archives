@@ -591,14 +591,19 @@
   async function translateKo(list, sl = 'auto') {
     const mk = t => sl === 'auto' ? t : sl + ':' + t;
     const memo = (() => { try { return JSON.parse(localStorage.getItem('autofill.tr') || '{}'); } catch (e) { return {}; } })();
-    const need = [...new Set(list.filter(t => !(mk(t) in memo)))];
-    for (let i = 0; i < need.length;) {
-      const chunk = []; let len = 0; while (i < need.length && (len + need[i].length < 1200 || !chunk.length)) { chunk.push(need[i]); len += need[i].length + 1; i++; }
+    const need = [...new Set(list.filter(t => !hasKo(memo[mk(t)])))];
+    const ask = async (chunk, sl) => {
       const u = new URL('https://translate.googleapis.com/translate_a/single');
       for (const [k, v] of Object.entries({ client: 'gtx', sl, tl: 'ko', dt: 't', q: chunk.join('\n') })) u.searchParams.set(k, v);
       const r = await fetch(u); if (!r.ok) throw new Error('translate ' + r.status);
-      const d = await r.json(); const lines = ((d && d[0]) || []).map(x => x && x[0] || '').join('').split('\n');
-      if (lines.length === chunk.length) chunk.forEach((t, j) => { memo[mk(t)] = lines[j].trim(); });
+      const d = await r.json(); const lines = ((d && d[0]) || []).map(x => x && x[0] || '').join('').trim().split('\n');
+      if (lines.length === chunk.length) chunk.forEach((t, j) => { if (hasKo(lines[j])) memo[mk(t)] = lines[j].trim(); });
+    };
+    for (let i = 0; i < need.length;) {
+      const chunk = []; let len = 0; while (i < need.length && (len + need[i].length < 1200 || !chunk.length)) { chunk.push(need[i]); len += need[i].length + 1; i++; }
+      await ask(chunk, sl);
+      // 묶음에서 빠졌거나 한글로 안 온 것은 하나씩, 그래도 안 되면 언어를 바꿔서 한 번 더(최대 12개)
+      for (const t of chunk.filter(t => !hasKo(memo[mk(t)])).slice(0, 12)) for (const l of [sl, sl === 'ja' ? 'auto' : 'ja']) { if (hasKo(memo[mk(t)])) break; try { await ask([t], l); } catch (e) { break; } }
     }
     try { const ks = Object.keys(memo); if (ks.length > 3000) for (const k of ks.slice(0, ks.length - 3000)) delete memo[k]; localStorage.setItem('autofill.tr', JSON.stringify(memo)); } catch (e) { }
     return list.map(t => memo[mk(t)] || '');

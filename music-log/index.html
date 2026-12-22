@@ -1109,6 +1109,21 @@ function openView(id){
   $('#mDel').onclick=()=>{const b=$('#mDel');if(b.dataset.c){del(id);if(stk.sel===id)stk.sel=null;dlg.close();render();toast('삭제했어요')}else{b.dataset.c=1;b.textContent='정말 삭제할까요?'}};
 }
 function srcOpts(st,cur){const ps=SOURCES[st]||[];const ex=cur&&!ps.includes(cur)?[cur]:[];return `<option value="">${st?'선택':'들은 곳 구분부터'}</option>`+[...ps,...ex].map(v=>`<option ${v===cur?'selected':''}>${esc(v)}</option>`).join('')+(st?'<option value="__own">직접 입력…</option>':'')}
+// 일본 음반이면 일본어로 보고 번역(한자만 있는 제목을 중국어로 읽지 않게)
+const trLang=(title,artist,tracks,genres)=>/J-Pop/i.test(String(genres))||[title,artist,...tracks].some(t=>/[\u3040-\u30ff]/.test(t||''))?'ja':'auto';
+// 편집 창 '한국어로 번역' 버튼: 누르면 바로 칸에 채워서 저장 전에 보임. 안 되면 까닭을 적음(2026-12-22 사용자: 저장해도 안 붙음)
+async function trNowForm(b){if(b.disabled||!LK?.translate)return;const say=t=>{$('#trMsg').textContent=t};
+  const ti=$('#e_titleKo'),te=$('#e_titleEn'),ta=$('#e_tracks'),title=ti.value.trim();
+  const rows=ta.value.split('\n').map(l=>{const k=l.indexOf(' | ');return k>=0?[l.slice(0,k).trim(),l.slice(k+3).trim()]:[l.trim(),'']});
+  const wantT=needTr(title)&&!te.value.trim(),src=[...new Set([...(wantT?[title]:[]),...rows.filter(r=>needTr(r[0])&&!r[1]).map(r=>r[0])])];
+  if(!src.length){say(needTr(title)||rows.some(r=>needTr(r[0]))?'이미 번역이 다 적혀 있어요.':'번역할 외국어 제목이 없어요.');return}
+  b.disabled=true;say('번역하는 중…');
+  try{const ko=await LK.translate(src,trLang(title,$('#e_artist').value,rows.map(r=>r[0]),$('#e_genres')?.value)),m={};src.forEach((t,i)=>{if(/[가-힣]/.test(ko[i]||''))m[t]=ko[i]});
+    if(!ta.isConnected)return;
+    if(wantT&&m[title]&&ti.value.trim()===title&&!te.value.trim())te.value=m[title];
+    ta.value=ta.value.split('\n').map(l=>!l.includes(' | ')&&m[l.trim()]?`${l.trim()} | ${m[l.trim()]}`:l).join('\n');
+    const n=Object.keys(m).length;say(n===src.length?'번역했어요. 저장을 눌러 주세요.':n?`${src.length}개 중 ${n}개만 번역됐어요. 나머지는 직접 적어 주세요.`:'번역이 비어 왔어요. 직접 적어 주세요.')}
+  catch(e){if(ta.isConnected)say('번역 서비스에 연결하지 못했어요 ('+(e?.message||e)+')')}finally{b.disabled=false}}
 // 직접 적거나 고친 외국어 제목·수록곡에도 저장한 뒤 한국어 번역을 붙임(2026-12-22 사용자). was = 편집 창을 열 때의 기록.
 // 빈 번역만 채움. 일부러 지운 번역(같은 제목인데 있던 번역이 없어짐)은 ext.trOff에 적어 두고 계속 비움.
 // 제목을 고쳤는데 예전 제목의 기계 번역이 남아 있으면 새로 번역함(직접 적은 번역은 안 건드림).
@@ -1122,9 +1137,10 @@ async function trFill(id,was){if(window.SITE_RO||!LK?.translate)return;const g=S
   const wantT=needTr(g.titleKo)&&(stale||(!old&&!off.has(g.titleKo)));
   const trs=g.tracks.filter((t,i)=>needTr(t)&&!g.trackKo[i]&&!off.has(t));
   const src=[...new Set([...(wantT?[g.titleKo]:[]),...trs])];if(!src.length)return;
-  let ko;try{ko=await LK.translate(src,g.genres.includes('J-Pop')||[g.titleKo,g.artist,...g.tracks].some(t=>/[\u3040-\u30ff]/.test(t||''))?'ja':'auto')}catch(e){toast('한국어 번역은 받지 못했어요');return}
+  let ko;try{ko=await LK.translate(src,trLang(g.titleKo,g.artist,g.tracks,g.genres))}catch(e){toast('한국어 번역은 받지 못했어요');return}
   const m={};src.forEach((t,i)=>{const k=String(ko[i]||'').trim();if(/[가-힣]/.test(k)&&k!==t)m[t]=k});
   const c=S.items[id];if(!c)return;   // 번역하는 사이 바뀐 기록이면 바뀐 것에 맞춰서
+  if(!Object.keys(m).length){toast('한국어 번역이 비어 왔어요. 편집 창의 번역 버튼을 눌러 보세요');return}
   const n={...c,trackKo:c.tracks.map((t,i)=>c.trackKo[i]||(trs.includes(t)&&m[t])||'')};
   if(wantT&&c.titleKo===g.titleKo&&c.titleEn===old&&m[g.titleKo])n.titleEn=m[g.titleKo];
   if(n.titleEn===c.titleEn&&n.trackKo.every((k,i)=>k===(c.trackKo[i]||'')))return;
@@ -1139,6 +1155,7 @@ function openEdit(id){if(window.SITE_RO)return;
       <div class="etitle" style="display:grid;gap:8px;padding-right:36px">
         <input type="text" id="e_titleKo" value="${esc(editing.titleKo)}" placeholder="앨범·곡 제목 (원어 그대로)" required aria-label="제목">
         <input type="text" id="e_titleEn" value="${esc(editing.titleEn)}" placeholder="한국어 제목 (원제가 한국어·영어면 비움)" aria-label="한국어 제목" style="font-size:16px;font-weight:400">
+        ${LK?.translate?`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="lkb" id="trGo">한국어로 번역</button><span id="trMsg" role="status" style="font-size:13px;color:var(--mute)"></span></div>`:''}
         <input type="text" id="e_artist" value="${esc(editing.artist)}" placeholder="아티스트" aria-label="아티스트" style="font-size:16px;font-weight:700">
         <div class="lk" id="lkBox" hidden><button type="button" class="lkb" id="lkGo"><i class="spd" aria-hidden="true"></i><span>Spotify로 채우기</span></button><div class="lks" id="lkOut" role="status"></div></div>
         ${editing.thumb?'<button type="button" class="lnk" id="eimgx" style="justify-self:start;padding:6px 0;min-height:auto">커버 빼기</button>':''}
@@ -1206,12 +1223,14 @@ function openEdit(id){if(window.SITE_RO)return;
   $('#ety').onclick=e=>{const b=e.target.closest('[data-ty]');if(!b)return;editing.type=b.dataset.ty;$('#ety').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#favBox').hidden=!isAlbum(editing)};
   dlg.querySelectorAll('input.dpk').forEach(inp=>datePicker(inp));
   bindLookup();
+  if($('#trGo'))$('#trGo').onclick=e=>trNowForm(e.currentTarget);
   $('#ef').onsubmit=async e=>{
     e.preventDefault();const v=k=>$('#e_'+k).value;
     const g2={...editing,titleKo:v('titleKo'),titleEn:v('titleEn'),artist:v('artist'),type:editing.type,year:v('year')===OLD&&!YEARS.includes(editing.year)?editing.year:v('year'),
       myScore:editing.myScore,releaseDate:v('releaseDate'),runtime:v('runtime'),genres:v('genres'),styles:[],favTrack:v('favTrack'),tracks:v('tracks'),trackKo:[],oneLiner:v('oneLiner'),blog:v('blog'),reviewTitle:'',review:v('review')};
     const was={titleKo:editing.titleKo,titleEn:editing.titleEn,tracks:[...(editing.tracks||[])],trackKo:[...(editing.trackKo||[])]};
-    await put(g2);if(isNew){stk.pos=null;stk.sel=null}{const m=isAlbum(g2)?'album':'single';if(m!==ui.mode){ui.mode=m;try{localStorage.setItem('musiclog.mode',m)}catch(e){}ui.genres=[];stk.pos=null}}dlg.close();softRender();toast('저장했어요');linkFav(g2.id);trFill(g2.id,was);
+    await put(g2);setTimeout(()=>trFill(g2.id,was),0);   // 화면 다시 그리기와 상관없이 번역은 꼭 돌게
+    if(isNew){stk.pos=null;stk.sel=null}{const m=isAlbum(g2)?'album':'single';if(m!==ui.mode){ui.mode=m;try{localStorage.setItem('musiclog.mode',m)}catch(e){}ui.genres=[];stk.pos=null}}dlg.close();softRender();toast('저장했어요');linkFav(g2.id);
   };
 }
 /* 날짜 선택창: 연도 목록 맨 위 2023, 지금 연도 펼침 (게임·영화 앱과 같음) */
