@@ -1200,7 +1200,7 @@ function tvInit(){
   const im=new Image();im.onerror=()=>{if(TV.c===c)TV.c=null};im.onload=()=>{if(TV.c!==c)return;g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);
     for(const [k,v] of [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v);
     tvDraw(0,.1);TV.ready=1};im.src='art/tv.webp';
-  if(!TV.snd)fetch('art/tv-on.mp3').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b)).then(b=>TV.snd=b).catch(()=>{})}
+  if(!TV.snd)fetch('art/tv-on.mp3?v=2').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b)).then(b=>TV.snd=b).catch(()=>{})}
 /* 카메라: 확대(kx·ky: 그림 1px이 화면 몇 px)와 보는 자리.
    라이브러리는 TV 화면(4:3)에 꽉 차게 눌려 보이다가(sx·sy), 빨려들면서 TV째로 내 화면 비율로 펴짐 → 끝나면 1 */
 function tvCam(T,w,h){const cl=x=>Math.min(1,Math.max(0,x)),{go,hit}=TVT,
