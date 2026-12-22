@@ -1202,13 +1202,13 @@ function tvGo(fn,c){
   if(document.querySelector('.tvo'))return;
   if(!TV.ready||TV.bad||matchMedia('(prefers-reduced-motion:reduce)').matches)return wipe(fn,c);
   const w=document.createElement('div');w.className='wp tvo';w.append(TV.c);w.insertAdjacentHTML('beforeend',TVF);document.body.append(w);
-  let ac=null,t0=0,last=0,add=0,q=1,slow=0,moved=0;try{ac=new AudioContext()}catch{}
-  const skip=e=>{e.preventDefault();e.stopPropagation();if(last>.25&&last<TVT.skip)add+=TVT.skip-last};
+  let ac=null,vol=null,t0=0,last=0,add=0,q=1,slow=0,moved=0;try{ac=new AudioContext()}catch{}
+  const skip=e=>{e.preventDefault();e.stopPropagation();if(last>.25&&last<TVT.skip){add+=TVT.skip-last;vol?.gain.setTargetAtTime(0,ac.currentTime,.15)}};
   const go=()=>{if(!moved){moved=1;fn()}},done=()=>{go();w.remove();const l=$('#lib');if(l)l.style.filter='';removeEventListener('keydown',skip,true);setTimeout(()=>{if(ac&&ac.state!=="closed")ac.close().catch(()=>{})},400)};
   w.addEventListener('pointerdown',skip);addEventListener('keydown',skip,true);
   const step=now=>{
     if(TV.bad)return done();
-    if(!t0){t0=now;if(ac&&TV.snd){const n=ac.createBufferSource(),v=ac.createGain();n.buffer=TV.snd;v.gain.value=.8;n.connect(v).connect(ac.destination);n.start(ac.currentTime+TVT.snd)}}
+    if(!t0){t0=now;if(ac&&TV.snd){const n=ac.createBufferSource(),v=vol=ac.createGain();n.buffer=TV.snd;v.gain.value=.8;n.connect(v).connect(ac.destination);n.start(ac.currentTime+TVT.snd)}}
     const T=(now-t0)/1000+add,d=T-last;last=T;if(T>=TVT.end)return done();
     slow=d>.045&&d<.4?slow+1:0;if(slow>5&&q>.35){q*=.65;slow=0}   // 느린 컴퓨터는 해상도를 낮춤
     tvDraw(T,q);if(T>.3)go();                                       // 가려진 뒤 뒤에서 라이브러리로 내려감
