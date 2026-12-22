@@ -3,7 +3,7 @@
    - 스크립트: 페이지처럼 새 것 먼저 / 그림: 저장해 둔 것 먼저, 뒤에서 새로 받아 둠 / 글꼴: 한 번 받으면 계속
    - 사진 보관함(covers) 사진: 주소마다 내용이 안 바뀌어서 한 번 받으면 계속 씀
    - 기록 읽기·쓰기(Supabase), 자동 채우기, 영상(mp4)은 건드리지 않음 */
-const V = 'v2';
+const V = 'v3';
 const PAGES = 'pages-' + V, STATIC = 'static-' + V, COVERS = 'covers-v1', FONTS = 'fonts-v1';
 const KEEP = [PAGES, STATIC, COVERS, FONTS];
 
@@ -30,6 +30,14 @@ async function networkFirst(req, name = PAGES) {
     return (await c.match(req, { ignoreSearch: true })) || Response.error();
   }
 }
+// 스크립트에 붙어 오는 '10분 동안 그대로 써도 됨'(max-age=600)을 지움. 이게 남으면 브라우저가 탭 안에 기억해 둔 옛 스크립트를
+// 새로고침해도 다시 묻지 않고 써서, 새 화면 + 옛 스크립트가 섞임(2026-12-22 번역 버튼이 안 뜬 원인)
+async function freshScript(req) {
+  const r = await networkFirst(req, STATIC);
+  if (!r.ok) return r;
+  const h = new Headers(r.headers); h.set('cache-control', 'no-cache');
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+}
 async function staleWhileRevalidate(req, name) {
   const c = await caches.open(name);
   const hit = await c.match(req);
@@ -55,7 +63,7 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) {
     if (req.mode === 'navigate' || req.destination === 'document') return e.respondWith(networkFirst(req));
     if (/\.(mp4|json)$/i.test(u.pathname) || req.headers.has('range')) return;
-    if (/\.(js|webmanifest)$/i.test(u.pathname)) return e.respondWith(networkFirst(req, STATIC));   // 페이지와 짝이 맞게 새 것 먼저
+    if (/\.(js|webmanifest)$/i.test(u.pathname)) return e.respondWith(freshScript(req));   // 페이지와 짝이 맞게 새 것 먼저
     return e.respondWith(staleWhileRevalidate(req, STATIC));
   }
   if (u.pathname.includes('/storage/v1/object/public/covers/')) return e.respondWith(cacheFirst(req, COVERS, 600));
