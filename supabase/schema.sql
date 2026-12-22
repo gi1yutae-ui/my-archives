@@ -78,5 +78,38 @@ create policy "covers 주인 삭제" on storage.objects
   for delete to authenticated
   using (bucket_id = 'covers' and (select auth.uid()) in (select user_id from public.site_owner));
 
+-- ---------- 자동 백업 (2026-12-22) ----------
+-- 매일 새벽 3시(한국 시간)에 기록 전체를 records_snap에 날짜별로 복사, 30일치 보관.
+-- 실수로 지우거나 덮어써도 계정·백업 화면에서 그날 사본을 받아 '백업 파일 가져오기'로 되살릴 수 있음.
+create table if not exists public.records_snap (
+  day        date        not null,
+  user_id    uuid        not null,
+  app        text        not null,
+  id         text        not null,
+  data       jsonb       not null,
+  updated_at timestamptz,
+  primary key (day, app, id)
+);
+alter table public.records_snap enable row level security;
+drop policy if exists "주인만 보기" on public.records_snap;
+create policy "주인만 보기" on public.records_snap
+  for select to authenticated
+  using ((select auth.uid()) in (select user_id from public.site_owner));
+revoke all on public.records_snap from anon, authenticated;
+grant select on public.records_snap to authenticated;
+
+create or replace function public.snap_records() returns void
+language sql security definer set search_path = public as $$
+  insert into public.records_snap (day, user_id, app, id, data, updated_at)
+    select (now() at time zone 'Asia/Seoul')::date, user_id, app, id, data, updated_at from public.records
+  on conflict (day, app, id) do update set data = excluded.data, updated_at = excluded.updated_at;
+  delete from public.records_snap where day < (now() at time zone 'Asia/Seoul')::date - 30;
+$$;
+revoke all on function public.snap_records() from public, anon, authenticated;
+
+create extension if not exists pg_cron with schema pg_catalog;
+select cron.schedule('records-daily-snap', '0 18 * * *', 'select public.snap_records()');   -- UTC 18시 = 한국 새벽 3시
+select public.snap_records();   -- 오늘 것 하나 바로 만들어 둠
+
 -- 확인용: 주인 계정이 한 줄 나오면 성공
 select u.email as "사이트 주인" from public.site_owner o join auth.users u on u.id = o.user_id;

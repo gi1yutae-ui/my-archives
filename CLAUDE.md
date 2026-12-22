@@ -14,3 +14,4 @@
 - 이름은 My Archives(2026-12-22, 사용자). PWA: manifest.webmanifest·sw.js(맨 위)·icons/. 각 페이지 head에 manifest·아이콘 태그. sw 등록과 설치 앱용 ⌂ 버튼은 lib/site.js. sw 캐시를 바꾸면 sw.js의 V를 올릴 것. 허브 영상은 preload=none, 마우스 기기에서만 load 뒤 미리 받음.
 - 링크 미리보기(2026-12-22): 허브·세 앱 head에 og·twitter 태그, 그림 og/{hub,game,movie,music}.jpg(1200x630, 허브 영상 첫 장면으로 만듦). 주소는 절대 경로.
 - 허브 올해 숫자(2026-12-22): 각 칸 이름 아래 .ct '2026 · N개/편/장' = records에서 data->>year가 올해인 수(head count). 음악 예전 기록은 year 'OLD'.
+- 자동 백업(2026-12-22): pg_cron 'records-daily-snap'이 매일 한국 3시 public.snap_records() → records_snap(day,app,id) 30일 보관(주인만 읽기). backup/ '자동 백업'에서 날짜 골라 {kind:'snapshot',apps:{...}} 파일 받기 → 가져오기로 복원.
