@@ -67,10 +67,12 @@ header p{margin:0;color:#8d8d95;font-weight:600}
 .tx{position:absolute;left:0;right:0;bottom:0;padding:0 calc(var(--d) + 20px) 26px}
 .p:first-child .tx,.p:last-child .tx{padding-left:28px}
 .p:nth-child(2) .tx{padding-left:calc(var(--d1) + 20px)}
-.tx b{display:block;font-family:Anton,sans-serif;font-weight:400;font-style:italic;font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:.01em}
-.tx .ct{display:block;margin-bottom:6px;font-style:normal;font-weight:700;font-size:14px;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;max-height:0;opacity:0;transition:max-height .4s,opacity .4s}
+.tx{--fs:clamp(34px,5vw,60px)}
+/* 위(올해 수)·아래(문구) 글자를 기울어진 큰 이름과 같은 사선에 맞춤(2026-12-22 사용자) */
+.tx b{display:block;margin-left:calc(var(--fs)*.07);font-family:Anton,sans-serif;font-weight:400;font-style:italic;font-size:var(--fs);line-height:1;letter-spacing:.01em}
+.tx .ct{display:block;margin-bottom:4px;margin-left:calc(var(--fs)*.38);font-style:italic;font-weight:800;font-size:15px;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;max-height:0;opacity:0;transition:max-height .4s,opacity .4s}
 .p:is(:hover,:focus-visible) .tx .ct:not(:empty){max-height:2em;opacity:.8}
-.tx span{display:block;margin-top:8px;font-weight:700;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:0;transition:max-height .4s,opacity .4s}
+.tx span{display:block;margin-top:6px;font-style:italic;font-weight:700;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:0;transition:max-height .4s,opacity .4s}
 
 /* 올린 패널: 넓어지고 앞으로, 나머지는 어둡게 */
 .row:has(.p:is(:hover,:focus-visible)) .p{filter:brightness(.45) saturate(.6)}
