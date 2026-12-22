@@ -533,6 +533,13 @@
         try {
           const r = await sp(`/search?type=album,track&market=KR&limit=6&q=${encodeURIComponent(q)}`);
           A = ((r.albums && r.albums.items) || []).filter(Boolean).map(spAlbumCand); S = ((r.tracks && r.tracks.items) || []).filter(Boolean).map(spTrackCand);
+          // 앨범 위주면 맨 위 가수의 정규 앨범 목록도 합침(검색 6개 안에 1집이 빠지는 경우, 2026-12-22)
+          const aid = want !== 'single' && (((r.albums && r.albums.items) || []).filter(Boolean)[0] || {}).artists?.[0]?.id;
+          if (aid) try {
+            const d = await sp(`/artists/${aid}/albums?include_groups=album&market=KR&limit=50`);
+            const have = new Set(A.map(a => nk(a.name)));
+            A = A.concat(((d && d.items) || []).map(spAlbumCand).filter(m => !have.has(nk(m.name)) && (have.add(nk(m.name)), true)));
+          } catch (e) { /* 목록을 못 받아도 검색 결과는 그대로 */ }
         } catch (e) { if (e.code === 'bad_key') throw e; console.warn('[AutoFill] Spotify', e); }
       }
       if (!A.length && !S.length) {
