@@ -104,19 +104,43 @@ async function pages(token: string, path: string, key: string, limit: number, la
 const minutes = (s: string) => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/.exec(s ?? ""); return m ? (+(m[1] ?? 0)) * 1440 + (+(m[2] ?? 0)) * 60 + (+(m[3] ?? 0)) : 0; };
 const sum = (c: Record<string, number> = {}) => (c.bronze ?? 0) + (c.silver ?? 0) + (c.gold ?? 0) + (c.platinum ?? 0);
 
+// 플레이 기록과 트로피의 이름이 다르면(예: 한쪽만 'Remastered') 게임 번호로 짝을 찾음. 한 번에 5개까지
+async function setsOf(tk: string, ids: string[]): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>(), jobs: string[][] = [];
+  for (let i = 0; i < Math.min(ids.length, 150); i += 5) jobs.push(ids.slice(i, i + 5));
+  const one = async (g: string[]) => {
+    const d = await call(tk, `/trophy/v1/users/me/titles/trophyTitles?npTitleIds=${g.map(encodeURIComponent).join(",")}`);
+    // deno-lint-ignore no-explicit-any
+    for (const t of d.titles ?? []) out.set(t.npTitleId, (t.trophyTitles ?? []).map((x: any) => x.npCommunicationId).filter(Boolean));
+  };
+  const work = async () => {
+    for (let g; (g = jobs.shift());) {
+      // 하나라도 없는 번호가 끼면 묶음 전체가 실패하므로 하나씩 다시
+      try { await one(g); } catch { if (g.length > 1) for (const id of g) await one([id]).catch(() => {}); }
+    }
+  };
+  await Promise.all([work(), work(), work(), work()]);
+  return out;
+}
+const key = (s: string) => String(s ?? "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const GL = "/gamelist/v2/users/me/titles?categories=";
+
 async function games() {
   const tk = await access();
   const T = "/trophy/v1/users/me/trophyTitles";
   // 제목은 한국어·영어 둘 다 받아 기록과 짝지음. 플레이 시간은 못 받아도 트로피는 보여 줌
   const [ko, en, played] = await Promise.all([
     pages(tk, T, "trophyTitles", 800, "ko-KR"), pages(tk, T, "trophyTitles", 800, "en-US"),
-    pages(tk, "/gamelist/v2/users/me/titles?categories=ps4_game,ps5_native_game", "titles", 200).catch(() => []),
+    // PC로 한 게임(pspc)도 받음. 안 되면 PS4·PS5만
+    pages(tk, GL + "ps4_game,ps5_native_game,pspc_game,unknown", "titles", 200).catch(() => pages(tk, GL + "ps4_game,ps5_native_game", "titles", 200)).catch(() => []),
   ]);
+  const known = new Set([...ko, ...en].map((t) => key(t.trophyTitleName)));
+  const sets = await setsOf(tk, played.filter((p) => p.titleId && ![p.name, p.localizedName, p.concept?.name].some((n) => known.has(key(n)))).map((p) => p.titleId));
   const enName = new Map(en.map((t) => [t.npCommunicationId, t.trophyTitleName]));
   return {
-    linked: true, v: 2,   // v2(2026-12-22): 처음·마지막 플레이 날짜와 그림 추가
-    titles: ko.map((t) => ({ id: t.npCommunicationId, svc: t.npServiceName, names: [...new Set([t.trophyTitleName, enName.get(t.npCommunicationId)].filter(Boolean))], plat: t.trophyTitlePlatform, done: sum(t.earnedTrophies), total: sum(t.definedTrophies), at: t.lastUpdatedDateTime })),
-    played: played.map((p) => ({ names: [...new Set([p.name, p.localizedName, p.concept?.name].filter(Boolean))], min: minutes(p.playDuration), first: p.firstPlayedDateTime ?? "", last: p.lastPlayedDateTime ?? "", img: p.localizedImageUrl || p.imageUrl || "" })),
+    linked: true, v: 3,   // v2(2026-12-22): 처음·마지막 플레이 날짜와 그림. v3: PC 게임, 게임 번호로 짝짓기(ids), 트로피 그림(icon)
+    titles: ko.map((t) => ({ id: t.npCommunicationId, svc: t.npServiceName, names: [...new Set([t.trophyTitleName, enName.get(t.npCommunicationId)].filter(Boolean))], plat: t.trophyTitlePlatform, done: sum(t.earnedTrophies), total: sum(t.definedTrophies), at: t.lastUpdatedDateTime, icon: t.trophyTitleIconUrl ?? "" })),
+    played: played.map((p) => ({ names: [...new Set([p.name, p.localizedName, p.concept?.name].filter(Boolean))], min: minutes(p.playDuration), first: p.firstPlayedDateTime ?? "", last: p.lastPlayedDateTime ?? "", img: p.localizedImageUrl || p.imageUrl || "", ids: sets.get(p.titleId) ?? [] })),
   };
 }
 async function trophies(id: string, svc: string) {
