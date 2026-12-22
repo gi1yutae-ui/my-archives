@@ -420,6 +420,7 @@ body:not(.stk-on) .gf,body.picking .gf,.gf.none{opacity:0;pointer-events:none}
 .pv{position:fixed;z-index:2;left:calc(var(--cx) + var(--w,0px)/2 + clamp(80px,9vw,150px));right:48px;top:var(--pvt,260px);bottom:48px;pointer-events:none;transition:opacity .3s}
 body:not(.wide) .pv,body.picking .pv,body:not(.stk-on) .pv,.pv:empty{opacity:0}
 .pvc{position:absolute;inset:0;display:flex;gap:44px;align-items:flex-start;--cs:min(340px,100%,calc(100vh - var(--pvt,260px) - 60px),26vw)}
+.pvc.ht{--cs:min(340px,100%,26vw,max(220px,calc(100vh - var(--pvt,260px) - 230px)))}   /* 수록곡 있으면 커버를 조금 줄여 자리 냄 */
 .pvc .cv{position:relative;flex:none;width:var(--cs);height:var(--cs)}
 .pvc .cv>.thumb{position:relative;z-index:1;width:100%;height:100%;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06);font-size:calc(var(--cs)*.12)}
 .pvc .cv .disc{position:absolute;inset:4%;border-radius:50%;box-shadow:0 6px 24px rgba(0,0,0,.6);transform:translateX(0) rotate(0);transition:transform .9s .12s cubic-bezier(.2,.85,.2,1);
@@ -441,6 +442,17 @@ body:not(.wide) .pv,body.picking .pv,body:not(.stk-on) .pv,.pv:empty{opacity:0}
 .pvc>*{opacity:0;transform:translateY(12px);transition:opacity .35s,transform .5s cubic-bezier(.2,.85,.2,1)}
 .pvc .tx{transition-delay:.06s}
 .pvc.in>*{opacity:1;transform:none}
+/* 커버 아래 수록곡(2026-12-22 사용자: 빈 곳 활용). 여러 단으로, 넘치면 아래가 흐려지며 잘림. 지금 나오는 곡은 ▶ */
+.pvc .tl{position:absolute;left:0;right:0;top:calc(var(--cs) + 32px);bottom:0;overflow:hidden;transition-delay:.12s;display:flex;flex-direction:column;
+  -webkit-mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+.pvc .tl h4{flex:none;margin:0 0 10px;font-size:12px;letter-spacing:.1em;color:#6f6f78;font-weight:700}
+.pvc .tl ol{margin:0;padding:0;list-style:none;counter-reset:t;flex:1;min-height:0;column-fill:auto;columns:3 220px;column-gap:40px;font-size:14px;line-height:1.95;color:#bdbdc4}
+.pvc .tl li{counter-increment:t;break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvc .tl li::before{content:counter(t,decimal-leading-zero);display:inline-block;width:30px;color:#5d5d66;font-size:12px;font-variant-numeric:tabular-nums}
+.pvc .tl li.fav{color:#c9b3ff;font-weight:700}
+.pvc .tl li.now{color:#fff;font-weight:700}.pvc .tl li.now::before{content:"▶";color:#c9b3ff;font-size:10px}
+.pvc .tl .tk{margin-left:8px;font-size:.82em;color:#6a6a72;font-weight:400}
+.pick .pk-tr li.now{color:#fff;font-weight:800}.pick .pk-tr li.now::marker{color:#c9b3ff}
 .pvc.out>*{opacity:0;transform:translateY(-8px);transition-duration:.2s;transition-delay:0s}
 /* 뽑았을 때 정보 화면 */
 .pick{position:fixed;inset:0;z-index:4;opacity:0;pointer-events:none;transition:opacity .4s .45s}
@@ -656,7 +668,7 @@ function scoreBlk(lab,v,max,box,note,tn){const t=tn||tone(v,max);return `<div cl
 const fmtD=d=>{const m=/^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(d||'');return m?`${m[1]}. ${+m[2]}.${m[3]?' '+(+m[3])+'.':''}`:String(d||'')};
 const rel=g=>/^\d{4}/.test(g.releaseDate)?g.releaseDate.slice(0,4):'';
 const needTr=t=>/[^\u0000-\u024F\u1E00-\u1EFF\u3130-\u318F\uAC00-\uD7A3\s\p{P}\p{S}\d]/u.test(t);   // 영어·한국어가 아닌 글자가 있으면 번역 각주
-const trLi=g=>g.tracks.map((t,i)=>`<li${t===g.favTrack?' class="fav"':''}>${esc(t)}${g.trackKo[i]?`<small class="tk">${esc(g.trackKo[i])}</small>`:''}</li>`).join('');
+const trLi=g=>g.tracks.map((t,i)=>`<li data-i="${i}"${t===g.favTrack?' class="fav"':''}>${esc(t)}${g.trackKo[i]?`<small class="tk">${esc(g.trackKo[i])}</small>`:''}</li>`).join('');
 const trTxt=(g,sep)=>g.tracks.map((t,i)=>g.trackKo[i]?`${t} | ${g.trackKo[i]}`:t).join(sep);
 // 재생 시간: 분 단위 숫자(초는 소수, 1/60 단위). '3:45'·'1:02:30'·'48'·'1시간 2분' 모두 받음
 function rtParse(v){if(v===''||v==null)return null;if(typeof v==='number')return Number.isFinite(v)&&v>0?Math.min(999,Math.round(v*60)/60):null;
@@ -1382,13 +1394,14 @@ function pvSync(){if(innerWidth<1000)return;let pv=$('#pv');
   pv.dataset.id=id;hvStart(id);
   pv.querySelectorAll('.pvc').forEach(o=>{if(o.classList.contains('out'))return;o.classList.remove('in');o.classList.add('out');setTimeout(()=>o.remove(),260)});
   const fx=[TY[g.type]?`<span>${TY[g.type]}</span>`:'',g.releaseDate?`<span>발매 <b>${esc(fmtD(g.releaseDate))}</b></span>`:'',g.runtime?`<span><b>${rt(g.runtime)}</b></span>`:''].join('');
-  const c=document.createElement('div');c.className='pvc';
+  const c=document.createElement('div');c.className='pvc'+(isAlbum(g)&&g.tracks.length?' ht':'');
   c.innerHTML=`<div class="cv${isAlbum(g)?'':' vy'}"><div class="disc"><div class="lb">${thumb(g)}</div></div>${thumb(g)}</div>
     <div class="tx"><h2>${T(g)}</h2>${g.titleKo&&g.titleEn?`<div class="en">${esc(g.titleEn)}</div>`:''}${g.artist?`<div class="ar">${esc(g.artist)}</div>`:''}
     ${fx?`<div class="fx">${fx}</div>`:''}
     ${g.oneLiner?`<div class="ln"><p class="ol">${esc(g.oneLiner)}</p></div>`:''}
-    ${g.favTrack&&isAlbum(g)?`<div class="ft">자주 듣는 곡 <b>${esc(g.favTrack)}</b></div>`:''}</div>`;
-  pv.appendChild(c);c.offsetWidth;requestAnimationFrame(()=>c.classList.add('in'))}
+    ${g.favTrack&&isAlbum(g)?`<div class="ft">자주 듣는 곡 <b>${esc(g.favTrack)}</b></div>`:''}</div>
+    ${isAlbum(g)&&g.tracks.length?`<div class="tl"><h4>수록곡</h4><ol>${trLi(g)}</ol></div>`:''}`;
+  pv.appendChild(c);c.offsetWidth;requestAnimationFrame(()=>c.classList.add('in'));if(hv.id===id&&hv.pv)trNow(c.querySelector('.tl'),hv.pv.i)}
 /* ---------- 자주 듣는 곡 재생 (나중에 독립 사이트로 옮기면 켜짐) ----------
    Claude 안에서는 바깥 재생기(Spotify)를 띄울 수 없어 꺼 둠. 지금은 곡의 Spotify 주소만 미리 모아 둠:
    - 앨범·EP: 자주 듣는 곡을 저장하면 Spotify에서 '아티스트 곡' 검색 → ext.favSpotifyUri / favSpotifyUrl / favFor(어떤 곡 이름으로 찾았는지)
@@ -1417,7 +1430,16 @@ function playerStop(){try{spCtl?.pause?.();spCtl?.destroy?.()}catch(e){}spCtl=nu
    iTunes에서 못 찾으면 예전처럼 Spotify 창(자동 재생 없이). */
 let mpAu=null;const pvCache={};
 const mpVol=()=>{const v=parseFloat(localStorage.getItem('musiclog.vol2'));return v>=0&&v<=1?v:.1};   // 처음 10%(2026-12-22 사용자: 브라우저에선 너무 큼)
-const pvQuery=g=>isAlbum(g)?(g.favTrack?{artist:g.artist,album:g.titleKo,track:g.favTrack,itunesId:g.ext?.appleMusicId||''}:null):{artist:g.artist,album:'',track:g.titleKo||g.titleEn};
+const pvQuery=g=>isAlbum(g)?((g.favTrack||g.tracks[0])?{artist:g.artist,album:g.titleKo,track:g.favTrack||g.tracks[0],itunesId:g.ext?.appleMusicId||''}:null):{artist:g.artist,album:'',track:g.titleKo||g.titleEn};   // 자주 듣는 곡이 없으면 첫 곡
+// 수록곡 i번째 곡의 미리듣기(다음 곡으로 넘길 때, 2026-12-22 사용자). 결과에 i(몇 번째 곡인지)를 붙임
+async function pvAt(g,i){const t=g.tracks[i];if(!t||!LK?.preview)return null;const k=g.id+'|'+t;
+  if(pvCache[k]===undefined){try{pvCache[k]=await LK.preview({artist:g.artist,album:g.titleKo,track:t,itunesId:g.ext?.appleMusicId||''})}catch(e){pvCache[k]=null}}
+  return pvCache[k]?.url?{...pvCache[k],i}:null}
+// 다음 곡 찾기: 못 찾는 곡은 건너뜀(최대 3곡), 마지막 곡이면 끝
+async function pvNext(g,i){if(!isAlbum(g)||i==null)return null;for(let j=i+1;j<Math.min(g.tracks.length,i+4);j++){const p=await pvAt(g,j);if(p)return p}return null}
+const pvIdx=(g,q)=>q?g.tracks.indexOf(q.track):-1;
+// 지금 나오는 곡 표시(수록곡 목록의 ▶)
+function trNow(root,i){if(!root)return;root.querySelectorAll('li.now').forEach(x=>x.classList.remove('now'));if(i!=null&&i>=0)root.querySelector(`li[data-i="${i}"]`)?.classList.add('now')}
 const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',
   vol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>',mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'};
 function mpUi(box,pv,g,au0){   // au0: 마우스 올렸을 때 나던 소리를 그대로 이어받음(2026-12-22 사용자: 눌러도 처음부터 다시 안 나오게)
@@ -1429,7 +1451,9 @@ function mpUi(box,pv,g,au0){   // au0: 마우스 올렸을 때 나던 소리를 
   vol.value=String(au0?mpVol():au.volume);
   vol.addEventListener('pointerdown',()=>clearInterval(au._f));   // 이어받은 소리가 아직 커지는 중이면 손으로 바꿀 때 멈춤
   const sync=()=>{btn.innerHTML=au.paused?IC.play:IC.pause;btn.setAttribute('aria-label',au.paused?'재생':'멈춤');mute.innerHTML=au.muted||au.volume===0?IC.mute:IC.vol};
-  au.addEventListener('play',sync);au.addEventListener('pause',sync);au.addEventListener('ended',()=>{au.currentTime=0;sync()});
+  au.addEventListener('play',sync);au.addEventListener('pause',sync);au.addEventListener('ended',async()=>{const nx=await pvNext(g,pv.i);
+    if(nx&&mpAu===au&&box.isConnected&&stk.sel===g.id){mpUi(box,nx,g);return}au.currentTime=0;sync();trNow($('#pick .pk-tr'),null)});   // 끝나면 다음 수록곡으로
+  trNow($('#pick .pk-tr'),pv.i);
   au.addEventListener('timeupdate',()=>{bar.style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'});
   btn.onclick=e=>{e.stopPropagation();if(au.paused)au.play().catch(()=>{});else au.pause()};
   vol.oninput=e=>{au.volume=+vol.value;au.muted=false;try{localStorage.setItem('musiclog.vol2',vol.value)}catch(x){}sync()};
@@ -1442,17 +1466,22 @@ function mpUi(box,pv,g,au0){   // au0: 마우스 올렸을 때 나던 소리를 
 /* 마우스를 올린 요약 화면에서도 미리듣기(2026-12-22 사용자 요청): 2초 머물면 소리 0에서 천천히 커짐, 벗어나면 살짝 줄이며 멈춤.
    (브라우저 규칙상 이 페이지를 한 번이라도 누른 뒤부터 소리가 남) */
 const hv={id:null,t:0,au:null,w:0};
-async function pvLookup(g){const q=LK?.preview?pvQuery(g):null;if(!q||!q.track)return null;const k=g.id+'|'+q.track;
-  if(pvCache[k]===undefined){try{pvCache[k]=await LK.preview(q)}catch(e){pvCache[k]=null}}return pvCache[k]}
+async function pvLookup(g){const q=LK?.preview?pvQuery(g):null;if(!q||!q.track)return null;const k=g.id+'|'+q.track,qi=pvIdx(g,q);
+  if(pvCache[k]===undefined){try{pvCache[k]=await LK.preview(q)}catch(e){pvCache[k]=null}}return pvCache[k]?{...pvCache[k],i:qi>=0?qi:null}:null}
 function hvFade(au,to,ms,then,ease){const from=au.volume,t0=performance.now();clearInterval(au._f);
   au._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=ease==='in'?k*k*k:k*k*(3-2*k);au.volume=Math.max(0,Math.min(1,from+(to-from)*e));if(k>=1){clearInterval(au._f);then&&then()}},40)}
 function hvStop(){clearTimeout(hv.t);hv.t=0;hv.id=null;clearInterval(hv.w);const au=hv.au;hv.au=null;if(au)hvFade(au,0,700,()=>{au.pause();au.removeAttribute('src')})}   // 다른 음반으로 옮기면 앞 곡은 0.7초 동안 줄어들며 새 곡과 살짝 겹침
+// 마우스 미리듣기 한 곡 틀기. 끝나면 가만히 있어도 다음 수록곡으로(2026-12-22 사용자)
+function hvPlay(g,pv,here){const au=new Audio(pv.url);au.volume=0;hv.au=au;hv.url=pv.url;hv.pv=pv;trNow($('#pv .pvc:not(.out) .tl'),pv.i);
+  au.play().then(()=>hvFade(au,mpVol(),900)).catch(e=>{if(e&&e.name==='NotAllowedError')hvBlocked(true)});
+  au.addEventListener('ended',async()=>{if(hv.au!==au)return;const nx=await pvNext(g,pv.i);if(hv.au!==au||!here())return;
+    if(nx){au.removeAttribute('src');hvPlay(g,nx,here)}else trNow($('#pv .pvc:not(.out) .tl'),null)})}
 function hvStart(id){hvStop();if(!PLAYER_ON)return;const g=S.items[id];if(!g)return;hv.id=id;
   const here=()=>hv.id===id&&!stk.sel&&$('#pv')?.dataset.id===id&&!document.hidden;
   const keep=()=>hv.id===id&&!document.hidden&&(stk.sel===id||(!stk.sel&&$('#pv')?.dataset.id===id));   // 그 음반을 눌러 펼치는 중이면 끊지 않음(펼친 재생기가 이어받음)
   // 거의 바로(0.3초 머물면) 시작, 0.9초 동안 소리 0에서 설정 크기로 (2026-12-22 사용자: 지연 거의 없이, 음반 바꿀 때 툭툭 바뀌지 않게)
   hv.t=setTimeout(async()=>{const pv=await pvLookup(g);if(!here()||!pv?.url)return;
-    const au=new Audio(pv.url);au.volume=0;hv.au=au;hv.url=pv.url;au.play().then(()=>hvFade(au,mpVol(),900)).catch(e=>{if(e&&e.name==='NotAllowedError')hvBlocked(true)});
+    hvPlay(g,pv,here);
     hv.w=setInterval(()=>{if(!keep())hvStop()},200)},300)}
 // 브라우저는 이 페이지를 한 번도 누르지 않았으면 소리 자동 재생을 막음 → 요약 화면에 작은 안내, 아무 데나 한 번 누르면 바로 이어서 재생
 function hvBlocked(on){hv.blocked=on;document.querySelectorAll('#pv .pvh').forEach(x=>x.remove());
@@ -1460,13 +1489,15 @@ function hvBlocked(on){hv.blocked=on;document.querySelectorAll('#pv .pvh').forEa
 addEventListener('pointerdown',()=>{if(!hv.blocked)return;hvBlocked(false);const au=hv.au;if(au&&hv.id)au.play().then(()=>hvFade(au,mpVol(),900)).catch(()=>{})},true);
 async function playerStart(g){
   // 마우스 올려서 나던 같은 음반 소리는 멈추지 않고 넘겨받음
-  let hand=null,handUrl='';if(g&&hv.id===g.id&&hv.au){hand=hv.au;handUrl=hv.url;clearTimeout(hv.t);clearInterval(hv.w);hv.au=null;hv.id=null;hv.t=0}
+  let hand=null,handUrl='',handPv=null;if(g&&hv.id===g.id&&hv.au){hand=hv.au;handUrl=hv.url;handPv=hv.pv;clearTimeout(hv.t);clearInterval(hv.w);hv.au=null;hv.id=null;hv.t=0}
   const dropHand=()=>{if(hand){const a=hand;hand=null;hvFade(a,0,500,()=>{a.pause();a.removeAttribute('src')})}};
   hvStop();playerStop();if(!PLAYER_ON||!g){dropHand();return}
   const box=$('#pick .pk-pl');if(!box){dropHand();return}const id=g.id;
   const q=LK?.preview?pvQuery(g):null;
+  if(hand&&handPv){const a=hand;hand=null;box.hidden=false;mpUi(box,handPv,g,a);return}   // 다음 곡으로 넘어간 뒤여도 그 곡 그대로 이어서
   if(q&&q.track){const k=id+'|'+q.track;
     let pv=pvCache[k];if(pv===undefined){try{pv=await LK.preview(q)}catch(e){pv=null}pvCache[k]=pv}
+    if(pv)pv={...pv,i:pvIdx(g,q)>=0?pvIdx(g,q):null};
     if(stk.sel!==id||$('#pick .pk-pl')!==box){dropHand();return}
     if(pv&&pv.url){box.hidden=false;if(hand&&handUrl===pv.url){const a=hand;hand=null;mpUi(box,pv,g,a)}else{dropHand();mpUi(box,pv,g)}return}}
   dropHand();
