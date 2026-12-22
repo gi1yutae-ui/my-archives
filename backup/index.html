@@ -6,7 +6,7 @@
 <script src="../lib/config.js?v=40"></script>
 <script src="../lib/supabase.js?v=40"></script>
 <script src="../lib/site.js?v=40"></script>
-<script src="../lib/bgm.js?v=5"></script>
+<script src="../lib/bgm.js?v=6"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계정·백업 · My Archives</title>
 <link rel="manifest" href="../manifest.webmanifest">
@@ -164,6 +164,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
       <div class="row" style="margin-top:10px"><button class="main" id="bgCopy">준비 코드 복사</button><a class="btn" id="bgSql" target="_blank" rel="noopener" style="text-decoration:none">SQL 화면 열기</a><button id="bgRe">다시 확인</button></div>
     </div>
     <div class="box" id="bgLib" style="margin-bottom:12px"></div>
+    <div class="box" id="bgTier" style="margin-bottom:12px"></div>
     <div class="box" id="bgRecap"></div>
 
     <h2>내보내기</h2>
@@ -183,7 +184,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
   const sb=Site.client;
   const log=m=>{$('#log').textContent+=m+'\n'};
 
-  // 배경음악 두 곡(라이브러리·RECAP): 이 브라우저에 두고, 주인만 읽는 비공개 보관함(lib/bgm.js cloud·push·pull)에도 자리마다 한 곡. 다른 컴퓨터는 로그인만 하면 저절로 받음
+  // 배경음악 세 곡(라이브러리·티어리스트·RECAP): 이 브라우저에 두고, 주인만 읽는 비공개 보관함(lib/bgm.js cloud·push·pull)에도 자리마다 한 곡. 다른 컴퓨터는 로그인만 하면 저절로 받음
   function bgCard(B,box,title,desc){
     box.innerHTML=`<p><b>${title}</b></p><p style="margin-top:4px">${desc}</p>
       <p data-b="Msg" aria-live="polite" style="margin-top:8px"></p>
@@ -215,7 +216,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
       B.setOn(true);try{await B.pull(sb,bgCl);await bgShow()}catch(x){q('Msg').textContent='노래를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'}b.disabled=false};
     q('Pick').onclick=()=>q('File').click();
     q('File').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;q('Msg').textContent='저장하는 중…';
-      try{const r=await B.setFile(f);B.setOn(true);await bgShow(r.known?' · 자연스럽게 이어지는 자리에서 반복돼요.':' · 끝까지 나온 뒤 처음부터 반복돼요.')}catch(x){q('Msg').textContent='이 파일은 쓸 수 없어요. mp3 파일인지 확인해 주세요.';return}bgUpload()};
+      try{const r=await B.setFile(f);B.setOn(true);await bgShow(r.known?' · 자연스럽게 이어지는 자리에서 반복돼요.':' · 끝까지 나온 뒤 처음부터 반복돼요.')}catch(x){q('Msg').textContent=x.big?'파일이 너무 커요. 40MB(20분쯤)보다 작은 파일로 골라 주세요.':'이 파일은 쓸 수 없어요. mp3 파일인지 확인해 주세요.';return}bgUpload()};
     q('Del').onclick=async()=>{await B.clear();B.setOn(false);bgShow()};
     q('Up').onclick=bgUpload;
     q('CDel').onclick=async()=>{const b=q('CDel');if(!b.dataset.c){b.dataset.c=1;b.textContent='정말 뺄까요?';setTimeout(()=>{delete b.dataset.c;b.textContent='계정에서 빼기'},3000);return}
@@ -224,6 +225,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
     bgShow();
     return bgCloud}
   const bgCards=[bgCard(Bgm,$('#bgLib'),'라이브러리','게임 화면에서 LIBRARY에 마우스를 올릴 때부터 아주 작게 깔려요. 방문자에게는 안 나와요.'),
+    bgCard(BgmT,$('#bgTier'),'TIER LIST','게임 화면에서 파란 인물(TIER LIST)에 마우스를 올릴 때와 티어리스트를 보는 동안 깔려요. 방문자에게는 안 나와요.'),
     bgCard(BgmR,$('#bgRecap'),'RECAP','게임 화면에서 빨간 인물(RECAP)에 마우스를 올릴 때와 연말 결산을 보는 동안 깔려요. 방문자에게는 안 나와요.')];
   async function bgCloud(up){
     const {error}=await sb.rpc('bgm_ready'),miss=error&&/PGRST202|42883|could not find/i.test((error.code||'')+' '+(error.message||''));
