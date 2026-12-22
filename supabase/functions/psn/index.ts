@@ -114,9 +114,9 @@ async function games() {
   ]);
   const enName = new Map(en.map((t) => [t.npCommunicationId, t.trophyTitleName]));
   return {
-    linked: true,
+    linked: true, v: 2,   // v2(2026-12-22): 처음·마지막 플레이 날짜와 그림 추가
     titles: ko.map((t) => ({ id: t.npCommunicationId, svc: t.npServiceName, names: [...new Set([t.trophyTitleName, enName.get(t.npCommunicationId)].filter(Boolean))], plat: t.trophyTitlePlatform, done: sum(t.earnedTrophies), total: sum(t.definedTrophies), at: t.lastUpdatedDateTime })),
-    played: played.map((p) => ({ names: [...new Set([p.name, p.localizedName, p.concept?.name].filter(Boolean))], min: minutes(p.playDuration) })),
+    played: played.map((p) => ({ names: [...new Set([p.name, p.localizedName, p.concept?.name].filter(Boolean))], min: minutes(p.playDuration), first: p.firstPlayedDateTime ?? "", last: p.lastPlayedDateTime ?? "", img: p.localizedImageUrl || p.imageUrl || "" })),
   };
 }
 async function trophies(id: string, svc: string) {

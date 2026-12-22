@@ -154,7 +154,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
           <p class="err" id="psErr" aria-live="polite"></p>
         </div>
       </form>
-      <div class="row" id="psOn" style="margin-top:10px" hidden><a class="btn" href="../game-log/" style="text-decoration:none">게임 화면 열기</a><button id="psRenew">다시 연결</button><button id="psOff">연결 끊기</button></div>
+      <div class="row" id="psOn" style="margin-top:10px" hidden><a class="btn" href="../game-log/?align=psn" style="text-decoration:none">기록 맞추기</a><button id="psNew">준비 코드 복사</button><button id="psRenew">다시 연결</button><button id="psOff">연결 끊기</button></div>
     </div>
 
     <h2>내보내기</h2>
@@ -319,6 +319,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
   }
   $('#psFn').href=`https://supabase.com/dashboard/project/${new URL(SITE_CONFIG.supabaseUrl).hostname.split('.')[0]}/functions`;
   $('#psRe').onclick=psnShow;
+  $('#psNew').onclick=()=>copyFile('#psNew','../supabase/functions/psn/index.ts');
   $('#psCopy').onclick=()=>copyFile('#psCopy','../supabase/functions/psn/index.ts');
   $('#psRenew').onclick=()=>{$('#psForm').hidden=false;$('#psRenew').hidden=true};
   $('#psForm').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');$('#psErr').textContent='';b.disabled=true;b.textContent='확인하는 중…';
