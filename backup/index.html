@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{color-scheme:dark}
+[hidden]{display:none!important}
 body{margin:0;background:#0b0b0c;color:#f4f4f5;font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
 main{max-width:620px;margin:0 auto;padding:28px 20px 60px}
 a{color:inherit}
@@ -104,6 +105,25 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
         <button id="snapGet">이날 사본 받기</button>
       </div>
       <p id="snapMsg" style="font-size:14px"></p>
+    </div>
+
+    <h2 id="steam">스팀 연결</h2>
+    <div class="box">
+      <p id="stMsg" aria-live="polite">확인하는 중…</p>
+      <div id="stSetup" hidden>
+        <p>Supabase에서 한 번만 준비하면 돼요. ① <b>준비 코드 복사</b>를 누르고 ② <b>SQL 화면 열기</b>에서 붙여 넣은 뒤 <b>Run</b> ③ 여기로 돌아와 <b>다시 확인</b>을 누르세요.</p>
+        <div class="row" style="margin-top:10px"><button class="main" id="stCopy">준비 코드 복사</button><a class="btn" id="stSql" target="_blank" rel="noopener" style="text-decoration:none">SQL 화면 열기</a><button id="stRe">다시 확인</button></div>
+      </div>
+      <form id="stForm" hidden autocomplete="off">
+        <p><a href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener">스팀 키 받는 곳</a>에서 도메인 이름에 <b>localhost</b>를 적고 만든 키(32글자)와, 내 스팀 프로필 주소를 넣으세요. 키는 암호화해서 보관하고 다시 보여 주지 않아요.</p>
+        <div style="display:grid;gap:10px;margin-top:10px">
+          <input name="key" type="password" placeholder="스팀 웹 API 키" autocomplete="off" required>
+          <input name="profile" type="text" placeholder="https://steamcommunity.com/id/…" autocomplete="off" required>
+          <button class="main" type="submit">연결하기</button>
+          <p class="err" id="stErr" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="row" id="stOn" style="margin-top:10px" hidden><a class="btn" href="../game-log/" style="text-decoration:none">게임 화면 열기</a><button id="stOff">연결 끊기</button></div>
     </div>
 
     <h2>내보내기</h2>
@@ -238,6 +258,24 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
     }finally{$('#snapGet').disabled=false}
   }
 
+  // 스팀 연결(2026-12-22). 키는 Supabase Vault에만(supabase/steam.sql), 이 브라우저엔 안 남김
+  const ST_ERR={BAD_KEY:'키는 영문·숫자 32글자예요. 다시 복사해 주세요.',BAD_PROFILE:'프로필 주소를 알아볼 수 없어요. 스팀 프로필 화면의 주소를 그대로 붙여 넣어 주세요.',KEY_REJECTED:'스팀이 이 키를 받지 않아요. 키를 다시 확인해 주세요.',NO_PROFILE:'그 주소의 스팀 프로필을 찾지 못했어요.',STEAM_DOWN:'스팀이 답하지 않아요. 잠시 뒤 다시 눌러 주세요.'};
+  async function steamShow(){
+    const {data,error}=await sb.rpc('steam_status');
+    const miss=error&&/PGRST202|42883|could not find/i.test((error.code||'')+' '+(error.message||''));
+    $('#stSetup').hidden=!miss;$('#stForm').hidden=!!error||data.linked;$('#stOn').hidden=!!error||!data.linked;
+    $('#stMsg').textContent=miss?'아직 준비 전이에요.':error?'확인하지 못했어요: '+error.message:data.linked?`✓ ${data.name} 계정과 연결됨. 게임 화면을 열면 도전과제와 플레이 시간을 저절로 맞춰요.`:'도전과제와 플레이 시간을 스팀에서 가져와 게임 기록에 보여 줘요.';
+  }
+  $('#stSql').href=`https://supabase.com/dashboard/project/${new URL(SITE_CONFIG.supabaseUrl).hostname.split('.')[0]}/sql/new`;
+  $('#stRe').onclick=steamShow;
+  $('#stCopy').onclick=async()=>{const b=$('#stCopy');try{const r=await fetch('../supabase/steam.sql',{cache:'no-cache'});if(!r.ok)throw 0;await navigator.clipboard.writeText(await r.text());b.textContent='복사했어요 ✓'}catch(e){b.textContent='복사 실패, 다시 눌러 주세요'}setTimeout(()=>{b.textContent='준비 코드 복사'},2500)};
+  $('#stForm').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');$('#stErr').textContent='';b.disabled=true;b.textContent='확인하는 중…';
+    const {data,error}=await sb.rpc('steam_connect',{p_key:f.key.value.trim(),p_profile:f.profile.value.trim()});b.disabled=false;b.textContent='연결하기';
+    if(error||data.error){$('#stErr').textContent=error?'연결하지 못했어요: '+error.message:ST_ERR[data.error]||'연결하지 못했어요.';return}
+    f.reset();try{localStorage.removeItem('gamelog.steam.at')}catch(x){}steamShow()};
+  $('#stOff').onclick=async()=>{const b=$('#stOff');if(!b.dataset.c){b.dataset.c=1;b.textContent='정말 끊을까요?';setTimeout(()=>{delete b.dataset.c;b.textContent='연결 끊기'},3000);return}
+    const {error}=await sb.rpc('steam_disconnect');if(error)alert('끊지 못했어요: '+error.message);steamShow()};
+
   async function exportApp(app){
     const all=[];
     for(let from=0;;from+=500){
@@ -253,7 +291,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
 
   function show(u){
     $('#on').hidden=!u;$('#login').hidden=!!u;
-    if(u){$('#who').textContent=(u.email||'로그인됨')+' · 편집 가능';counts();showPending();snapDays()}
+    if(u){$('#who').textContent=(u.email||'로그인됨')+' · 편집 가능';counts();showPending();snapDays();steamShow()}
     else{const f=$('#login');try{f.email.value=localStorage.getItem('site.email')||''}catch(e){}}
   }
   Site.ready.then(show);
