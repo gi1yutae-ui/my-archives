@@ -7,6 +7,7 @@
 <script src="../lib/supabase.js?v=40"></script>
 <script src="../lib/site.js?v=40"></script>
 <script src="../autofill/autofill.js?v=40"></script>
+<script src="../lib/bgm.js?v=1"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['gamelog.v1.ui'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -1278,7 +1279,7 @@ function tvLib(w,T,fx){const l=$('#lib');if(!l)return;
   const W=w.clientWidth,H=w.clientHeight,C=tvCam(T,W,H),y0=w._y??(w._y=l.getBoundingClientRect().top),x0=w._x??(w._x=l.getBoundingClientRect().left);
   l.style.transformOrigin=`${W/2-x0}px ${H/2-y0}px`;l.style.willChange='transform';
   l.style.transform=C.u<1?`translate(${(928.5-C.x)*C.kx}px,${(C.y-556)*C.ky}px) scale(${C.sx},${C.sy})`:'none';
-  if(C.u>.35)$('#fan')?.classList.remove('pre');
+  if(C.u>.35){$('#fan')?.classList.remove('pre');w._in=1}
   const x=C.u,k=fx?1-x*x*(3-2*x):0;if(!k){l.style.filter='';return}
   const f=w.querySelector('#tvj'),[u,,m,g]=f.children,j=Math.floor(T*20);
   if(w._j!==j){w._j=j;u.setAttribute('seed',j);m.setAttribute('scale',(k*(40+70*(j*7%5===0))).toFixed(1))}
@@ -1336,6 +1337,13 @@ function fanInit(){const f=$('#fan');if(!f){clearInterval(FAN.t);return}if(f===F
   f.addEventListener('click',e=>{const c=e.target.closest('.fc');if(c){e.stopPropagation();const d=c._k-FAN.i;d?fanGo(d):openView(fanAt(c._k).id);return}
     if(e.target.closest('[data-fgo]'))pageTo(2)});
   f.addEventListener('mousemove',e=>f.style.setProperty('--mx',(1-e.clientX/innerWidth*2).toFixed(3)))}
+/* 배경음악(lib/bgm.js): 메뉴에서 LIBRARY에 올리면 아주 작게 켜져 서서히 커지고, TV가 켜진 동안은 거의 안 들리게, 빨려들면 돌아와 라이브러리 내내 깔림 */
+function bgmTick(){const B=window.Bgm;if(!B?.ready)return;const tv=document.querySelector('.tvo');
+  if(document.hidden)return B.to(0,.3);
+  if(tv)return tv._in?B.to(1,1.4):B.to(.04,.35);
+  const lib=ui.view==='list'&&!!$('#lib')&&(scrollY>innerHeight*.5||$('#gh')?.dataset.on==='lib');
+  B.to(lib?1:0,lib?(B.level?1.2:3):.9)}
+window.Bgm?.load().then(ok=>{if(ok){setInterval(bgmTick,150);document.addEventListener('visibilitychange',bgmTick)}});
 /* 한 화면씩 넘기기: 메뉴 → 카드 → 전체 카드. 전체 카드부터는 보통 스크롤 */
 const PG={on:0,last:0,dy:0,rest:1};
 const pageTop=i=>{const e=[null,$('#lib'),$('#grd')][i];return e?Math.round(e.getBoundingClientRect().top+scrollY):0};

@@ -6,6 +6,7 @@
 <script src="../lib/config.js?v=40"></script>
 <script src="../lib/supabase.js?v=40"></script>
 <script src="../lib/site.js?v=40"></script>
+<script src="../lib/bgm.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계정·백업 · My Archives</title>
 <link rel="manifest" href="../manifest.webmanifest">
@@ -157,6 +158,18 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
       <div class="row" id="psOn" style="margin-top:10px" hidden><a class="btn" href="../game-log/?align=psn" style="text-decoration:none">기록 맞추기</a><button id="psNew">준비 코드 복사</button><button id="psRenew">다시 연결</button><button id="psOff">연결 끊기</button></div>
     </div>
 
+    <h2 id="bgm">게임 라이브러리 배경음악</h2>
+    <div class="box">
+      <p>노래 파일을 한 번 고르면 게임 화면에서 LIBRARY에 마우스를 올릴 때부터 아주 작게 깔려요. 노래는 이 브라우저에만 저장되고 방문자에게는 안 나와요.</p>
+      <p id="bgMsg" aria-live="polite" style="margin-top:8px"></p>
+      <div class="row" style="margin-top:10px">
+        <input id="bgFile" type="file" accept="audio/*,.mp3" hidden>
+        <button class="main" id="bgPick">노래 고르기</button>
+        <button id="bgDel" hidden>빼기</button>
+        <label id="bgVolL" style="display:none;gap:8px;align-items:center">크기 <input id="bgVol" type="range" min="0" max="1" step=".05"></label>
+      </div>
+    </div>
+
     <h2>내보내기</h2>
     <div class="box">
       <p>지금 저장된 기록을 백업 파일로 내려받아요. 가끔 받아 두면 안심이에요.</p>
@@ -173,6 +186,15 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
   if(!window.Site){$('#off').hidden=false;return}
   const sb=Site.client;
   const log=m=>{$('#log').textContent+=m+'\n'};
+
+  // 배경음악: 고른 노래를 이 브라우저에만 보관
+  async function bgShow(){const f=await Bgm.getFile();$('#bgMsg').textContent=f?'지금 노래: '+f.name:'아직 고른 노래가 없어요.';$('#bgPick').textContent=f?'다른 노래로 바꾸기':'노래 고르기';$('#bgDel').hidden=!f;$('#bgVolL').style.display=f?'flex':'none';$('#bgVol').value=Bgm.vol()}
+  $('#bgPick').onclick=()=>$('#bgFile').click();
+  $('#bgFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#bgMsg').textContent='저장하는 중…';
+    try{const r=await Bgm.setFile(f);await bgShow();$('#bgMsg').textContent+=r.known?' · 자연스럽게 이어지는 자리에서 반복돼요.':' · 끝까지 나온 뒤 처음부터 반복돼요.'}catch(x){$('#bgMsg').textContent='이 파일은 쓸 수 없어요. mp3 파일인지 확인해 주세요.'}};
+  $('#bgDel').onclick=async()=>{await Bgm.clear();bgShow()};
+  $('#bgVol').oninput=e=>Bgm.setVol(e.target.value);
+  bgShow();
 
   async function counts(){
     for(const app of Object.keys(NAMES)){
