@@ -1109,6 +1109,26 @@ function openView(id){
   $('#mDel').onclick=()=>{const b=$('#mDel');if(b.dataset.c){del(id);if(stk.sel===id)stk.sel=null;dlg.close();render();toast('삭제했어요')}else{b.dataset.c=1;b.textContent='정말 삭제할까요?'}};
 }
 function srcOpts(st,cur){const ps=SOURCES[st]||[];const ex=cur&&!ps.includes(cur)?[cur]:[];return `<option value="">${st?'선택':'들은 곳 구분부터'}</option>`+[...ps,...ex].map(v=>`<option ${v===cur?'selected':''}>${esc(v)}</option>`).join('')+(st?'<option value="__own">직접 입력…</option>':'')}
+// 직접 적거나 고친 외국어 제목·수록곡에도 저장한 뒤 한국어 번역을 붙임(2026-12-22 사용자). was = 편집 창을 열 때의 기록.
+// 빈 번역만 채움. 일부러 지운 번역(같은 제목인데 있던 번역이 없어짐)은 ext.trOff에 적어 두고 계속 비움.
+// 제목을 고쳤는데 예전 제목의 기계 번역이 남아 있으면 새로 번역함(직접 적은 번역은 안 건드림).
+async function trFill(id,was){if(window.SITE_RO||!LK?.translate)return;const g=S.items[id];if(!g)return;
+  const wasKo={};(was.tracks||[]).forEach((t,i)=>{if(was.trackKo?.[i])wasKo[t]=was.trackKo[i]});
+  const old=g.titleEn,stale=!!old&&g.titleKo!==was.titleKo&&old===was.titleEn&&!!LK.isAutoTr?.(was.titleKo,old);
+  const off=new Set(Array.isArray(g.ext?.trOff)?g.ext.trOff:[]),n0=off.size;
+  if(!old&&was.titleEn&&g.titleKo===was.titleKo)off.add(g.titleKo);
+  g.tracks.forEach((t,i)=>{if(!g.trackKo[i]&&wasKo[t])off.add(t)});
+  if(off.size>n0)await put({...g,ext:{...g.ext,trOff:[...off]}},true);
+  const wantT=needTr(g.titleKo)&&(stale||(!old&&!off.has(g.titleKo)));
+  const trs=g.tracks.filter((t,i)=>needTr(t)&&!g.trackKo[i]&&!off.has(t));
+  const src=[...new Set([...(wantT?[g.titleKo]:[]),...trs])];if(!src.length)return;
+  let ko;try{ko=await LK.translate(src,g.genres.includes('J-Pop')||[g.titleKo,g.artist,...g.tracks].some(t=>/[\u3040-\u30ff]/.test(t||''))?'ja':'auto')}catch(e){toast('한국어 번역은 받지 못했어요');return}
+  const m={};src.forEach((t,i)=>{const k=String(ko[i]||'').trim();if(/[가-힣]/.test(k)&&k!==t)m[t]=k});
+  const c=S.items[id];if(!c)return;   // 번역하는 사이 바뀐 기록이면 바뀐 것에 맞춰서
+  const n={...c,trackKo:c.tracks.map((t,i)=>c.trackKo[i]||(trs.includes(t)&&m[t])||'')};
+  if(wantT&&c.titleKo===g.titleKo&&c.titleEn===old&&m[g.titleKo])n.titleEn=m[g.titleKo];
+  if(n.titleEn===c.titleEn&&n.trackKo.every((k,i)=>k===(c.trackKo[i]||'')))return;
+  await put(n);softRender();toast('한국어 번역을 붙였어요')}
 function openEdit(id){if(window.SITE_RO)return;
   const g=id?S.items[id]:norm({type:ui.mode==='single'?'single':'album',year:ui.yf||(ui.year==='ALL'||!YEARS.includes(ui.year)?defYear:ui.year)});
   editing={...g};const isNew=!id;
@@ -1190,7 +1210,8 @@ function openEdit(id){if(window.SITE_RO)return;
     e.preventDefault();const v=k=>$('#e_'+k).value;
     const g2={...editing,titleKo:v('titleKo'),titleEn:v('titleEn'),artist:v('artist'),type:editing.type,year:v('year')===OLD&&!YEARS.includes(editing.year)?editing.year:v('year'),
       myScore:editing.myScore,releaseDate:v('releaseDate'),runtime:v('runtime'),genres:v('genres'),styles:[],favTrack:v('favTrack'),tracks:v('tracks'),trackKo:[],oneLiner:v('oneLiner'),blog:v('blog'),reviewTitle:'',review:v('review')};
-    await put(g2);if(isNew){stk.pos=null;stk.sel=null}{const m=isAlbum(g2)?'album':'single';if(m!==ui.mode){ui.mode=m;try{localStorage.setItem('musiclog.mode',m)}catch(e){}ui.genres=[];stk.pos=null}}dlg.close();softRender();toast('저장했어요');linkFav(g2.id);
+    const was={titleKo:editing.titleKo,titleEn:editing.titleEn,tracks:[...(editing.tracks||[])],trackKo:[...(editing.trackKo||[])]};
+    await put(g2);if(isNew){stk.pos=null;stk.sel=null}{const m=isAlbum(g2)?'album':'single';if(m!==ui.mode){ui.mode=m;try{localStorage.setItem('musiclog.mode',m)}catch(e){}ui.genres=[];stk.pos=null}}dlg.close();softRender();toast('저장했어요');linkFav(g2.id);trFill(g2.id,was);
   };
 }
 /* 날짜 선택창: 연도 목록 맨 위 2023, 지금 연도 펼침 (게임·영화 앱과 같음) */

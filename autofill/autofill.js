@@ -587,23 +587,29 @@
     } catch (e) { /* 못 받으면 미국 스토어 이름 그대로 */ }
   }
   // 짧은 제목 여러 개를 한 번에 번역(줄바꿈으로 묶음). 결과는 localStorage에 기억.
-  async function translateKo(list) {
+  // sl='ja'면 일본어로 보고 번역(한자만 있는 제목 教育을 중국어로 읽지 않게). 기억 칸도 따로('ja:' 붙임).
+  async function translateKo(list, sl = 'auto') {
+    const mk = t => sl === 'auto' ? t : sl + ':' + t;
     const memo = (() => { try { return JSON.parse(localStorage.getItem('autofill.tr') || '{}'); } catch (e) { return {}; } })();
-    const need = [...new Set(list.filter(t => !(t in memo)))];
+    const need = [...new Set(list.filter(t => !(mk(t) in memo)))];
     for (let i = 0; i < need.length;) {
       const chunk = []; let len = 0; while (i < need.length && (len + need[i].length < 1200 || !chunk.length)) { chunk.push(need[i]); len += need[i].length + 1; i++; }
       const u = new URL('https://translate.googleapis.com/translate_a/single');
-      for (const [k, v] of Object.entries({ client: 'gtx', sl: 'auto', tl: 'ko', dt: 't', q: chunk.join('\n') })) u.searchParams.set(k, v);
+      for (const [k, v] of Object.entries({ client: 'gtx', sl, tl: 'ko', dt: 't', q: chunk.join('\n') })) u.searchParams.set(k, v);
       const r = await fetch(u); if (!r.ok) throw new Error('translate ' + r.status);
       const d = await r.json(); const lines = ((d && d[0]) || []).map(x => x && x[0] || '').join('').split('\n');
-      if (lines.length === chunk.length) chunk.forEach((t, j) => { memo[t] = lines[j].trim(); });
+      if (lines.length === chunk.length) chunk.forEach((t, j) => { memo[mk(t)] = lines[j].trim(); });
     }
     try { const ks = Object.keys(memo); if (ks.length > 3000) for (const k of ks.slice(0, ks.length - 3000)) delete memo[k]; localStorage.setItem('autofill.tr', JSON.stringify(memo)); } catch (e) { }
-    return list.map(t => memo[t] || '');
+    return list.map(t => memo[mk(t)] || '');
   }
   const needTr = t => !!String(t || '').trim() && !hasKo(t) && !isLatin(t);   // 한국어·영어가 아닌 제목만 번역
 
+  // 이 번역이 우리가 붙인 기계 번역인지(직접 적은 번역은 건드리지 않으려고 확인)
+  const isAutoTr = (src, ko) => { try { const m = JSON.parse(localStorage.getItem('autofill.tr') || '{}'); return !!ko && (m[src] === ko || m['ja:' + src] === ko); } catch (e) { return false; } };
+
   const music = {
+    translate: translateKo, isAutoTr,
     // [{name, artist, kind:'album'|'track', type, year, ms, cover, uri?, url?, ref}]  (앱의 Spotify 후보 모양과 같은 이름)
     async suggest(q, want) {
       q = String(q || '').trim(); if (!q) return [];
@@ -823,7 +829,7 @@ ${cand.kind === 'track' ? '곡' : '앨범'}: "${out.name}"
       if (!out.titleEn && needTr(out.name) || out.tracks.some(needTr) && !out.tracksKo.some(Boolean)) {
         try {
           const src = [out.name, ...out.tracks], idx = src.map((t, i) => needTr(t) ? i : -1).filter(i => i >= 0);
-          const ko = await translateKo(idx.map(i => src[i]));
+          const ko = await translateKo(idx.map(i => src[i]), [out.artist, ...src].some(t => /[\u3040-\u30ff]/.test(t || '')) ? 'ja' : 'auto');
           idx.forEach((i, j) => { const k = ko[j]; if (!k || !hasKo(k)) return; if (i === 0) { if (!out.titleEn) out.titleEn = k; } else { out.tracksKo[i - 1] = k; } });
           out.tracksKo = out.tracks.map((t, i) => out.tracksKo[i] || '');
           if (idx.length) out.sources.push('translate');
