@@ -1420,13 +1420,14 @@ const mpVol=()=>{const v=parseFloat(localStorage.getItem('musiclog.vol2'));retur
 const pvQuery=g=>isAlbum(g)?(g.favTrack?{artist:g.artist,album:g.titleKo,track:g.favTrack,itunesId:g.ext?.appleMusicId||''}:null):{artist:g.artist,album:'',track:g.titleKo||g.titleEn};
 const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',
   vol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>',mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'};
-function mpUi(box,pv,g){
+function mpUi(box,pv,g,au0){   // au0: 마우스 올렸을 때 나던 소리를 그대로 이어받음(2026-12-22 사용자: 눌러도 처음부터 다시 안 나오게)
   box.innerHTML=`<div class="mp"><button type="button" class="mpb" aria-label="재생">${IC.play}</button>
     <div class="mpi"><b>${esc(pv.name)}</b><span>${esc(pv.artist)} · 30초 미리듣기</span><div class="mpbar"><i></i></div></div>
     <label class="mpv"><span class="mpm" role="button" aria-label="음소거">${IC.vol}</span><input type="range" min="0" max="1" step="0.05" aria-label="소리 크기"></label></div>`;
-  const au=new Audio();mpAu=au;au.preload='auto';au.src=pv.url;au.volume=mpVol();
+  const au=au0||new Audio();mpAu=au;if(!au0){au.preload='auto';au.src=pv.url;au.volume=mpVol()}
   const btn=box.querySelector('.mpb'),bar=box.querySelector('.mpbar i'),vol=box.querySelector('.mpv input'),mute=box.querySelector('.mpm');
-  vol.value=String(au.volume);
+  vol.value=String(au0?mpVol():au.volume);
+  vol.addEventListener('pointerdown',()=>clearInterval(au._f));   // 이어받은 소리가 아직 커지는 중이면 손으로 바꿀 때 멈춤
   const sync=()=>{btn.innerHTML=au.paused?IC.play:IC.pause;btn.setAttribute('aria-label',au.paused?'재생':'멈춤');mute.innerHTML=au.muted||au.volume===0?IC.mute:IC.vol};
   au.addEventListener('play',sync);au.addEventListener('pause',sync);au.addEventListener('ended',()=>{au.currentTime=0;sync()});
   au.addEventListener('timeupdate',()=>{bar.style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'});
@@ -1435,7 +1436,8 @@ function mpUi(box,pv,g){
   mute.onclick=e=>{e.preventDefault();au.muted=!au.muted;sync()};
   box.querySelector('.mpbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(au.duration)au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration};
   box.querySelector('.mp').addEventListener('pointerdown',e=>e.stopPropagation());
-  sync();au.play().catch(()=>sync());   // 브라우저가 자동 재생을 막으면 ▶ 버튼으로
+  if(au0){bar.style.width=(au.duration?au.currentTime/au.duration*100:0)+'%';if(au.paused)au.play().catch(()=>{});sync()}
+  else{sync();au.play().catch(()=>sync())}   // 브라우저가 자동 재생을 막으면 ▶ 버튼으로
 }
 /* 마우스를 올린 요약 화면에서도 미리듣기(2026-12-22 사용자 요청): 2초 머물면 소리 0에서 천천히 커짐, 벗어나면 살짝 줄이며 멈춤.
    (브라우저 규칙상 이 페이지를 한 번이라도 누른 뒤부터 소리가 남) */
@@ -1447,21 +1449,27 @@ function hvFade(au,to,ms,then,ease){const from=au.volume,t0=performance.now();cl
 function hvStop(){clearTimeout(hv.t);hv.t=0;hv.id=null;clearInterval(hv.w);const au=hv.au;hv.au=null;if(au)hvFade(au,0,700,()=>{au.pause();au.removeAttribute('src')})}   // 다른 음반으로 옮기면 앞 곡은 0.7초 동안 줄어들며 새 곡과 살짝 겹침
 function hvStart(id){hvStop();if(!PLAYER_ON)return;const g=S.items[id];if(!g)return;hv.id=id;
   const here=()=>hv.id===id&&!stk.sel&&$('#pv')?.dataset.id===id&&!document.hidden;
+  const keep=()=>hv.id===id&&!document.hidden&&(stk.sel===id||(!stk.sel&&$('#pv')?.dataset.id===id));   // 그 음반을 눌러 펼치는 중이면 끊지 않음(펼친 재생기가 이어받음)
   // 거의 바로(0.3초 머물면) 시작, 0.9초 동안 소리 0에서 설정 크기로 (2026-12-22 사용자: 지연 거의 없이, 음반 바꿀 때 툭툭 바뀌지 않게)
   hv.t=setTimeout(async()=>{const pv=await pvLookup(g);if(!here()||!pv?.url)return;
-    const au=new Audio(pv.url);au.volume=0;hv.au=au;au.play().then(()=>hvFade(au,mpVol(),900)).catch(e=>{if(e&&e.name==='NotAllowedError')hvBlocked(true)});
-    hv.w=setInterval(()=>{if(!here())hvStop()},200)},300)}
+    const au=new Audio(pv.url);au.volume=0;hv.au=au;hv.url=pv.url;au.play().then(()=>hvFade(au,mpVol(),900)).catch(e=>{if(e&&e.name==='NotAllowedError')hvBlocked(true)});
+    hv.w=setInterval(()=>{if(!keep())hvStop()},200)},300)}
 // 브라우저는 이 페이지를 한 번도 누르지 않았으면 소리 자동 재생을 막음 → 요약 화면에 작은 안내, 아무 데나 한 번 누르면 바로 이어서 재생
 function hvBlocked(on){hv.blocked=on;document.querySelectorAll('#pv .pvh').forEach(x=>x.remove());
   if(on){const c=[...document.querySelectorAll('#pv .pvc')].pop();if(c&&!c.classList.contains('out'))c.querySelector('.tx')?.insertAdjacentHTML('beforeend','<p class="pvh">🔈 화면을 한 번 누르면 미리듣기가 나와요</p>')}}
 addEventListener('pointerdown',()=>{if(!hv.blocked)return;hvBlocked(false);const au=hv.au;if(au&&hv.id)au.play().then(()=>hvFade(au,mpVol(),900)).catch(()=>{})},true);
-async function playerStart(g){hvStop();playerStop();if(!PLAYER_ON||!g)return;
-  const box=$('#pick .pk-pl');if(!box)return;const id=g.id;
+async function playerStart(g){
+  // 마우스 올려서 나던 같은 음반 소리는 멈추지 않고 넘겨받음
+  let hand=null,handUrl='';if(g&&hv.id===g.id&&hv.au){hand=hv.au;handUrl=hv.url;clearTimeout(hv.t);clearInterval(hv.w);hv.au=null;hv.id=null;hv.t=0}
+  const dropHand=()=>{if(hand){const a=hand;hand=null;hvFade(a,0,500,()=>{a.pause();a.removeAttribute('src')})}};
+  hvStop();playerStop();if(!PLAYER_ON||!g){dropHand();return}
+  const box=$('#pick .pk-pl');if(!box){dropHand();return}const id=g.id;
   const q=LK?.preview?pvQuery(g):null;
   if(q&&q.track){const k=id+'|'+q.track;
     let pv=pvCache[k];if(pv===undefined){try{pv=await LK.preview(q)}catch(e){pv=null}pvCache[k]=pv}
-    if(stk.sel!==id||$('#pick .pk-pl')!==box)return;
-    if(pv&&pv.url){box.hidden=false;mpUi(box,pv,g);return}}
+    if(stk.sel!==id||$('#pick .pk-pl')!==box){dropHand();return}
+    if(pv&&pv.url){box.hidden=false;if(hand&&handUrl===pv.url){const a=hand;hand=null;mpUi(box,pv,g,a)}else{dropHand();mpUi(box,pv,g)}return}}
+  dropHand();
   // iTunes에 없으면 Spotify: 자주 듣는 곡 링크 → (Spotify 키가 있으면) 그 자리에서 곡 찾기 → 그래도 없으면 앨범 통째로
   let uri=favUri(g);
   if(!uri&&q&&LK?.trackSpotify&&window.AutoFill?.status?.().spotify){try{const h=await LK.trackSpotify(g.artist,q.track);if(h)uri=h.uri}catch(e){}
