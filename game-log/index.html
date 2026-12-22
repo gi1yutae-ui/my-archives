@@ -555,6 +555,7 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 @keyframes gbR{to{transform:translate(-50%,-50%) rotate(360deg)}}
 /* 화면 넘기기: 색·하양·검정 조각이 지나가며 가림 */
 .wp{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.tvo{pointer-events:auto;cursor:default}.tvo b,.tvo canvas{position:absolute;inset:0;width:100%;height:100%}
 .wp i{position:absolute;inset:-6% -30%;transform:translateX(-130%);animation:wpGo .74s cubic-bezier(.7,.05,.25,.95) both;clip-path:polygon(9% 0,100% 0,95% 21%,98% 26%,91% 55%,95% 61%,88% 100%,0 100%,5% 66%,2% 60%,7% 33%,4% 27%)}
 .wp i:nth-child(1){background:#f7f7f7}.wp i:nth-child(2){background:var(--wc,var(--red));animation-delay:.05s}.wp i:nth-child(3){background:#0b0b0c;animation-delay:.1s}
 @keyframes wpGo{45%,55%{transform:none}to{transform:translateX(130%)}}
@@ -1071,7 +1072,7 @@ function vHero(){return `<section class="gh go" id="gh" aria-label="게임 메�
     <nav aria-label="메뉴">${MENU.map(([k,,l],i)=>`<a class="mi mi-${k}" href="${menuHref(k)}" data-menu="${k}" aria-label="${l}" style="--i:${i};--mx:${k==='tier'?'-40vw':'40vw'}"><span class="mtw" aria-hidden="true"><svg viewBox="${WORD[k][0]}">${WORD[k][1].map((d,n)=>`<path style="--n:${n};--k:${(n*5+i*2)%7};--lx:${[-90,60,-40,110,-70,30,80][(n+i)%7]}%;--ly:${[40,-70,90,-30,60,-90,20][(n*2+i)%7]}%;--lr:${[-5,4,-3,6,-4,3,-6][n%7]}deg" d="${d}"/>`).join('')}</svg></span><em aria-hidden="true">${l}</em></a>`).join('')}</nav>
     <small class="ghcr">illust. FiFS</small></section>`}
 function menuPick(k){const h=$('#gh');if(!h||(h.dataset.on||'')===(k||''))return;if(k)h.dataset.on=k;else delete h.dataset.on;if(k)h.classList.remove('go');h.querySelectorAll('.mi').forEach(a=>a.classList.toggle('on',a.dataset.menu===k));h.querySelectorAll('[data-who]').forEach(a=>a.classList.toggle('on',a.dataset.who===k))}
-function menuGo(k){menuPick(k);const c=MENU.find(m=>m[0]===k)[4];if(k==='lib')wipe(()=>$('#lib').scrollIntoView({behavior:'instant'}),c);else wipe(()=>{history.replaceState(history.state,'','#'+k);route();scrollTo(0,0)},c)}
+function menuGo(k){menuPick(k);const c=MENU.find(m=>m[0]===k)[4];if(k==='lib')tvGo(()=>$('#lib').scrollIntoView({behavior:'instant'}),c);else wipe(()=>{history.replaceState(history.state,'','#'+k);route();scrollTo(0,0)},c)}
 /* 기본 배경: 물감 그림(art/bg.webp)이 천천히 흐르고 노랑·파랑·빨강 기운이 떠다님(WebGL).
    안 보이거나 메뉴를 고른 동안엔 멈춤. WebGL이 없거나 느리면 멈춘 그림 그대로 */
 const PAINT=`precision highp float;uniform sampler2D T;uniform vec2 R;uniform float t;uniform vec2 M;
@@ -1095,6 +1096,7 @@ function bgPaint(){
   if(!h||matchMedia('(prefers-reduced-motion:reduce)').matches||BG.bad)return;
   if(!BG.c&&!bgInit()){BG.bad=1;return}
   const box=h.querySelector('.gb-0');if(BG.c.parentNode!==box)box.prepend(BG.c);
+  setTimeout(tvInit,1200);
   BG.io?.disconnect();BG.io=new IntersectionObserver(([e])=>{BG.see=e.isIntersecting;h.classList.toggle('off',!e.isIntersecting);bgRun()});BG.io.observe(h)}
 function bgInit(){
   const c=document.createElement('canvas'),g=c.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});if(!g)return false;
@@ -1125,6 +1127,98 @@ function bgFrame(now){
   g.uniform2f(BG.U.R,W,H);g.uniform1f(BG.U.t,BG.t+20);g.uniform2f(BG.U.M,BG.x,BG.y);g.drawArrays(g.TRIANGLES,0,3);BG.c.classList.add('ok')}
 /* 화면 넘기기: 조각이 화면을 다 가린 순간 fn() */
 function wipe(fn,c){if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.querySelector('.wp'))return fn();const w=document.createElement('div');w.className='wp';if(c)w.style.setProperty('--wc',c);w.innerHTML='<i></i><i></i><i></i>';document.body.append(w);setTimeout(fn,400);setTimeout(()=>w.remove(),900)}
+/* LIBRARY: TV가 딸깍 켜지고 → 화면 속으로 들어가고 → 고리·별무늬를 지나 → 라이브러리가 또렷해짐.
+   전부 셰이더 하나로 그림(art/tv.webp는 화면을 비운 TV). 시간은 T(초), 아무 키나 누르면 라이브러리가 나오는 때로 건너뜀 */
+const TVT={on:.34,skip:3.1,end:3.75};
+const TVS=`precision highp float;uniform vec2 R;uniform float t,A;uniform sampler2D I;
+float h1(float n){return fract(sin(n*91.345)*47453.5);}float h2(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+float ss(float a,float b,float x){return smoothstep(a,b,x);}
+float ring(vec2 q,float r,float w){return ss(.006,-.006,abs(length(q)-r)-w);}
+vec3 stars(vec2 q){vec2 g=fract(q/.5+vec2(.5,.5))-.5;float c=ss(.485,.5,length(g));return mix(vec3(.075,.095,.1),vec3(.21,.25,.255),c)*(1.05-.22*length(q));}
+vec3 screen(vec2 s){                                   // s: 화면 안 -1..1
+  float f=floor(t*30.),on=t-.34,burst=exp(-max(on,0.)*8.)*step(0.,on),gl=burst+ss(2.84,2.94,t)*.3;
+  float row=floor(s.y*110.),tear=(h1(row+f*3.1)-.5)*step(.55,h1(floor(s.y*9.)+f))*gl*.5;
+  s.x+=tear+(h1(row*1.7+f)-.5)*.018*gl;
+  if(on<0.)return vec3(.012,.015,.018)*(1.2-length(s)*.5);
+  vec2 q=s*vec2(1.339,1.);float d=length(s*vec2(.9,1.));
+  // 켜진 화면: 줄무늬 진 어두운 노랑
+  float ly=(s.y+.035*s.y*s.x*s.x)*31.,l=.5+.5*cos(ly*6.2832);
+  vec3 lc=mix(vec3(.80,.36,.06),vec3(.50,.62,.05),step(.5,fract(ly*.5)));
+  vec3 c=lc*(.22+.78*l)*(.20+.80*exp(-d*d*1.7))*(.93+.07*h2(vec2(floor(s.x*160.),row)+f));
+  c+=vec3(.30,.26,.05)*exp(-d*d*2.2)*(1.+.12*sin(t*38.));
+  c*=1.+.35*ss(.03,0.,abs(fract(s.y*.5+.5-t*.7)-.5));   // 위로 흐르는 밝은 줄
+  // 켜지는 순간: 노랑·주황·보라 띠
+  vec3 b=s.y>.18+.3*h1(f)?mix(vec3(.95,.52,.1),vec3(.25,.04,.32),ss(-.1,.9,s.x+tear*3.)):mix(vec3(1.,.93,.1),vec3(.35,.36,.12),ss(.1,1.1,s.x+tear*3.));
+  c=mix(c,b*(.75+.25*l),clamp(burst*1.5,0.,1.));
+  // 노란 화면이 위아래로 열렸다 닫힘
+  float hh=ss(1.92,2.18,t)*1.15*(1.-ss(2.24,2.42,t));
+  float band=ss(.012,-.012,abs(s.y)-hh)*step(.001,hh);
+  c*=1.-ss(2.,2.22,t);
+  c=mix(c,vec3(.97,.90,.03)*(1.04-.12*d),band);
+  // 고리 둘: 가장자리에 빨강·초록 번짐, 둘째 고리 안쪽이 별무늬
+  if(t>2.39){
+    float a=max(t-2.39,0.),e=max(t-2.52,0.),r1=a*a*3.2+a*2.4,r2=e*e*4.6+e*1.7;vec2 o=vec2(.008,-.005);
+    c+=vec3(.05,.035,.01)*ss(.4,-1.,s.y)*ss(2.34,2.5,t);
+    c=mix(c,stars(q*(1.12-.12*ss(2.48,3.,t))),ss(.006,-.006,length(q)-r2)*step(.001,e));
+    vec3 m=vec3(ring(q-o,r1,.055),ring(q+o,r1,.055),ring(q,r1,.055));c=mix(c,vec3(.56,.57,.62),m*step(.001,a));
+    m=vec3(ring(q-o,r2,.045+r2*.06),ring(q+o,r2,.045+r2*.06),ring(q,r2,.045+r2*.06));c=mix(c,vec3(.74,.75,.80),m*step(.001,e));
+    float g=ss(2.88,3.04,t);c*=1.-.42*g;c+=g*vec3(.16,.13,.13)*exp(-pow((1.-s.y)*2.2,2.));   // 위에서 새어 드는 빛
+    c+=g*.16*ss(.004,0.,abs(s.y-1.+2.*fract(h1(floor(f/3.))+t*.4)));
+  }
+  return c;}
+void main(){
+  vec2 x=gl_FragCoord.xy-R*.5;float k0=max(R.x/1920.,R.y/1080.),k1=max(R.x/877.,R.y/655.)*1.07;
+  float u=clamp((t-.42)/1.9,0.,1.),e=.14*u+.86*u*u*u*(u*(u*6.-15.)+10.),k=k0*pow(k1/k0,e);
+  vec2 p=x/k+mix(vec2(960.,540.),vec2(928.5,556.),ss(0.,1.,u));                       // 그림 자리(px, 아래가 0)
+  vec2 s=(p-vec2(928.5,556.))/vec2(436.,326.);
+  vec2 bx=abs(s*vec2(436.,326.))-vec2(436.-5.*s.y*s.y,326.-7.*s.x*s.x)+16.;float d=length(max(bx,0.))+min(max(bx.x,bx.y),0.)-16.;
+  float in_=ss(1.5,-1.5,d),on=t-.34,lit=step(0.,on),bu=exp(-max(on,0.)*7.)*lit;
+  vec3 c=texture2D(I,p/vec2(1920.,1080.)).rgb*(.6+.8*lit+.9*bu);
+  c+=vec3(.30,.26,.02)*lit*(.12+bu+.5*ss(1.92,2.18,t))*exp(-max(d,0.)/70.);
+  if(in_>0.)c=mix(c,screen(s)*(1.-.55*ss(-26.,0.,d)*(1.-u)),in_);
+  c+=(h2(gl_FragCoord.xy+t)-.5)/128.;
+  float y=floor(gl_FragCoord.y/R.y*150.),n=h1(y)*.45,a=A*(1.-ss(n,n+.55,(t-3.06)/.56));
+  gl_FragColor=vec4(clamp(c,0.,1.)*a,a);}`;
+const TV={};
+function tvInit(){
+  if(TV.c||TV.bad)return;const c=document.createElement('canvas'),g=c.getContext('webgl',{antialias:false,depth:false});if(!g)return void(TV.bad=1);
+  const sh=(k,src)=>{const o=g.createShader(k);g.shaderSource(o,src);g.compileShader(o);return o},P=g.createProgram();
+  g.attachShader(P,sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));g.attachShader(P,sh(g.FRAGMENT_SHADER,TVS));g.linkProgram(P);
+  if(!g.getProgramParameter(P,g.LINK_STATUS))return void(TV.bad=1);
+  g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const p=g.getAttribLocation(P,'p');g.enableVertexAttribArray(p);g.vertexAttribPointer(p,2,g.FLOAT,false,0,0);
+  Object.assign(TV,{c,g,U:Object.fromEntries(['R','t','A'].map(k=>[k,g.getUniformLocation(P,k)]))});
+  c.addEventListener('webglcontextlost',()=>{TV.bad=1;TV.ready=0});
+  const im=new Image();im.onload=()=>{g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);
+    for(const [k,v] of [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v);
+    tvDraw(0,.1);TV.ready=1};im.src='art/tv.webp'}
+function tvDraw(T,q){const g=TV.g,k=Math.min(devicePixelRatio||1,1920/innerWidth)*q,W=Math.round(innerWidth*k),H=Math.round(innerHeight*k);
+  if(TV.c.width!==W||TV.c.height!==H){TV.c.width=W;TV.c.height=H;g.viewport(0,0,W,H)}
+  g.uniform2f(TV.U.R,W,H);g.uniform1f(TV.U.t,T);g.uniform1f(TV.U.A,Math.min(1,T/.2));g.drawArrays(g.TRIANGLES,0,3)}
+function tvGo(fn,c){
+  if(document.querySelector('.tvo'))return;
+  if(!TV.ready||TV.bad||matchMedia('(prefers-reduced-motion:reduce)').matches)return wipe(fn,c);
+  const w=document.createElement('div'),b=document.createElement('b');w.className='wp tvo';w.append(b,TV.c);document.body.append(w);
+  let ac=null,t0=0,last=0,add=0,q=1,slow=0,moved=0;try{ac=new AudioContext()}catch{}
+  const skip=e=>{e.preventDefault();e.stopPropagation();if(last>.25&&last<TVT.skip)add+=TVT.skip-last};
+  const go=()=>{if(!moved){moved=1;fn()}},done=()=>{go();w.remove();removeEventListener('keydown',skip,true);setTimeout(()=>ac?.close(),400)};
+  w.addEventListener('pointerdown',skip);addEventListener('keydown',skip,true);
+  const step=now=>{
+    if(TV.bad)return done();
+    if(!t0){t0=now;if(ac)tvClick(ac,TVT.on)}
+    const T=(now-t0)/1000+add,d=T-last;last=T;if(T>=TVT.end)return done();
+    slow=d>.045&&d<.4?slow+1:0;if(slow>5&&q>.35){q*=.65;slow=0}   // 느린 컴퓨터는 해상도를 낮춤
+    tvDraw(T,q);if(T>.3)go();                                       // 가려진 뒤 뒤에서 라이브러리로 내려감
+    if(T>2.9){const f=Math.max(0,1-(T-3.1)/.6);b.style.backdropFilter=f>0?`blur(${(f*f*18).toFixed(1)}px) saturate(${1+f*.5})`:'none'}
+    requestAnimationFrame(step)};requestAnimationFrame(step)}
+/* TV 스위치 딸깍: 누름·걸림 두 번 + 낮은 '툭'. 소리 파일 없이 만듦 */
+function tvClick(ac,at){
+  const t=ac.currentTime+at-.05,out=ac.createGain();out.gain.value=.55;out.connect(ac.destination);
+  const nb=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const env=(g,s,v,l)=>{g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.0008);g.gain.exponentialRampToValueAtTime(.0001,s+l)};
+  for(const [s,f,v,l] of [[0,2600,.7,.018],[.05,1500,1,.03]]){
+    const n=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();n.buffer=nb;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=1.1;env(g,t+s,v,l);n.connect(bp).connect(g).connect(out);n.start(t+s);n.stop(t+s+.05);
+    const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(f*.62,t+s);o.frequency.exponentialRampToValueAtTime(f*.4,t+s+l);env(og,t+s,v*.35,l);o.connect(og).connect(out);o.start(t+s);o.stop(t+s+.05)}
+  const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t+.05);o.frequency.exponentialRampToValueAtTime(55,t+.13);env(g,t+.05,.8,.1);o.connect(g).connect(out);o.start(t+.05);o.stop(t+.2)}
 document.addEventListener('mouseover',e=>{if(!$('#gh')||document.querySelector('.wp'))return;const a=e.target.closest?.('[data-menu]');menuPick(a?a.dataset.menu:'')});
 document.documentElement.addEventListener('mouseleave',()=>{if(!document.querySelector('.wp'))menuPick('')});
 document.addEventListener('focusin',e=>{const a=e.target.closest?.('.mi');if(a&&a.matches(':focus-visible'))menuPick(a.dataset.menu)});
