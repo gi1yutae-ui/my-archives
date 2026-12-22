@@ -478,6 +478,86 @@ input.dpk{padding-right:44px}
 .lkl{display:grid;gap:4px;max-height:260px;overflow:auto}
 .lkl button{display:grid;text-align:left;gap:2px;background:var(--bg);border:2px solid var(--line);color:var(--ink);padding:9px 12px;min-height:44px;font:inherit}
 .lkl button:hover{border-color:#e10c04}.lkl button b{font-weight:800}.lkl button span{font-size:12px;color:var(--mute)}
+/* ---- 새 첫 화면·라이브러리 (2026-12-22 사용자: 다른 앱에 비해 허접해 보임) : 게임 선택 화면처럼 ---- */
+:root,:root[data-theme=light]{color-scheme:dark}
+body{background:#0b0b0c}
+body[data-view=list] header{position:absolute;left:0;right:0;z-index:5;background:none;overflow:visible;pointer-events:none}
+body[data-view=list] header .tabs a{pointer-events:auto}
+body[data-view=list] header::before,body[data-view=list] header::after,body[data-view=list] header>.hpic{display:none}
+.gh{position:relative;isolation:isolate;overflow:hidden;width:100vw;margin-inline:calc(50% - 50vw);--gh:clamp(680px,100svh,900px);--gx:62%;height:var(--gh);background:#0b0b0c;color:#fff;--hx:max(24px,50vw - 604px)}
+.gh-s{position:absolute;z-index:-3;top:-10%;bottom:-10%;left:var(--gx);right:-40%;background:var(--red);transform:skewX(-22deg)}
+.gh-s::before{content:"";position:absolute;top:0;bottom:0;left:-34px;width:16px;background:#fff}
+.gh-w{position:absolute;z-index:-2;inset:0;clip-path:polygon(calc(var(--gx) + var(--gh)*.202) 0,100% 0,100% 100%,calc(var(--gx) - var(--gh)*.202) 100%)}
+.gh .gh-a{z-index:0;top:0;bottom:auto;right:0;height:min(47%,410px);max-width:none;clip-path:polygon(0 0,100% 0,100% 100%,0 84%)}
+.gh-l{position:absolute;left:var(--hx);top:206px;width:min(41vw,540px);margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.gh-l li{padding-left:calc((var(--n) - var(--i))*13px)}
+.gh-l button{position:relative;isolation:isolate;display:flex;align-items:center;gap:14px;width:100%;height:clamp(44px,6.1svh,56px);border:0;background:none;color:#fff;text-align:left;padding:0 22px 0 26px;font-weight:800;font-size:20px;letter-spacing:-.02em;opacity:.58;transition:opacity .2s,font-size .22s,transform .22s}
+.gh-l button::before{content:"";position:absolute;z-index:-1;inset:0;transform:skewX(-22deg) scaleX(0);transform-origin:left;background:#fff;box-shadow:7px 7px 0 var(--red);transition:transform .26s cubic-bezier(.2,.9,.2,1)}
+.gh-l span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh-l em{font:400 17px/1 Anton,Pretendard,sans-serif;opacity:.75}
+.gh-l button:hover{opacity:1;transform:translateX(6px)}
+.gh-l button[aria-current=true]{opacity:1;color:#0b0b0c;font-size:25px;font-weight:900}
+.gh-l button[aria-current=true]::before{transform:skewX(-22deg)}
+.gh-l button[aria-current=true] em{color:var(--red);opacity:1;font-size:21px}
+.gh-c{position:absolute;left:calc(50vw + 10px);top:50%;height:min(66svh,570px);aspect-ratio:2/3;translate:0 -47%;border:0;padding:0;background:none;transform:rotate(3deg);transition:transform .25s}
+.gh-c::before{content:"";position:absolute;inset:0;background:#0b0b0c;transform:translate(16px,16px)}
+.gh-c:hover{transform:rotate(1deg) scale(1.015)}
+.gh-c .thumb{position:absolute;inset:0;width:100%;height:100%;border-radius:0;border:5px solid #fff;font-size:120px;object-fit:cover}
+.gh-c .thumb.in{animation:ghIn .42s cubic-bezier(.2,.9,.2,1)}
+.gh-i{position:absolute;left:calc(50vw + 10px + min(44svh,380px) + 44px);right:max(24px,50vw - 640px);bottom:clamp(44px,9svh,92px);display:grid;gap:12px;justify-items:start}
+.gh-i.in>*{animation:ghTx .36s cubic-bezier(.2,.9,.2,1) both}.gh-i.in>:nth-child(2){animation-delay:.05s}.gh-i.in>:nth-child(3){animation-delay:.1s}.gh-i.in>:nth-child(4){animation-delay:.15s}
+.gh-n{display:flex;align-items:flex-end;gap:14px}
+.gh-n b{font:400 clamp(92px,9.4vw,138px)/.82 Anton,Pretendard,sans-serif;letter-spacing:-.02em;text-shadow:7px 7px 0 #0b0b0c}
+.gh-n small{font-size:26px;font-weight:900;font-style:italic;text-shadow:3px 3px 0 #0b0b0c}
+.gh-n i{font:400 44px/1 Anton,Pretendard,sans-serif;min-width:64px;padding:9px 16px 10px;text-align:center;color:#0b0b0c;background:var(--tn);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.gh-i h2{font:900 clamp(26px,2.5vw,36px)/1.12 Pretendard,sans-serif;letter-spacing:-.035em;word-break:keep-all;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.gh-i p{margin:0;font-size:17px;font-weight:700;line-height:1.45;word-break:keep-all}
+.gh-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;font-weight:800}
+.gh-f>span:not(.pb):not(.pbs){background:#0b0b0c;padding:5px 12px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+@keyframes ghIn{from{opacity:0;transform:translateX(50px) skewX(-5deg)}to{opacity:1;transform:none}}
+@keyframes ghTx{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.lib{padding:64px 0 60px}
+.lib-h{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px}
+.lib-h h2{font:900 italic clamp(38px,5vw,60px)/1 Pretendard,sans-serif;letter-spacing:-.05em;transform:skewX(-6deg);transform-origin:left bottom}
+.lib-h h2+span{font:400 24px/1.1 Anton,Pretendard,sans-serif;color:var(--red)}
+.lib-h .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.lib select{width:auto;border:0;background:transparent;color:#b9b9c0;font-weight:700;font-size:15px;min-height:44px;cursor:pointer}.lib select option{background:#161618;color:#fff}
+.lib-f{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-bottom:28px}
+.lib-f .years{margin:0;padding:0 12px 0 8px}
+.lib-f input{flex:1 1 200px;max-width:320px;background:#161618;border:0;border-bottom:2px solid #3a3a40;min-height:44px}
+.lib-f input:focus{border-color:var(--red)}
+.pfs{display:flex;gap:6px}.pfs button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 11px;border:0;background:#161618;color:#b9b9c0;font-weight:800;font-size:14px}
+.pfs button .sti,.pfs button svg{width:18px;height:18px}.pfs button[aria-pressed=true]{background:#fff;color:#0b0b0c}.pfs button:hover{color:#fff;background:#26262a}.pfs button[aria-pressed=true]:hover{background:#fff;color:#0b0b0c}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:34px 22px}
+.gk{cursor:pointer;outline-offset:6px}
+.gk .im{position:relative;aspect-ratio:2/3;transition:transform .2s cubic-bezier(.2,.9,.2,1),box-shadow .2s;background:#161618}
+.gk .thumb{width:100%;height:100%;border-radius:0;object-fit:cover;font-size:64px;aspect-ratio:auto}
+.gk:hover .im,.gk:focus-visible .im{transform:translate(-5px,-5px) rotate(-1deg);box-shadow:9px 9px 0 var(--red)}
+.gk .sc{position:absolute;left:-7px;bottom:12px;display:flex;font:400 21px/1 Anton,Pretendard,sans-serif}
+.gk .sc b{font-weight:400;background:#0b0b0c;color:#fff;padding:7px 15px 8px 13px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.gk .sc i{font-style:normal;background:var(--tn);color:#0b0b0c;padding:7px 13px 8px 14px;margin-left:-6px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.gk .sc i:first-child{margin-left:0}
+.gk .st{position:absolute;right:0;top:0;background:var(--red);color:#fff;font-size:12px;font-weight:900;font-style:italic;padding:4px 10px 4px 14px;clip-path:polygon(9px 0,100% 0,100% 100%,0 100%)}
+.gk .st.drop{background:#4b4b52}
+.gk .tt{display:block;margin-top:13px;font-weight:800;font-size:16px;line-height:1.3;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.gk .mt{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:13px;color:#9d9da4}.gk .mt .sti,.gk .mt svg{width:16px;height:16px;border-radius:3px}
+@media(min-width:960px){
+#dlg:has(.vw:not(form) .vtop){width:min(1080px,calc(100vw - 48px))}
+#dlg .vw:not(form):has(.vtop){position:relative;padding:40px 44px 32px 396px;min-height:min(568px,86vh);word-break:keep-all}
+#dlg .vw:not(form) .vtop{display:block;padding-right:44px}#dlg .vw:not(form) .vtop .thumb{position:absolute;left:36px;top:40px;width:320px;height:480px;border-radius:0;border:4px solid #fff;box-shadow:10px 10px 0 var(--red);font-size:110px;object-fit:cover}
+#dlg .vw:not(form) .vtop h2{font-size:36px}}
+@media(max-width:1023px){
+body[data-view=list] header h1{padding-right:0}
+.gh{height:auto;padding:176px 20px 34px;--hx:20px}
+.gh-s{top:530px;left:-10%;right:-10%;bottom:-80px;transform:skewY(-9deg)}.gh-s::before{top:-26px;bottom:auto;left:0;width:100%;height:12px}.gh-w{clip-path:none}.gh .gh-a{height:150px}
+.gh-c{position:relative;display:block;left:auto;top:auto;translate:none;height:auto;width:min(58vw,300px);margin:26px auto 0}
+.gh-i{position:static;margin-top:34px;gap:10px}.gh-n b{font-size:84px}.gh-n i{font-size:34px;min-width:52px}.gh-i h2{font-size:27px;text-shadow:0 2px 12px rgba(0,0,0,.5)}.gh-i p{text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.gh-l{position:static;width:auto;margin-top:26px;gap:2px}.gh-l li{padding-left:calc((var(--n) - var(--i))*5px)}.gh-l li:nth-child(n+6){display:none}
+.gh-l button{height:46px;font-size:16px;opacity:.7}.gh-l button[aria-current=true]{font-size:18px}
+.lib{padding-top:44px}.lib-h{flex-wrap:wrap}.lib-f input{max-width:none;flex-basis:100%}
+@media(max-width:699px){.gl{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 14px}}.gk .tt{font-size:14px;margin-top:10px}.gk .sc{font-size:16px;bottom:8px;left:-5px}.gk .sc b,.gk .sc i{padding:5px 10px 6px}.gk .st{font-size:11px;padding:3px 7px 3px 11px}
+.pfs{overflow-x:auto;max-width:100%}.pfs button{flex:none}}
+@media(prefers-reduced-motion:reduce){.gh *,.gk *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -939,31 +1019,37 @@ const filtered=()=>{
 };
 
 /* ---------- views ---------- */
-function vList(){
+const TNC=t=>`--tn:var(--t${t&&t!=='P'?t:'N'})`,TT=g=>esc(g.titleKo||g.titleEn);
+/* 첫 화면: 최근 시작한 게임을 메뉴처럼 고르는 화면. 가만히 두면 6초마다 다음 게임(마우스를 올리거나 고르면 잠시 멈춤) */
+const hero={i:0,ids:[],hold:0};
+const heroGames=()=>[...list()].filter(g=>g.startDate).sort((a,b)=>b.startDate.localeCompare(a.startDate)||b.createdAt-a.createdAt).slice(0,innerWidth<1024?5:8);
+function heroInfo(g){const big=g.myScore!=null?`<b>${Math.round(g.myScore)}</b>`:g.playtime?`<b>${Math.round(g.playtime)}</b><small>시간</small>`:'',ed=ENDLAB[g.ending];
+  return `${big||(g.tier&&g.tier!=='P')?`<div class="gh-n">${big}${g.tier&&g.tier!=='P'?`<i style="${TNC(g.tier)}">${g.tier}</i>`:''}</div>`:''}<h2>${TT(g)}</h2><div class="gh-f">${badges(g)}${ed?`<span>${ed[0]}</span>`:''}${g.startDate?`<span>${esc(fmtRel(g.startDate))} 시작</span>`:''}</div>${g.oneLiner?`<p>${esc(g.oneLiner)}</p>`:''}`}
+function vHero(){const gs=heroGames();hero.ids=gs.map(g=>g.id);if(!gs.length)return '<div style="height:170px"></div>';if(hero.i>=gs.length)hero.i=0;const g=gs[hero.i];
+  return `<section class="gh" id="gh" aria-label="최근 시작한 게임" style="--n:${gs.length-1}"><div class="gh-s"></div><div class="gh-w" aria-hidden="true"><div class="hpic gh-a"></div></div>
+    <ol class="gh-l">${gs.map((x,i)=>`<li style="--i:${i}"><button type="button" data-hero="${i}" aria-current="${i===hero.i}"><span>${TT(x)}</span>${x.myScore!=null?`<em>${Math.round(x.myScore)}</em>`:''}</button></li>`).join('')}</ol>
+    <button type="button" class="gh-c" id="ghC" data-id="${g.id}" aria-label="${TT(g)} 자세히 보기">${thumb(g)}</button><div class="gh-i" id="ghI">${heroInfo(g)}</div></section>`}
+function heroGo(i,hold){const n=hero.ids.length,c=$('#ghC');if(!n||!c)return;i=(i+n)%n;if(hold)hero.hold=Date.now()+15000;if(i===hero.i)return;const g=S.games[hero.ids[i]];if(!g)return;hero.i=i;
+  document.querySelectorAll('[data-hero]').forEach(b=>b.setAttribute('aria-current',+b.dataset.hero===i));
+  c.dataset.id=g.id;c.setAttribute('aria-label',(g.titleKo||g.titleEn)+' 자세히 보기');c.insertAdjacentHTML('beforeend',thumb(g));const im=c.lastElementChild;im.classList.add('in');setTimeout(()=>{while(c.children.length>1&&c.firstElementChild!==im)c.firstElementChild.remove()},440);
+  const t=$('#ghI');t.classList.remove('in');t.innerHTML=heroInfo(g);void t.offsetWidth;t.classList.add('in')}
+setInterval(()=>{const h=$('#gh');if(!h||document.hidden||dlg.open||Date.now()<hero.hold||h.matches(':hover,:focus-within')||scrollY>innerHeight*.6||matchMedia('(prefers-reduced-motion:reduce)').matches)return;heroGo(hero.i+1)},6000);
+function gCard(g){const ed=g.ending==='진행중'?['진행중','ing']:g.ending==='드랍'?['드랍','drop']:null,ks=[...new Set(g.plays.map(p=>kindOf(p.label)))],t=g.tier&&g.tier!=='P'?g.tier:'';
+  return `<div class="gk" data-id="${g.id}" tabindex="0" role="button" aria-label="${TT(g)} 상세"><div class="im">${thumb(g)}${ed?`<span class="st ${ed[1]}">${ed[0]}</span>`:''}${g.myScore!=null||t?`<span class="sc">${g.myScore!=null?`<b>${Math.round(g.myScore)}</b>`:''}${t?`<i style="${TNC(t)}">${t}</i>`:''}</span>`:''}</div>
+    <span class="tt">${TT(g)}</span><span class="mt">${ks.map(k=>ICON[k]).join('')}${g.playtime?`<span>${hShort(g.playtime)}</span>`:''}${g.startDate?`<span>${esc(fmtRel(g.startDate))}</span>`:''}</span></div>`}
+function vLib(){
   const plats=Object.keys(KINDS).filter(k=>list().some(g=>g.plays.some(p=>kindOf(p.label)===k)));
-  const arr=sorted(filtered());const NO=orderNo(inYear(ui.year));
-  return yearBar(true)+`
-  <div class="bar">
-    <input autocomplete="off" type="search" id="q" placeholder="제목·한줄평·리뷰 검색" value="${esc(ui.q)}" aria-label="검색">
-    <select id="fplat" aria-label="플랫폼"><option value="">모든 플랫폼</option>${plats.map(k=>`<option value="${k}" ${k===ui.plat?'selected':''}>${KINDS[k]}</option>`).join('')}</select>
-    <select id="fend" aria-label="엔딩"><option value="">엔딩 전체</option>${ENDINGS.map(p=>`<option ${p===ui.end?'selected':''}>${p}</option>`).join('')}</select>
-    <select id="sort" aria-label="정렬">${[['recent','최근 시작순'],['date','오래된 시작순'],['my','내 점수순'],['score','메타 점수순'],['user','유저 점수순'],['tier','티어순'],['title','제목순']].map(([v,l])=>`<option value="${v}" ${v===ui.sort?'selected':''}>${l}</option>`).join('')}</select>
-    <button class="btn pri" id="add">+ 게임 추가</button>
-  </div>
+  const arr=sorted(filtered());
+  return `<div class="lib-h"><h2>라이브러리</h2><span>${arr.length}</span><div class="r"><select id="sort" aria-label="정렬">${[['recent','최근 시작순'],['date','오래된 시작순'],['my','내 점수순'],['score','메타 점수순'],['user','유저 점수순'],['tier','티어순'],['title','제목순']].map(([v,l])=>`<option value="${v}" ${v===ui.sort?'selected':''}>${l}</option>`).join('')}</select><button class="btn pri" id="add">+ 게임 추가</button></div></div>
+  <div class="lib-f">${yearBar(true)}
+    <div class="pfs" role="group" aria-label="플랫폼">${plats.map(k=>`<button type="button" data-plat="${k}" aria-pressed="${k===ui.plat}" title="${KINDS[k]}">${ICON[k]}${list().filter(g=>g.plays.some(p=>kindOf(p.label)===k)).length}</button>`).join('')}</div>
+    <select id="fend" aria-label="엔딩"><option value="">엔딩 전체</option>${ENDINGS.map(p=>`<option value="${p}" ${p===ui.end?'selected':''}>${p==='O'?'엔딩 봄':p}</option>`).join('')}</select>
+    <input autocomplete="off" type="search" id="q" placeholder="제목·리뷰 검색" value="${esc(ui.q)}" aria-label="검색"></div>
   ${(n=>n?`<button type="button" class="mgb" id="mgAsk">같은 게임으로 보이는 기록 ${n}쌍 <b>합치기</b></button>`:'')(window.SITE_RO||!synced?0:dupPairs().length)}
   ${!list().length?`<div class="empty"><h2>첫 게임을 기록해 보세요</h2><div class="bar" style="justify-content:center"><button class="btn pri" id="add2">+ 게임 추가</button><button class="btn ghost" id="sample">예시 데이터 보기</button></div></div>`
   :!arr.length?`<div class="empty"><h2>이 조건에 맞는 기록이 없어요</h2><p class="note">다른 연도나 필터를 골라 보세요.</p></div>`
-  :`<div class="gcs">${arr.map(g=>`
-    <div class="gc" data-id="${g.id}" tabindex="0" role="button" aria-label="${esc(g.titleKo||g.titleEn)} 상세">
-      ${thumb(g)}
-      <div class="bd">
-        <div class="h"><div class="t"><b>${esc(g.titleKo||g.titleEn)}</b>${g.titleKo&&g.titleEn?`<span class="en">${esc(g.titleEn)}</span>`:''}</div><div class="mine"><small>내 점수</small>${myBox(g)}${tierBadge(g)}</div></div>
-        ${(()=>{const ed=ENDLAB[g.ending];const parts=[g.releaseDate?esc(fmtRel(g.releaseDate))+' 출시':'',g.startDate?esc(fmtRel(g.startDate))+' 시작':''].filter(Boolean).join('<i class="dot">·</i>');return parts||ed?`<div class="rd">${parts}${ed?`<span class="es es-${ed[1]}${parts?'':' solo'}">${ed[0]}</span>`:''}</div>`:''})()}
-        ${g.oneLiner?`<div class="ol">${esc(g.oneLiner)}</div>`:''}
-        <div class="ft"><div class="crit">${g.score!=null?metaM(g):''}${g.userScore!=null?userBox(g):''}${ENDLAB[g.ending]?`<span class="es es-${ENDLAB[g.ending][1]} em">${ENDLAB[g.ending][0]}</span>`:''}</div>${badges(g)}</div>
-      </div>
-    </div>`).join('')}</div>`}`;
-}
+  :`<div class="gl">${arr.map(gCard).join('')}</div>`}`}
+const vList=()=>vHero()+`<section class="lib" id="lib">${vLib()}</section>`;
 
 function vTier(){
   const arr=inYear(ui.year);
@@ -1655,7 +1741,12 @@ function render(){
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const f=document.activeElement?.id;
   const keep=v==='platforms'?{k:$('#stKey')?.value||'',i:$('#stId')?.value||'',j:$('#pjson')?.value||''}:null;
-  app.innerHTML=v==='tier'?vTier():v==='recap'?vRecap():v==='data'?vData():v==='platforms'?vPlatforms():vList();
+  document.body.dataset.view=v;
+  // 목록에서 거르기·검색만 바뀌면 첫 화면은 그대로 두고 라이브러리만 다시 그림
+  const hs=v==='list'?heroGames().map(g=>g.id+':'+g.updatedAt).join('|'):'';
+  if(v==='list'&&$('#lib')&&hs===hero.sig)$('#lib').innerHTML=vLib();
+  else app.innerHTML=v==='tier'?vTier():v==='recap'?vRecap():v==='data'?vData():v==='platforms'?vPlatforms():vList();
+  hero.sig=hs;
   if(keep){$('#pjson').value=keep.j;if($('#stKey')){$('#stKey').value=keep.k;$('#stId').value=keep.i}}
   if(f==='q'){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   if(v==='platforms'){aiAvail();stLink()}
@@ -1674,6 +1765,8 @@ app.addEventListener('click',e=>{
   const yb=t.closest('[data-year]');if(yb){ui.year=yb.dataset.year;render();return}
   const sb=t.closest('[data-src]');if(sb){ui.src=sb.dataset.src;render();return}
   const fv=t.closest('[data-fav]');if(fv){e.stopPropagation();const g=S.games[fv.dataset.fav];put({...g,fav:!g.fav});render();return}
+  const hb=t.closest('[data-hero]');if(hb){heroGo(+hb.dataset.hero,true);return}
+  const pf=t.closest('[data-plat]');if(pf&&app.contains(pf)){ui.plat=ui.plat===pf.dataset.plat?'':pf.dataset.plat;render();return}
   if(t.closest('#mgAsk')){openMerge();return}
   if(t.closest('#add,#add2')){openEdit(null);return}
   if(t.closest('#sample')){sample();return}
@@ -1696,7 +1789,7 @@ app.addEventListener('click',e=>{
   if(t.closest('a,input,select,label,textarea'))return;
   const r=t.closest('[data-id]');if(r)openView(r.dataset.id);
 });
-app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.row,.gc'))openView(e.target.dataset.id)});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.row,.gk'))openView(e.target.dataset.id)});
 app.addEventListener('input',e=>{const id=e.target.id;
   if(id==='q'){ui.q=e.target.value;render()}
   if(id==='stKey'||id==='stId')stLink();
