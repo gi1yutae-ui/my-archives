@@ -675,16 +675,22 @@ const LINKS={
     detail:h=>steamRpc('steam_achievements',{p_appid:h.id}),
     err:{PRIVATE:"스팀 프로필 설정에서 '게임 세부 정보'를 공개로 바꿔 주세요",KEY_REJECTED:'스팀이 키를 받지 않아요. ⚙ 화면에서 다시 연결해 주세요'}},
   psn:{kind:'ps',name:'플스',what:'트로피',
-    async load(){const r=await psnCall('games');this.v=r.v||1;this.played=r.played;
-      return r.titles.map(t=>{const min=psnPlay(t.names).min;return {id:t.id,svc:t.svc,names:t.names,plat:t.plat,min,done:t.done,total:t.total,at:t.at,rev:t.at+'|'+min}})},
+    async load(){const r=await psnCall('games');this.v=r.v||1;this.played=r.played;this.titles=r.titles;
+      return r.titles.map(t=>{const min=psnPlay(t.names,t.id).min;return {id:t.id,icon:t.icon,svc:t.svc,names:t.names,plat:t.plat,min,done:t.done,total:t.total,at:t.at,rev:t.at+'|'+min}})},
     // 트로피 이름과 플레이 기록 이름이 다를 수 있어 내 기록 제목으로도 찾음
-    more:(h,g)=>{const min=psnPlay([...h.names,...gNames(g)]).min;return min>h.min?{...h,min,rev:h.at+'|'+min}:h},
+    more:(h,g)=>{const min=psnPlay([...h.names,...gNames(g)],h.id).min;return min>h.min?{...h,min,rev:h.at+'|'+min}:h},
     detail:h=>psnCall('trophies',{id:h.id,svc:h.svc}),
     err:{EXPIRED:'플스 연결 기간이 끝났어요. ⚙ 화면에서 다시 연결해 주세요',BLOCKED:'플레이스테이션이 접속을 막았어요. 나중에 다시 해 볼게요',JWT:'⚙ 화면의 플스 연결에서 준비를 마저 해 주세요'}}};
 // 이 이름들의 플레이 기록을 합침(PS4판·PS5판을 둘 다 했으면 시간은 더하고, 시작일은 빠른 쪽)
-function psnPlay(names){const ks=names.map(linkKey).filter(k=>k.length>1),ps=(LINKS.psn.played||[]).filter(p=>p.names.some(n=>ks.includes(linkKey(n))));
+// 순서: 이름이 같거나 게임 번호가 이어진 것(ids) → 없으면 'Remastered' 같은 판 이름을 뗀 것(그 플레이 기록에 자기 트로피가 따로 없을 때만)
+const EDITION=/remaster(ed)?|리마스터드?|directorscut|디렉터스컷|(definitive|complete|ultimate|deluxe|standard|digital|gameoftheyear|goty|forpc|pc)?edition|ps4&?ps5|ps[45]$/g;
+const looseKey=t=>{const k=linkKey(t),l=k.replace(EDITION,'');return l.length>=4?l:k};
+function psnPlay(names,id){const L=LINKS.psn,all=L.played||[],ks=names.map(linkKey).filter(k=>k.length>1);
+  let ps=all.filter(p=>(id&&p.ids?.includes(id))||p.names.some(n=>ks.includes(linkKey(n))));
+  if(!ps.length){const ls=names.filter(Boolean).map(looseKey),own=new Set((L.titles||[]).flatMap(t=>t.names.map(linkKey)));
+    ps=all.filter(p=>!p.ids?.length&&p.names.some(n=>ls.includes(looseKey(n)))&&!p.names.some(n=>own.has(linkKey(n))))}
   const ds=k=>ps.map(p=>p[k]).filter(Boolean).sort();return {ps,min:ps.reduce((s,p)=>s+p.min,0),first:ds('first')[0]||'',last:ds('last').pop()||'',img:ps.map(p=>p.img).find(Boolean)||''}}
-for(const [k,L] of Object.entries(LINKS))Object.assign(L,{key:k,list:null,busy:false,bad:'',tried:new Set(),pick:null,at:'gamelog.'+k+'.at'});
+for(const [k,L] of Object.entries(LINKS))Object.assign(L,{key:k,list:null,cov:new Set(),busy:false,bad:'',tried:new Set(),pick:null,at:'gamelog.'+k+'.at'});
 const linkMsg=(L,e)=>L.err[e?.link]||(e?.link==='NOT_LINKED'?`⚙ 화면에서 ${L.name} 연결을 먼저 해 주세요`:`${L.name} 정보를 가져오지 못했어요. 나중에 다시 해 볼게요`);
 const hasLink=(L,g)=>g.plays.some(p=>kindOf(p.label)===L.kind);
 const linkKey0=t=>keyTitle(String(t||'').replace(/[™®©]/g,'').replace(/\s*(trophy set|trophies|트로피( 세트)?)\s*$/i,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').replace(/\bIII\b/gi,'3').replace(/\bII\b/gi,'2').replace(/\bIV\b/gi,'4').replace(/\bVI\b/gi,'6').replace(/\bV\b/gi,'5').replace(/\bI\b/gi,'1')).replace(/[&+/|~`]/g,'');
@@ -716,7 +722,11 @@ async function linkSync(L,force,only){
   L.busy=true;L.bad='';let n=0;
   try{
     L.list=await L.load();
-    if(L.key==='psn')for(const {id} of mine){const g=S.games[id],u=g&&!hasImg(g.thumb)&&editing?.id!==id?psImg(psnPlay(gNames(g)).img):'';if(u){await put({...g,thumb:u},true);n++}}   // 커버가 없으면 플스 그림으로
+    if(L.key==='psn')for(const {id} of mine){if(editing?.id===id||!S.games[id])continue;   // 빈 시작일·커버를 계정 것으로
+      const h=linkFind(L,S.games[id]),p=psnPlay([...(h?.names||[]),...gNames(S.games[id])],h?.id),day=psnDay(p.first);
+      let u='';if(!hasImg(S.games[id].thumb)&&!L.cov.has(id)){L.cov.add(id);u=psImg(p.img)||await findCover(S.games[id])||psImg(h?.icon)}
+      const g=S.games[id];if(!g||editing?.id===id)continue;const o={...g};if(u&&!hasImg(g.thumb))o.thumb=u;if(day&&!g.startDate)o.startDate=day;
+      if(o.thumb!==g.thumb||o.startDate!==g.startDate){await put(o,true);n++}}
     const todo=mine.map(g=>[g.id,linkFind(L,S.games[g.id]||g)]).filter(x=>x[1]&&editing?.id!==x[0]);
     const work=async()=>{for(let x;(x=todo.shift());)if(await linkOne(L,x[0],x[1],!!only))n++};
     await Promise.all([work(),work(),work()]);   // 셋씩 나눠 받음
@@ -747,12 +757,16 @@ function linkPaint(id){const b=$('#stBox'),g=S.games[id];if(!b||!g||b.dataset.id
    ⚙ 화면 '기록 맞추기'(game-log/?align=psn)에서 열림. 바뀔 내용을 먼저 보여 주고, 고른 것만 바꿈.
    시간·시작일만 계정 값으로 바꾸고(점수·티어·리뷰·엔딩은 그대로), 계정에만 있는 게임은 새 기록으로. 끝난 뒤 되돌리기 가능 */
 const psImg=u=>{u=safeUrl(String(u||'').replace(/^http:/,'https:'));return u&&!u.includes('?')?u+'?w=440':u};
+// 플스에 그림이 없는 게임: 판 이름을 뗀 제목으로 자동 채우기 커버를 찾음(이름이 맞을 때만)
+async function findCover(g){if(!LK)return '';const q=(g.titleEn||g.titleKo).replace(/[™®©]/g,'').replace(/\s*[-:]?\s*(remastered|리마스터드?|director['’]?s cut|디렉터스 컷)\s*$/i,'').trim();
+  try{const d=await LK.details({title:q,titleEn:g.titleEn?q:''}),ks=gNames(g).filter(Boolean).map(looseKey);if(!d||![d.titleKo,d.titleEn].some(t=>t&&ks.includes(looseKey(t))))return '';
+    const f=await LK.coverFile(d.covers||[]);return f?await shrink(f):''}catch(e){return ''}}
 const psnDay=t=>{const d=new Date(t);return t&&!isNaN(d)?ymd(d):''};
 const fmtH=h=>h==null?'없음':(+h).toFixed(1).replace(/\.0$/,'')+'시간';
 function psnPlan(){
   const L=LINKS.psn,same=[],adds=[],lone=[],seen=new Set(),usedPlay=new Set(),mark=(names,ps)=>{names.forEach(n=>seen.add(linkKey(n)));ps.forEach(p=>{usedPlay.add(p);p.names.forEach(n=>seen.add(linkKey(n)))})};
   for(const g of list().filter(g=>hasLink(L,g))){
-    const h=linkFind(L,g),p=psnPlay([...(h?.names||[]),...gNames(g)]);mark([...gNames(g),...(h?.names||[])],p.ps);if(!h&&!p.ps.length)lone.push(g);
+    const h=linkFind(L,g),p=psnPlay([...(h?.names||[]),...gNames(g)],h?.id);mark([...gNames(g),...(h?.names||[])],p.ps);if(!h&&!p.ps.length)lone.push(g);
     const ch={},cur=g.plays.find(x=>kindOf(x.label)==='ps')?.hours??null,hrs=Math.round(p.min/6)/10,first=psnDay(p.first);
     if(hrs>0&&hrs!==cur)ch.hours=[cur,hrs];
     if(first&&first!==g.startDate)ch.start=[g.startDate,first];
@@ -762,7 +776,7 @@ function psnPlan(){
     it.names.push(...names);if(o&&(!it.t||o.done>it.t.done))it.t=o;ks.forEach(k=>groups.set(k,it))};
   (L.list||[]).forEach(t=>add(t.names,t));(L.played||[]).filter(p=>!usedPlay.has(p)).forEach(p=>add(p.names));
   const others=list().filter(g=>!hasLink(L,g));
-  for(const it of adds){Object.assign(it,psnPlay(it.names));const ks=it.names.map(linkKey);
+  for(const it of adds){{const p=psnPlay(it.names,it.t?.id);p.ps.forEach(x=>usedPlay.add(x));Object.assign(it,p)}const ks=it.names.map(linkKey);
     it.ko=it.names.find(n=>/[가-힣]/.test(n))||it.names[0];it.en=it.names.find(n=>!/[가-힣]/.test(n)&&n!==it.ko)||'';
     it.to=others.find(g=>gNames(g).some(t=>linkKey(t).length>1&&ks.includes(linkKey(t))))||null;
     if(!it.to&&it.first){it.to=lone.find(g=>sameStart(g.startDate,g.plays.find(x=>kindOf(x.label)==='ps')?.hours,psnDay(it.first),it.min/60))||null;it.dup=!!it.to}}
@@ -802,7 +816,7 @@ async function openAlign(){
       const g=norm({year:(first||psnDay(x.t?.at)||today()).slice(0,4),titleKo:x.ko,titleEn:x.en,plays:[{label:'PlayStation',hours:h||null}],startDate:first,ending:x.t?.total>0&&x.t.done>=x.t.total?'O':'-',tier:'P'});
       try{const d=LK?await LK.details({title:x.ko,titleEn:x.en}):null,ks=x.names.map(linkKey),ok=d&&[d.titleKo,d.titleEn].some(t=>t&&ks.includes(linkKey(t)));   // 이름이 같은 게임일 때만 정보를 채움
         if(ok){if(/^\d{4}-\d{2}-\d{2}$/.test(d.releaseDate||''))g.releaseDate=d.releaseDate;if(d.metascore!=null)g.score=+d.metascore;if(d.userscore!=null)g.userScore=+d.userscore;if(!g.titleEn&&d.titleEn&&linkKey(d.titleEn)!==linkKey(g.titleKo))g.titleEn=d.titleEn}
-        const f=LK?await LK.coverFile([...(ok?d.covers||[]:[]),psImg(x.img)].filter(Boolean)):null;g.thumb=f?await shrink(f):psImg(x.img)}catch(e){console.warn('[align]',e?.message)}
+        const f=LK?await LK.coverFile([...(ok?d.covers||[]:[]),psImg(x.img)].filter(Boolean)):null;g.thumb=f?await shrink(f):psImg(x.img)||await findCover(g)||psImg(x.t?.icon)}catch(e){console.warn('[align]',e?.message)}
       await put(g,true);made.push(g.id)}
     render();try{localStorage.removeItem(L.at)}catch(e){}
     if($('.al')){shell(`<p>${before.length?`기록 ${before.length}개를 맞췄어요. `:''}${made.length?`게임 ${made.length}개를 추가했어요.`:''}</p><p class="note">창을 닫으면 되돌릴 수 없어요.</p><div class="vfoot"><button type="button" class="lnk" id="alUndo">되돌리기</button><button type="button" class="btn pri" id="alOk">확인</button></div>`);
