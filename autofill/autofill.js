@@ -527,7 +527,8 @@
       const pref = c => want === 'album' ? (c.kind === 'album' ? (c.type === 'album' ? 6 : c.type === 'ep' ? 4 : 1) : 0)
         : want === 'single' ? (c.kind === 'track' ? 5 : c.type === 'single' ? 6 : c.type === 'ep' ? 2 : 0)
         : want && c.kind === want ? 3 : 0;
-      const sc = c => (nk(c.name).startsWith(key) || nk(c.artist + c.name).includes(key) || nk(c.name + c.artist).includes(key) ? 10 : 0) + pref(c);
+      const thisYear = new Date().getFullYear();
+      const sc = c => (nk(c.name).startsWith(key) || nk(c.artist + c.name).includes(key) || nk(c.name + c.artist).includes(key) ? 10 : 0) + (nk(c.name) === key ? 2 : 0) + (+c.year >= thisYear - 1 ? 1 : 0) + pref(c);
       let A = [], S = [];
       if (keys().spotifyId) {
         try {
@@ -545,6 +546,12 @@
       if (!A.length && !S.length) {
         const [al, so] = await Promise.all([itSearch(q, 'album', 10).catch(() => []), itSearch(q, 'song', 10).catch(() => [])]);
         A = al.map(a => albumCand(a, q)); S = so.map(t => songCand(t, q));
+        // 새 앨범은 iTunes 앨범 검색에 늦게 잡힘(예: Steve Lacy 'Oh yeah?' 2026-07). 곡 검색 결과의 앨범도 후보로 합침(2026-12-22)
+        { const have = new Set(al.map(a => String(a.collectionId)));
+          for (const t of so) if (t.collectionId && !have.has(String(t.collectionId)) && t.collectionType !== 'Compilation') {
+            have.add(String(t.collectionId));
+            A.push(albumCand({ collectionId: t.collectionId, collectionName: t.collectionName, artistName: t.collectionArtistName || t.artistName, artistId: t.artistId, releaseDate: t.releaseDate, trackCount: t.trackCount, artworkUrl100: t.artworkUrl100, collectionViewUrl: t.collectionViewUrl, _c: t._c }, q));
+          } }
         // iTunes 검색엔 빠지는 앨범이 있음(예: A$AP Rocky 'LONG.LIVE.A$AP'). 앨범 위주일 땐 맨 위 가수의 앨범 목록도 합침(2026-12-22)
         if (want !== 'single') {
           const cnt = {}; for (const a of al.slice(0, 8)) if (a.artistId) cnt[a.artistId] = (cnt[a.artistId] || 0) + 1;
