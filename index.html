@@ -68,6 +68,8 @@ header p{margin:0;color:#8d8d95;font-weight:600}
 .p:first-child .tx,.p:last-child .tx{padding-left:28px}
 .p:nth-child(2) .tx{padding-left:calc(var(--d1) + 20px)}
 .tx b{display:block;font-family:Anton,sans-serif;font-weight:400;font-style:italic;font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:.01em}
+.tx .ct{display:block;margin-top:6px;font-style:normal;font-weight:700;font-size:14px;letter-spacing:.02em;opacity:.72;min-height:1.2em;font-variant-numeric:tabular-nums}
+.tx .ct:empty{visibility:hidden}
 .tx span{display:block;margin-top:8px;font-weight:700;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:0;transition:max-height .4s,opacity .4s}
 
 /* 올린 패널: 넓어지고 앞으로, 나머지는 어둡게 */
@@ -143,24 +145,37 @@ header p{margin:0;color:#8d8d95;font-weight:600}
   <div class="bg"></div><div class="ln"></div>
   <div class="big" aria-hidden="true">MUSIC</div>
   <div class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="6" fill="#fff" stroke="none"/><circle cx="24" cy="24" r="1.6" fill="#7b2cff" stroke="none"/><path d="M14 16a13 13 0 0 1 8-5" stroke-linecap="round" stroke-width="2"/></svg></div>
-  <div class="tx"><b>MUSIC</b><span>내 라이브러리</span></div>
+  <div class="tx"><b>MUSIC</b><i class="ct" data-app="music" data-unit="장"></i><span>내 라이브러리</span></div>
 </a>
 <a class="p mv" href="movie-log/">
   <div class="ch reel" aria-hidden="true"><video src="movie/reel.mp4" poster="movie/poster.webp" muted playsinline loop preload="none"></video></div>
   <div class="bg"></div><div class="ln"></div>
   <div class="big" aria-hidden="true">MOVIE</div>
   <div class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"><rect x="8" y="6" width="32" height="36"/><path d="M16 6v36M32 6v36M8 18h8M8 30h8M32 18h8M32 30h8"/></svg></div>
-  <div class="tx"><b>MOVIE</b><span>두 번 생각하기</span></div>
+  <div class="tx"><b>MOVIE</b><i class="ct" data-app="movie" data-unit="편"></i><span>두 번 생각하기</span></div>
 </a>
 <a class="p gm" href="game-log/">
   <div class="ch reel" aria-hidden="true"><video src="game/reel.mp4" poster="game/poster.webp" muted playsinline loop preload="none"></video></div>
   <div class="bg"></div><div class="ln"></div>
   <div class="big" aria-hidden="true">GAME</div>
   <div class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14h20a10 10 0 0 1 10 10v4a8 8 0 0 1-14 5l-2-2h-8l-2 2a8 8 0 0 1-14-5v-4a10 10 0 0 1 10-10z"/><path d="M14 21v8M10 25h8"/><circle cx="33" cy="22" r="1.6" fill="#fff"/><circle cx="37" cy="27" r="1.6" fill="#fff"/></svg></div>
-  <div class="tx"><b>GAME</b><span>게임을 기록합니다</span></div>
+  <div class="tx"><b>GAME</b><i class="ct" data-app="game" data-unit="개"></i><span>게임을 기록합니다</span></div>
 </a>
 </nav>
 <a class="acct" href="backup/" title="계정·백업" aria-label="계정·백업">⚙</a>
+<script>
+// 올해 기록 수 (2026-12-22): 각 칸 이름 아래 '2026 · 34개'처럼. 기록 표에서 수만 셈(내용은 안 받음)
+(async()=>{
+  const sb=window.Site&&Site.client;if(!sb)return;
+  const y=String(new Date().getFullYear());
+  for(const el of document.querySelectorAll('.tx .ct')){
+    try{
+      const {count,error}=await sb.from('records').select('id',{count:'exact',head:true}).eq('app',el.dataset.app).eq('data->>year',y);
+      if(!error&&count!=null)el.textContent=`${y} · ${count}${el.dataset.unit}`;
+    }catch(e){}
+  }
+})();
+</script>
 <script>
 {
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
