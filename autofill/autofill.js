@@ -475,9 +475,13 @@
   const stripKind = n => { const m = /^(.*?)\s+-\s+(Single|EP)$/i.exec(String(n || '')); return m ? { name: m[1], type: m[2].toLowerCase() === 'ep' ? 'ep' : 'single' } : { name: String(n || ''), type: '' }; };
   const hasJa = s => /[\u3040-\u30ff]/.test(String(s || '')) || (/[\u4e00-\u9fff]/.test(String(s || '')) && !hasKo(s));
   // 한국 iTunes 스토어엔 음악이 없어서 미국 스토어(일본어로 치면 일본 스토어)를 씀
+  // 검색 낱말 나누기(점수용): 소문자, 기호로 나눔, the·feat 같은 말은 뺌
+  const toks = s => String(s || '').toLowerCase().normalize('NFKC').split(/[^\p{L}\p{N}$]+/u).filter(t => t && !/^(the|feat|ft|featuring|with|and|x)$/.test(t));
+  const noFeat = s => String(s || '').replace(/\s*[([](feat|ft|with)\.?\s[^)\]]*[)\]]/ig, '');
+  const JUNK = /karaoke|originally performed|instrumental|tribute|made famous|in the style of|\bcover\b|8-?bit|lullaby|music box|piano (ver|version|cover)|healing|relaxing|sleeping piano|α波|orgel|노래방|オルゴール|カラオケ/i;
   const itCountry = q => hasJa(q) && !hasKo(q) ? 'JP' : 'US';
-  async function itSearch(term, entity, limit = 10) {
-    const c = itCountry(term), u = new URL(IT + '/search');
+  async function itSearch(term, entity, limit = 10, country) {
+    const c = country || itCountry(term), u = new URL(IT + '/search');
     u.searchParams.set('term', term); u.searchParams.set('country', c); u.searchParams.set('media', 'music'); u.searchParams.set('entity', entity); u.searchParams.set('limit', String(limit));
     if (c === 'JP') u.searchParams.set('lang', 'ja_jp');
     const r = await cached('its:' + c + ':' + entity + ':' + term, () => itunes(u));
@@ -611,9 +615,22 @@
       const thisYear = new Date().getFullYear();
       const arts = c => [c.artist, c.artistOrig].filter(Boolean);
       const nms = c => [c.name, c.nameOrig].filter(Boolean);   // 원어로 바꾼 제목은 로마자 제목으로도 맞춰 봄
-      const sc = c => (nms(c).some(n => nk(n).startsWith(key) || arts(c).some(a => nk(a + n).includes(key) || nk(n + a).includes(key))) ? 10 : 0)
-        + (arts(c).some(a => nk(a) && (key.includes(nk(a)) || nk(a).startsWith(key))) ? 3 : 0)   // 친 말에 가수 이름이 있으면 그 가수 것 먼저
-        + (nms(c).some(n => nk(n) === key) ? 2 : 0) + (+c.year >= thisYear - 1 ? 1 : 0) + pref(c);
+      // 점수(2026-12-22 사용자: 'closer the chainsmoker'를 쳐도 딱 맞는 곡이 밑에 감): 친 낱말을 제목·가수 낱말과 하나씩 맞춰 봄.
+      // 앞부분만 쳐도(clos), 끝 글자가 빠져도(chainsmoker↔chainsmokers) 맞음. 제목과 가수가 둘 다 맞으면 크게 올리고,
+      // 노래방·커버·연주 버전 같은 건 친 말에 없으면 내림. 애플이 다른 이름(일본어 원제 等)으로 찾아 준 앨범은 제목이 맞은 걸로 봄.
+      const qt = toks(q);
+      const hit = (t, ws) => ws.some(w => w === t || w.startsWith(t) || (t.length >= 4 && w.length >= 4 && t.startsWith(w)) || (!isLatin(t) && t.length >= 2 && w.includes(t)));
+      const sc = c => {
+        const nt = nms(c).flatMap(n => toks(noFeat(n))), ntAll = nms(c).flatMap(toks), at = arts(c).flatMap(toks);
+        let nh = 0, ah = 0; for (const t of qt) { if (hit(t, ntAll)) nh++; else if (hit(t, at)) ah++; }
+        let v = qt.length ? (10 * nh + 6 * ah) / qt.length - 4 * (qt.length - nh - ah) / qt.length : 0;
+        if (nh && ah) v += 4;   // 제목도 가수도 맞음
+        if (nh && nms(c).some(n => { const w = toks(noFeat(n)); return w.length && w.every(x => qt.some(t => t === x || (t.length >= 4 && x.startsWith(t)))); })) v += 4;   // 제목을 다 침(Closer ≠ Closer (En Español))
+        if (!nh && !ah && c.ref && c.ref.alias && hasJa(q)) v += 7;   // 일본어로 쳤는데 로마자 이름으로 온 앨범
+        const all = [...nms(c), ...arts(c), c.album || ''].join(' ');
+        if (JUNK.test(all) && !JUNK.test(q)) v -= 7; else if (/remix|sped up|slowed|nightcore/i.test(all) && !/remix|sped|slowed|nightcore/i.test(q)) v -= 3;
+        return v + (+c.year >= thisYear - 1 ? 1 : 0) + pref(c);
+      };
       let A = [], S = [];
       if (keys().spotifyId) {
         try {
@@ -637,8 +654,13 @@
         } catch (e) { if (e.code === 'bad_key') throw e; console.warn('[AutoFill] Spotify', e); }
       }
       if (!A.length && !S.length) {
-        const [al, so] = await Promise.all([itSearch(q, 'album', 10).catch(() => []), itSearch(q, 'song', 10).catch(() => [])]);
+        // 다른 나라 스토어 앨범도 같이 찾음(2026-12-22 사용자: 東京事変 深夜枠이 안 나옴 — 일본 스토어에만 있음)
+        const c1 = itCountry(q), c2 = c1 === 'JP' ? 'US' : 'JP';
+        const [al1, so, al2] = await Promise.all([itSearch(q, 'album', 10).catch(() => []), itSearch(q, 'song', 10).catch(() => []), itSearch(q, 'album', 8, c2).catch(() => [])]);
+        const al = al1.slice(); { const h = new Set(al.map(a => String(a.collectionId))); for (const a of al2) if (!h.has(String(a.collectionId))) { h.add(String(a.collectionId)); al.push(a); } }
         A = al.map(a => albumCand(a, q)); S = so.map(t => songCand(t, q));
+        // 애플은 원제 같은 다른 이름으로도 찾아 줌(深夜枠 → 'Shinyawaku - The Midnight Broadcasting'). 그런 앨범은 점수에서 제목이 맞은 걸로
+        for (const c of A) c.ref.alias = true;
         // 새 앨범은 iTunes 앨범 검색에 늦게 잡힘(예: Steve Lacy 'Oh yeah?' 2026-07). 곡 검색 결과의 앨범도 후보로 합침(2026-12-22)
         { const have = new Set(al.map(a => String(a.collectionId)));
           for (const t of so) if (t.collectionId && !have.has(String(t.collectionId)) && t.collectionType !== 'Compilation') {
