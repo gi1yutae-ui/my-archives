@@ -1130,7 +1130,7 @@ function wipe(fn,c){if(matchMedia('(prefers-reduced-motion:reduce)').matches||do
 /* LIBRARY: 멀리서 TV가 딸깍 켜지고 → 줌인되는 동안 TV 안에서 노랑·고리·별무늬를 지나 라이브러리가 지지직 보이다가 → 다 확대되는 순간 그대로 라이브러리.
    TV 화면 자리는 캔버스를 투명하게 뚫고, 뒤의 진짜 라이브러리(#lib)를 tvLib()가 TV 화면 크기로 줄여 같이 키움.
    전부 셰이더 하나로 그림(art/tv.webp는 화면을 비운 TV). 시간은 T(초), 아무 키나 누르면 빨리 감기 */
-const TVT={snd:.22,end:3.86,far:.6,slow:2.12,go:3.22,hit:3.46};   // far: 처음 TV 크기, slow: 확 느려지는 때, go: 빨려들기 시작, hit: 빵
+const TVT={snd:.22,end:3.95,far:.8,go:3.12,hit:3.78};   // far: 처음 TV 크기, go~hit: 빨려드는 동안
 const TVS=`precision highp float;uniform vec2 R;uniform vec4 Z;uniform float t,A;uniform sampler2D I;
 float h1(float n){return fract(sin(n*91.345)*47453.5);}float h2(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 float ss(float a,float b,float x){return smoothstep(a,b,x);}
@@ -1175,7 +1175,7 @@ void main(){
   float in_=ss(1.5,-1.5,d),on=t-.34,lit=step(0.,on),bu=exp(-max(on,0.)*7.)*lit,yl=ss(1.12,1.36,t)*(1.-ss(1.42,1.58,t));
   vec2 e=min(p,vec2(1920.,1080.)-p);
   vec3 tx=texture2D(I,p/vec2(1920.,1080.)).rgb;
-  if(u>0.){tx=vec3(0.);for(int i=0;i<10;i++)tx+=texture2D(I,(vec2(928.5,556.)+(p-vec2(928.5,556.))*(1.-u*.035*float(i)))/vec2(1920.,1080.)).rgb*.1;}   // 빨려들 때 번짐
+  if(u>0.){tx=vec3(0.);for(int i=0;i<10;i++)tx+=texture2D(I,(vec2(928.5,556.)+(p-vec2(928.5,556.))*(1.-u*(1.-u)*.07*float(i)))/vec2(1920.,1080.)).rgb*.1;}   // 빨려들 때 번짐
   vec3 c=tx*(.6+.8*lit+.9*bu)*ss(0.,220.,min(e.x,e.y));   // 멀리서 볼 때 그림 가장자리가 안 보이게
   c+=vec3(.30,.26,.02)*lit*(.12*(1.-ss(1.4,1.6,t))+bu+.5*yl)*exp(-max(d,0.)/70.);
   float edge=ss(-26.,0.,d)*(1.-u);
@@ -1186,10 +1186,9 @@ void main(){
   float bd=floor(v*6.+h1(j)*3.),x0=h1(bd*2.3+j),pt=step(.52,h1(bd*7.7+j))*ss(0.,.05,.36+.2*h1(j+bd)-abs(s.x*.5+.5-x0+(h1(y+j)-.5)*.12));
   float thr=gz*(.10+.14*ss(2.15,2.5,t)+.45*pt)*(.85+.15*h1(j*3.1)),o=(1.-thr)*(1.-ss(n,n+.5,(t-2.42)/.42));
   float scan=(.5+.5*cos(v*62.*6.2832))*.30+.10+.12*step(.8,h1(j*1.7));             // 열린 뒤에도 남는 주사선·깜빡임
-  o=max(o,(scan+.22+.6*edge)*(1.-ss(3.32,3.48,t)));
+  o=max(o,(scan+.22+.6*edge)*(1.-ss(3.3,3.74,t)));
   float a=A*mix(1.,clamp(o,0.,1.),in_);c=mix(c,c*ss(0.,.6,o),in_);
-  float fl=.28*ss(3.35,3.46,t)*(1.-ss(3.46,3.74,t))*(1.-.45*length(x)/length(R*.5));       // 빵 하는 순간 번쩍
-  gl_FragColor=vec4(clamp(c,0.,1.)*a*(1.-fl)+vec3(.93,.96,1.)*fl,a*(1.-fl)+fl);}`;
+  gl_FragColor=vec4(clamp(c,0.,1.)*a,a);}`;
 const TV={};
 function tvInit(){
   if(TV.c||TV.bad)return;const c=document.createElement('canvas'),g=c.getContext('webgl',{antialias:false,depth:false});if(!g)return void(TV.bad=1);
@@ -1204,11 +1203,10 @@ function tvInit(){
     tvDraw(0,.1);TV.ready=1};im.src='art/tv.webp';
   fetch('art/tv-on.mp3').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b)).then(b=>TV.snd=b).catch(()=>{})}
 /* 카메라: 지금 확대(k: 그림 1px이 화면 몇 px)와 보는 자리. s = 라이브러리가 TV 화면에 딱 맞는 크기(끝나면 1) */
-function tvCam(T,w,h){const cl=x=>Math.min(1,Math.max(0,x)),ez=x=>(x=cl(x),x*x*(3-2*x)),{slow,go,hit}=TVT;
-  // 다가가기(.56까지) → 지지직하는 동안 거의 멈춤 + 살짝 물러나며 기 모으기(.28초) → 0.24초에 빨려듦(조금 지나쳤다 제자리)
-  const base=.56*ez((T-.42)/(slow-.42))+.03*cl((T-slow)/.8)-.06*ez((T-go+.28)/.28),x=cl((T-go)/(hit-go)),e=base+(1-base)*x*x*x,
-    pop=T<hit?1+.05*x*x*x:1+.05*Math.pow(1-cl((T-hit)/.34),3),
-    k0=Math.max(w/1920,h/1080)*TVT.far,k1=Math.max(w/877,h/655)*1.07,k=k0*Math.pow(k1/k0,e)*pop,m=ez((T-.42)/1.7);
+function tvCam(T,w,h){const ez=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x)),{go,hit}=TVT;
+  // TV를 보며 아주 천천히 다가가다(creep) → 부드럽게 빨려들어 제자리에 멈춤. 번쩍·튕김 없음(사용자: 부딪힌 느낌)
+  const v=Math.max(0,Math.min(T,hit)-.3),creep=.07*v*v/(v+.35),x=Math.min(1,Math.max(0,(T-go)/(hit-go))),z=Math.pow(x,1.5),q=z*z*z*(z*(z*6-15)+10),e=creep+(1-creep)*q,
+    k0=Math.max(w/1920,h/1080)*TVT.far,k1=Math.max(w/877,h/655)*1.07,k=k0*Math.pow(k1/k0,e),m=ez((T-.3)/3);
   return {k,x:960+(928.5-960)*m,y:540+(556-540)*m,u:x,s:k/k1}}
 function tvDraw(T,q){const g=TV.g,w=TV.c.clientWidth||innerWidth,h=TV.c.clientHeight||innerHeight,k=Math.min(devicePixelRatio||1,1920/w)*q,W=Math.round(w*k),H=Math.round(h*k),C=tvCam(T,W,H);
   if(TV.c.width!==W||TV.c.height!==H){TV.c.width=W;TV.c.height=H;g.viewport(0,0,W,H)}
@@ -1235,10 +1233,10 @@ function tvLib(w,T,fx){const l=$('#lib');if(!l)return;
   const W=w.clientWidth,H=w.clientHeight,C=tvCam(T,W,H),y0=w._y??(w._y=l.getBoundingClientRect().top),x0=w._x??(w._x=l.getBoundingClientRect().left);
   l.style.transformOrigin=`${W/2-x0}px ${H/2-y0}px`;l.style.willChange='transform';
   l.style.transform=Math.abs(C.s-1)>.0004?`translate(${(928.5-C.x)*C.k}px,${(C.y-556)*C.k}px) scale(${C.s})`:'none';
-  const x=C.u,k=!fx||T>TVT.hit+.1?0:T>TVT.hit?(TVT.hit+.1-T)*10:1;if(!k){l.style.filter='';return}
+  const x=C.u,k=fx?1-x*x*(3-2*x):0;if(!k){l.style.filter='';return}
   const f=w.querySelector('#tvj'),[u,,m,g]=f.children,j=Math.floor(T*15);
-  if(w._j!==j){w._j=j;u.setAttribute('seed',j);m.setAttribute('scale',(k*(40+70*(j*7%5===0)+90*x)).toFixed(1))}
-  g.setAttribute('stdDeviation',(k*(3-1.6*Math.min(1,Math.max(0,(T-2.2)/.6))+7*x*x)).toFixed(1));
+  if(w._j!==j){w._j=j;u.setAttribute('seed',j);m.setAttribute('scale',(k*(40+70*(j*7%5===0))).toFixed(1))}
+  g.setAttribute('stdDeviation',(k*(3-1.6*Math.min(1,Math.max(0,(T-2.2)/.6))+4*x)).toFixed(1));
   if(!l.style.filter){for(const [a,v] of [['x',0],['y',-y0],['width',W],['height',H*1.4]])f.setAttribute(a,v);l.style.filter='url(#tvj)'}}
 document.addEventListener('mouseover',e=>{if(!$('#gh')||document.querySelector('.wp'))return;const a=e.target.closest?.('[data-menu]');menuPick(a?a.dataset.menu:'')});
 document.documentElement.addEventListener('mouseleave',()=>{if(!document.querySelector('.wp'))menuPick('')});
