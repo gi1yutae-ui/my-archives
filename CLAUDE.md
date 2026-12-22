@@ -21,3 +21,4 @@
 - 원어 판단 보강(2026-12-22 사용자): 장르가 그냥 Rock인 일본 음반(Vaundy replica)도 JP 스토어 제목의 일본어 비율(25%↑)로 일본 음반으로 봄. 후보 목록도 JP lookup으로 원어 제목(nameOrig는 점수용). 한국 스토어 장르가 J-·일본·애니면 한국 음반 아님(요네즈 켄시 방지).
 - 한국어 보강(2026-12-22 사용자, george 바라봐줘요): 가수 이름이 영어여도 KR 스토어 제목이 한글이면 한국 음반(가수는 한글일 때만 바꿈). 싱글 앨범 이름만 영어면 한 곡 제목으로. Spotify 경로는 Accept-Language: ko로 한 번 더 받아 spKo()로 한글 이름(키가 없어 실제 확인 못 함). 미리듣기는 한글 제목·가수면 US 검색 결과를 KR 이름으로 바꿔 맞춤.
 - 외국어 제목 번역(2026-12-22 사용자): Claude 키가 없으면 translateKo()가 구글 번역 공개 주소(translate.googleapis.com gtx, 키 없음·비공식)로 needTr 제목·수록곡을 한국어로 → titleEn·tracksKo('곡 | 번역'). 결과는 localStorage 'autofill.tr'에 기억. 기계 번역이라 어색할 수 있음.
+- 음악 장르 기준(2026-12-22 사용자): lib/genres.js(MusicGenre.canon/list) = 애플 뮤직 한국 장르 목록(MZStoreServices genres id=34 cc=kr/us/jp)의 큰 갈래 이름으로 맞춤(K-Pop만 따로). 세부·영어·일본어·예전 한국어 이름도 큰 갈래로, 최대 2개. 음악 앱 norm()이 바꾸고 원래 값은 genresOrig에 한 번 보관. '/'는 아는 이름이 아닐 때만 나눔(힙합/랩).
