@@ -116,6 +116,27 @@
   const qids = (e, p) => claims(e, p).map(c => dv(c) && dv(c).id).filter(Boolean);
   const label = (e, langs = ['ko', 'en'], strict) => { for (const l of langs) { const v = e && e.labels && e.labels[l] && e.labels[l].value; if (v) return v; } if (strict) return ''; const any = Object.values((e && e.labels) || {})[0]; return any ? any.value : ''; };
   const labelEn = e => label(e, ['en', 'mul'], true);
+  // 음악 장르: 가수(밴드)와 앨범의 '장르(P136)'. 가수는 음반사(P264)·디스코그래피(P358)·악기(P1303) 같은 음악 정보가 있는 항목만 인정
+  const MUSIC_ACT = e => ['P264', 'P358', 'P1303', 'P412', 'P2850', 'P1902', 'P434'].some(p => claims(e, p).length);
+  async function wdMusicGenres(artist, title, kind) {
+    artist = String(artist || '').split(/,|&| x | feat\.?/i)[0].trim(); if (!artist) return [];
+    const lang = hasKo(artist) ? 'ko' : hasJa(artist) ? 'ja' : 'en';
+    const hits = (await wdSearch(artist, lang)).slice(0, 6).map(h => h.id);
+    const ents = await wdGet(hits, 'labels|claims');
+    const a = hits.map(id => ents[id]).find(e => e && MUSIC_ACT(e) && claims(e, 'P136').length);
+    let gids = [];
+    // 앨범 장르가 있으면 그걸 먼저(같은 가수의 앨범인지 P175로 확인)
+    if (a && title && kind === 'album') try {
+      const al = (await wdSearch(title, hasKo(title) ? 'ko' : hasJa(title) ? 'ja' : 'en')).slice(0, 8).map(h => h.id);
+      const ae = await wdGet(al, 'labels|claims');
+      const m = al.map(id => ae[id]).find(e => e && qids(e, 'P175').includes(a.id) && claims(e, 'P136').length);
+      if (m) gids = qids(m, 'P136');
+    } catch (e) { }
+    if (!gids.length && a) gids = qids(a, 'P136');
+    if (!gids.length) return [];
+    const names = await wdLabels(gids.slice(0, 6), ['ko', 'en', 'mul']);
+    return gids.slice(0, 6).map(id => names[id]).filter(Boolean);
+  }
   const desc = (e, l) => (e && e.descriptions && e.descriptions[l] && e.descriptions[l].value) || '';
   function wdTime(v) {
     const m = v && /^([+-]?\d+)-(\d\d)-(\d\d)/.exec(v.time || ''); if (!m) return '';
@@ -737,6 +758,8 @@
         }
       }
       if (out.ms) { out.duration = msToClock(out.ms); out.totalMinutes = Math.round(out.ms / 600) / 100; }
+      // 장르(2026-12-22 사용자: 애플 장르는 너무 단순·이상할 때가 있음): 위키데이터(위키백과 쪽 공개 데이터)의 앨범·가수 장르를 앞에 붙임. 못 찾으면 애플 장르 그대로
+      try { const wg = await wdMusicGenres(out.artist, out.name, cand.kind); if (wg.length) { out.genres = [...wg, ...out.genres]; out.sources.push('wikidata-genre'); } } catch (e) { console.warn('[AutoFill] 위키데이터 장르', e); }
       // Claude (키 있으면): 아티스트 표기 규칙·한국어 번역·한국어 장르
       if (keys().claude) {
         const d = await claudeSafe(`음악 기록 앱에 넣을 표기를 정리해 주세요. 아래 JSON 하나로만 답하세요. 설명 문장 없이 JSON만.

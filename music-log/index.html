@@ -575,7 +575,7 @@ function norm(g){
   {const MG=window.MusicGenre;   // 장르 기준(2026-12-22 사용자): 애플 뮤직 큰 갈래로 맞춤(lib/genres.js). '힙합/랩'처럼 /가 든 이름이 있어서 /는 아는 이름이 아닐 때만 나눔
    const raw=(Array.isArray(g.genres)?g.genres:String(g.genres||'').split(/[,|·]/)).flatMap(x=>{x=String(x).trim();return MG&&x.includes('/')&&MG.canon(x)===x?x.split('/'):[x]}).map(x=>String(x).trim()).filter(Boolean);
    const all=raw.concat(Array.isArray(g.styles)?g.styles:[]);   // 세부 장르(styles, 2026-12-22 사용자: 조금은 살리기)
-   if(MG){const c=MG.split(all);if([...c.genres,...c.styles].join('|')!==all.join('|')&&!Array.isArray(g.genresOrig))g.genresOrig=all.slice(0,6);g.genres=c.genres;g.styles=c.styles}else{g.genres=raw.slice(0,6);g.styles=Array.isArray(g.styles)?g.styles:[]}}
+   if(MG){const ja=[g.titleKo,g.artist,...(Array.isArray(g.tracks)?g.tracks:String(g.tracks||'').split(/\r?\n/))].map(t=>String(t||'').split(' | ')[0]).some(t=>/[\u3040-\u30ff]/.test(String(t||''))||/[\u4e00-\u9fff]/.test(String(t||''))&&!/[가-힣]/.test(String(t||'')));const c=MG.split(all,{ja});if([...c.genres,...c.styles].join('|')!==all.join('|')&&!Array.isArray(g.genresOrig))g.genresOrig=all.slice(0,6);g.genres=c.genres;g.styles=c.styles}else{g.genres=raw.slice(0,6);g.styles=Array.isArray(g.styles)?g.styles:[]}}
   g.favTrack=String(g.favTrack||'').trim();
   {const raw=(Array.isArray(g.tracks)?g.tracks:String(g.tracks||'').split(/\r?\n| \/ /)).map(x=>String(x).trim()).filter(Boolean).slice(0,60);
    const tk=Array.isArray(g.trackKo)?g.trackKo:[];g.tracks=[];g.trackKo=[];   // trackKo[i] = 수록곡 i의 한국어 번역('원제 | 번역'으로 입력)
