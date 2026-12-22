@@ -96,6 +96,16 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
       <div id="migLog" style="white-space:pre-wrap;font-size:14px;color:#d4d4d8;margin-top:12px"></div>
     </div>
 
+    <h2>자동 백업</h2>
+    <div class="box">
+      <p>매일 새벽 3시에 기록 전체를 저절로 백업해 30일치 보관해요. 실수로 지웠으면 그날 사본을 받아 위 '백업 파일 가져오기'로 넣으면 돼요.</p>
+      <div class="row" style="margin-top:10px">
+        <select id="snapDay" style="font:inherit;font-size:15px;padding:10px;border:1px solid #3a3a40;border-radius:6px;background:#1b1b1e;color:inherit"></select>
+        <button id="snapGet">이날 사본 받기</button>
+      </div>
+      <p id="snapMsg" style="font-size:14px"></p>
+    </div>
+
     <h2>내보내기</h2>
     <div class="box">
       <p>지금 저장된 기록을 백업 파일로 내려받아요. 가끔 받아 두면 안심이에요.</p>
@@ -124,6 +134,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
   const appOfId=id=>/^g_/.test(id)?'game':/^m_/.test(id)?'movie':/^[as]_/.test(id)?'music':null;
   function parse(obj,fname){
     let items=null,app=obj&&obj.app;
+    if(obj&&obj.kind==='snapshot'&&obj.apps){const g={};for(const [a,arr] of Object.entries(obj.apps))if(NAMES[a]&&Array.isArray(arr))g[a]=arr.filter(x=>x&&x.id);return g}
     if(Array.isArray(obj))items=obj;
     else if(obj&&Array.isArray(obj.items))items=obj.items;
     else if(obj&&obj.games)items=Object.values(obj.games),app='game';
@@ -201,6 +212,32 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
     }finally{showPending();counts()}
   }
 
+  // 자동 백업(records_snap, 2026-12-22)
+  const download=(obj,name)=>{const blob=new Blob([JSON.stringify(obj)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+  async function snapDays(){
+    const sel=$('#snapDay'),msg=$('#snapMsg');
+    const {data,error}=await sb.from('records_snap').select('day').order('day',{ascending:false}).range(0,9999);
+    const days=error?[]:[...new Set(data.map(r=>r.day))];
+    sel.innerHTML=days.map(d=>`<option value="${d}">${d.replace(/-/g,'. ')}.</option>`).join('');
+    $('#snapGet').disabled=!days.length;sel.hidden=!days.length;
+    msg.textContent=error?'자동 백업이 아직 켜지지 않았어요. Supabase SQL Editor에서 supabase/schema.sql을 다시 실행해 주세요.':days.length?'':'아직 백업이 없어요. 내일 새벽에 첫 백업이 생겨요.';
+  }
+  async function snapGet(){
+    const day=$('#snapDay').value;if(!day)return;$('#snapGet').disabled=true;
+    try{
+      const apps={};
+      for(let from=0;;from+=500){
+        const {data,error}=await sb.from('records_snap').select('app,data').eq('day',day).order('id').range(from,from+499);
+        if(error){alert('받기 실패: '+error.message);return}
+        for(const r of data)(apps[r.app]||=[]).push(r.data);
+        if(data.length<500)break;
+      }
+      download({kind:'snapshot',source:'my-archives',day,apps},`my-archives-${day.replace(/-/g,'')}.json`);
+    }finally{$('#snapGet').disabled=false}
+  }
+
   async function exportApp(app){
     const all=[];
     for(let from=0;;from+=500){
@@ -216,7 +253,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
 
   function show(u){
     $('#on').hidden=!u;$('#login').hidden=!!u;
-    if(u){$('#who').textContent=(u.email||'로그인됨')+' · 편집 가능';counts();showPending()}
+    if(u){$('#who').textContent=(u.email||'로그인됨')+' · 편집 가능';counts();showPending();snapDays()}
     else{const f=$('#login');try{f.email.value=localStorage.getItem('site.email')||''}catch(e){}}
   }
   Site.ready.then(show);
@@ -229,6 +266,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
   $('#out').onclick=async()=>{await Site.signOut();show(null)};
   $('#pick').onclick=()=>$('#file').click();
   $('#mig').onclick=migrate;
+  $('#snapGet').onclick=snapGet;
   $('#file').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importFiles(fs)};
   document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>exportApp(b.dataset.exp));
 })();
