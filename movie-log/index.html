@@ -298,6 +298,7 @@ main#app{padding-top:76px}main#app.lst{padding-top:0}
 .hc .vi{position:absolute;z-index:1;left:8px;bottom:8px;height:22px;padding:0 7px;border-radius:3px;display:grid;place-items:center;background:var(--k,#333);color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
 .hc .nw{position:absolute;z-index:1;right:8px;bottom:8px;height:24px;padding:0 10px;border-radius:3px;display:grid;place-items:center;background:#fff;color:#000;font-size:11px;font-weight:900;letter-spacing:.02em;opacity:0;transition:opacity .4s}
 .hc:not(.side) .nw{opacity:1}
+.hc .nw.tl{right:0;bottom:0;height:auto;padding:24px 13px 11px 34px;border-radius:0;display:block;background:radial-gradient(ellipse 100% 100% at 100% 100%,rgba(0,0,0,.62),rgba(0,0,0,.25) 55%,transparent 80%);color:var(--tc);font:800 22px/1 Pretendard,sans-serif;letter-spacing:0;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 .cap{text-align:center;margin:26px auto 0;max-width:min(680px,92vw);min-height:92px;color:#fff;transition:opacity .35s}
 .cap.off{opacity:0}
 .cap h2{font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.15;word-break:keep-all}
@@ -625,8 +626,9 @@ function heroInner(){
   return `<div class="rail" id="rail">${car.items.map((g,j)=>{
     const vi=VLOGO[g.venue]?`<span class="vi lgo">${vLogo(g,15)}</span>`:g.venue||g.venueType?`<span class="vi" style="--k:${vColor(g)}${VINK[g.venue]?`;color:${VINK[g.venue]}`:''}">${esc(g.venue||VT[g.venueType])}</span>`:'';
     const img=g.thumb&&g.thumb.startsWith('data:image/')?thumb(g):`<div class="pp" style="--pb:${pal[Math.abs([...(g.titleKo||g.titleEn||'?')].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0))%pal.length]}"><b>${T(g)}</b>${g.titleKo&&g.titleEn?`<small>${esc(g.titleEn)}</small>`:''}</div>`;
-    const nw=g.watchDate&&new Date(g.watchDate).getTime()>wk?'NEW':g.tier?g.tier+' 티어':'';
-    return `<div class="hc jump" data-j="${j}" data-id="${g.id}" role="button" tabindex="-1" aria-label="${T(g)}">${img}${g.myScore!=null?`<span class="sc" data-t="${myTone(g.myScore)}">${g.myScore}</span>`:''}${vi}${nw?`<span class="nw">${nw}</span>`:''}</div>`}).join('')}</div>
+    const isNew=g.watchDate&&new Date(g.watchDate).getTime()>wk;   // 티어는 'S 티어' 대신 글자 하나만 티어 색으로(2026-12-22 사용자)
+    const nw=isNew?'<span class="nw">NEW</span>':g.tier?`<span class="nw tl" style="--tc:var(--t${/^[SABCDF]$/.test(g.tier)?g.tier:'F'})">${esc(g.tier)}</span>`:'';
+    return `<div class="hc jump" data-j="${j}" data-id="${g.id}" role="button" tabindex="-1" aria-label="${T(g)}">${img}${g.myScore!=null?`<span class="sc" data-t="${myTone(g.myScore)}">${g.myScore}</span>`:''}${vi}${nw}</div>`}).join('')}</div>
   <div class="cap" id="cap" aria-live="polite"></div><div class="hin" id="hin" aria-live="polite">${car.open&&S.movies[car.open]?hinText(S.movies[car.open]):''}</div>`}
 function hinText(g,tab){tab=tab||car.tab||'ov';
   const m=[rel(g),g.runtime?rt(g.runtime):'',g.watchDate?esc(fmtD(g.watchDate))+' 관람':'',g.format&&g.format!=='일반'?(fLogo(g,13)||esc(g.format)):'',g.rerelease?'재개봉':'',g.rewatch?'재관람':''].filter(Boolean);
