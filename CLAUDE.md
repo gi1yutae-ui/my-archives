@@ -16,3 +16,4 @@
 - 허브 올해 숫자(2026-12-22): 각 칸 큰 이름 위 .ct '2026 · N개/편/장'(마우스 올릴 때만, 폰은 늘) = records에서 data->>year가 올해인 수(head count). 음악 예전 기록은 year 'OLD'.
 - 자동 백업(2026-12-22): pg_cron 'records-daily-snap'이 매일 한국 3시 public.snap_records() → records_snap(day,app,id) 30일 보관(주인만 읽기). backup/ '자동 백업'에서 날짜 골라 {kind:'snapshot',apps:{...}} 파일 받기 → 가져오기로 복원.
 - 음악 자동완성(2026-12-22 사용자): AutoFill.music.suggest(q, want) want=album(앨범·EP 먼저)|single(싱글·곡 먼저). 음악 앱 lkWant()가 편집 중 type 또는 ui.mode로 정함.
+- 일본 음반 원어(2026-12-22 사용자): 미국 스토어 결과면 같은 iTunes 번호로 JP 스토어 lookup → 일본 음반(장르 J-·Anime 등이나 일본어 아티스트)이면 앨범·곡 제목을 일본어로. 아티스트 표기는 그대로(로마자 규칙).
