@@ -10,3 +10,4 @@
 - 개인 기록(백업 JSON)은 이 공개 저장소에 절대 커밋하지 않음(.gitignore). 비밀 키도 커밋 금지. config.js의 URL·publishable/anon 키는 공개용이라 괜찮음.
 - 원본 아티팩트 소스는 Claude 프로젝트 파일 /mnt/project-files/{hub,game-log,movie-log,music-log}/ 에 따로 있음. 사이트 수정은 이 저장소에서.
 - 허브(index.html) 앱 링크는 상대 경로(music-log/ 등). 앱 head 순서: SITE_APP → lib/config.js → lib/supabase.js → lib/site.js → autofill.
+- 사진(2026-12-22): 기록 thumb은 Supabase Storage 'covers'(공개) 주소. lib/site.js doc().set이 data:image면 `covers/<app>/<id>/<해시>.jpg`로 올리고 주소로 바꿔 저장(실패하면 사진 글자 그대로). 앱은 hasImg()로 data:·https 둘 다 표시, 캔버스로 읽는 img엔 crossorigin. 예전 기록은 backup/ '사진 옮기기'.

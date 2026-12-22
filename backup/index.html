@@ -78,6 +78,16 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
       <div id="log"></div>
     </div>
 
+    <h2>사진 보관함으로 옮기기</h2>
+    <div class="box">
+      <p>기록 안에 들어 있는 커버·포스터 사진을 사진 보관함으로 옮겨요. 기록이 가벼워져서 첫 화면이 빨라져요. 한 번만 누르면 돼요.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="main" id="mig">사진 옮기기</button>
+        <span id="migN" style="color:#b4b4bb"></span>
+      </div>
+      <div id="migLog" style="white-space:pre-wrap;font-size:14px;color:#d4d4d8;margin-top:12px"></div>
+    </div>
+
     <h2>내보내기</h2>
     <div class="box">
       <p>지금 저장된 기록을 백업 파일로 내려받아요. 가끔 받아 두면 안심이에요.</p>
@@ -131,7 +141,8 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
         for(const [app,items] of Object.entries(groups)){
           let ok=0;
           for(let i=0;i<items.length;i+=10){
-            const rows=items.slice(i,i+10).map(it=>({user_id:uid,app,id:String(it.id),data:it,updated_at:new Date().toISOString()}));
+            const part=await Promise.all(items.slice(i,i+10).map(it=>Site.coverize(app,String(it.id),it)));   // 사진은 보관함으로
+            const rows=part.map(it=>({user_id:uid,app,id:String(it.id),data:it,updated_at:new Date().toISOString()}));
             const {error}=await sb.from('records').upsert(rows);
             if(error){log(`✕ ${f.name} (${NAMES[app]}): ${error.message}`);break}
             ok+=rows.length;
@@ -142,6 +153,44 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
       // 각 앱이 이 브라우저에 남겨 둔 예전 사본은 지워서 새로 받게 함
       ['gamelog.v1','movielog.v1','musiclog.v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
     }finally{$('#pick').disabled=false;counts()}
+  }
+
+  // 기록 안의 사진(data:image) → 사진 보관함, 기록엔 주소만 (2026-12-22)
+  const isData=t=>typeof t==='string'&&t.startsWith('data:image');
+  async function pending(){
+    let n=0;
+    for(const app of Object.keys(NAMES)){
+      const {data,error}=await sb.from('records').select('id').eq('app',app).like('data->>thumb','data:image%');
+      if(error)return null; n+=data.length;
+    }
+    return n;
+  }
+  async function showPending(){
+    const n=await pending();
+    $('#migN').textContent=n==null?'':n?`옮길 사진 ${n}장`:'모두 옮겼어요 ✓';
+    $('#mig').disabled=n===0;
+  }
+  async function migrate(){
+    const L=$('#migLog'),say=m=>{L.textContent+=m+'\n'};
+    L.textContent='';$('#mig').disabled=true;const uid=Site.user.id;
+    try{
+      for(const app of Object.keys(NAMES)){
+        const {data,error}=await sb.from('records').select('id,data').eq('app',app).like('data->>thumb','data:image%');
+        if(error){say(`✕ ${NAMES[app]}: ${error.message}`);continue}
+        if(!data.length)continue;
+        let ok=0,fail=0;
+        for(const r of data){
+          const d=await Site.coverize(app,r.id,r.data);
+          if(isData(d.thumb)){fail++;continue}
+          const {error:e2}=await sb.from('records').update({data:d,updated_at:new Date().toISOString()}).eq('user_id',uid).eq('app',app).eq('id',r.id);
+          if(e2)fail++;else ok++;
+          $('#migN').textContent=`${NAMES[app]} ${ok}/${data.length}`;
+        }
+        say(`${fail?'△':'✓'} ${NAMES[app]}: ${ok}장 옮김${fail?` · ${fail}장 실패`:''}`);
+        if(fail&&!ok){say('사진 보관함이 아직 없는 것 같아요. Supabase SQL Editor에서 supabase/schema.sql을 다시 실행해 주세요.');break}
+      }
+      ['gamelog.v1','movielog.v1','musiclog.v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+    }finally{showPending();counts()}
   }
 
   async function exportApp(app){
@@ -159,7 +208,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
 
   function show(u){
     $('#on').hidden=!u;$('#login').hidden=!!u;
-    if(u){$('#who').textContent=(u.email||'로그인됨')+' · 편집 가능';counts()}
+    if(u){$('#who').textContent=(u.email||'로그인됨')+' · 편집 가능';counts();showPending()}
     else{const f=$('#login');try{f.email.value=localStorage.getItem('site.email')||''}catch(e){}}
   }
   Site.ready.then(show);
@@ -171,6 +220,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
   });
   $('#out').onclick=async()=>{await Site.signOut();show(null)};
   $('#pick').onclick=()=>$('#file').click();
+  $('#mig').onclick=migrate;
   $('#file').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importFiles(fs)};
   document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>exportApp(b.dataset.exp));
 })();

@@ -55,5 +55,28 @@ grant select on public.records, public.site_owner to anon;
 grant select, insert, update, delete on public.records to authenticated;
 grant select on public.site_owner to authenticated;
 
+-- ---------- 사진 보관함 (2026-12-22) ----------
+-- 커버·포스터 사진을 기록 안 대신 여기 'covers'에 둠. 누구나 볼 수 있고(공개 주소), 올리기·지우기는 주인만.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('covers', 'covers', true, 5242880, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "covers 주인 보기"   on storage.objects;
+drop policy if exists "covers 주인 올리기" on storage.objects;
+drop policy if exists "covers 주인 수정"   on storage.objects;
+drop policy if exists "covers 주인 삭제"   on storage.objects;
+create policy "covers 주인 보기" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'covers' and (select auth.uid()) in (select user_id from public.site_owner));
+create policy "covers 주인 올리기" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'covers' and (select auth.uid()) in (select user_id from public.site_owner));
+create policy "covers 주인 수정" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'covers' and (select auth.uid()) in (select user_id from public.site_owner));
+create policy "covers 주인 삭제" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'covers' and (select auth.uid()) in (select user_id from public.site_owner));
+
 -- 확인용: 주인 계정이 한 줄 나오면 성공
 select u.email as "사이트 주인" from public.site_owner o join auth.users u on u.id = o.user_id;

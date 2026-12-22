@@ -560,8 +560,10 @@ async function connect(){
 /* ---------- helpers ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 const pal=['#1b1f3b','#3d5a80','#6d597a','#355c4b','#8d5a3b','#4a4e69','#264653','#7a4a4a'];
+// 사진: 예전 기록은 data:image 글자, 사이트 보관함으로 옮긴 기록은 https 주소(2026-12-22)
+const hasImg=t=>typeof t==='string'&&/^(data:image\/|https:\/\/)/.test(t);
 function thumb(g){
-  if(g.thumb&&g.thumb.startsWith('data:image/'))return `<img class="thumb" src="${esc(g.thumb)}" alt="">`;
+  if(hasImg(g.thumb))return `<img class="thumb" src="${esc(g.thumb)}" alt="" crossorigin="anonymous" decoding="async">`;
   const s=(g.titleKo||g.titleEn||'?').trim();let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;
   return `<div class="thumb" style="background:${pal[Math.abs(h)%pal.length]}" aria-hidden="true">${esc(s[0]||'?')}</div>`;
 }
@@ -625,7 +627,7 @@ function heroInner(){
   const wk=Date.now()-30*864e5;
   return `<div class="rail" id="rail">${car.items.map((g,j)=>{
     const vi=VLOGO[g.venue]?`<span class="vi lgo">${vLogo(g,15)}</span>`:g.venue||g.venueType?`<span class="vi" style="--k:${vColor(g)}${VINK[g.venue]?`;color:${VINK[g.venue]}`:''}">${esc(g.venue||VT[g.venueType])}</span>`:'';
-    const img=g.thumb&&g.thumb.startsWith('data:image/')?thumb(g):`<div class="pp" style="--pb:${pal[Math.abs([...(g.titleKo||g.titleEn||'?')].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0))%pal.length]}"><b>${T(g)}</b>${g.titleKo&&g.titleEn?`<small>${esc(g.titleEn)}</small>`:''}</div>`;
+    const img=hasImg(g.thumb)?thumb(g):`<div class="pp" style="--pb:${pal[Math.abs([...(g.titleKo||g.titleEn||'?')].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0))%pal.length]}"><b>${T(g)}</b>${g.titleKo&&g.titleEn?`<small>${esc(g.titleEn)}</small>`:''}</div>`;
     const isNew=g.watchDate&&new Date(g.watchDate).getTime()>wk;   // 티어는 'S 티어' 대신 글자 하나만 티어 색으로(2026-12-22 사용자)
     const nw=isNew?'<span class="nw">NEW</span>':g.tier?`<span class="nw tl" style="--tc:var(--t${/^[SABCDF]$/.test(g.tier)?g.tier:'F'})">${esc(g.tier)}</span>`:'';
     return `<div class="hc jump" data-j="${j}" data-id="${g.id}" role="button" tabindex="-1" aria-label="${T(g)}">${img}${g.myScore!=null?`<span class="sc" data-t="${myTone(g.myScore)}">${g.myScore}</span>`:''}${vi}${nw}</div>`}).join('')}</div>
