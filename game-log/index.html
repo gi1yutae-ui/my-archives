@@ -581,6 +581,24 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 .cd{height:calc(var(--w)*1.5);padding:calc(var(--u)*1.25);border-radius:calc(var(--u)*1.7);position:relative;background:conic-gradient(from var(--ga),var(--m2),var(--m4) 5%,var(--m3) 9%,var(--m2) 17%,var(--m1) 27%,var(--m2) 34%,var(--m3) 41%,var(--m2) 48%,var(--m1) 57%,var(--m3) 66%,var(--m4) 70%,var(--m2) 77%,var(--m1) 88%,var(--m2));box-shadow:0 0 0 calc(var(--u)*.22) #2a1a1a88,0 calc(var(--u)*4) calc(var(--u)*11) #3a140066}
 .cd .in{height:100%;border-radius:calc(var(--u)*.9);overflow:hidden;background:#111}
 .cd .thumb{width:100%;height:100%;border-radius:0;object-fit:cover;aspect-ratio:auto;font-size:calc(var(--u)*45);display:block}.cd div.thumb{display:grid;place-items:center}
+/* 심야 방송(페르소나 4 심야 텔레비전 괴담): 뒤엔 천천히 퍼지는 고리, 오른쪽 위 채널 번호. 평소엔 깨끗하고, 게임이 바뀌는 순간에만 .zz가 .54초 붙어 화면 전체가 지지직(사용자) */
+.rgs{position:absolute;left:calc(152*var(--v));top:50%;z-index:0;pointer-events:none}
+.rgs i{position:absolute;width:calc(250*var(--v));height:calc(250*var(--v));left:calc(-125*var(--v));top:calc(-125*var(--v));border-radius:50%;border:calc(11*var(--v)) solid #ffd200;animation:rgGo 30s linear infinite;animation-delay:calc(var(--i)*-5s);will-change:transform}
+@keyframes rgGo{from{transform:scale(0)}}
+.crt{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;opacity:0;background:repeating-linear-gradient(#0000 0 3px,#17101c26 3px 5px)}
+.crt i{position:absolute;left:-20%;width:140%;top:0;background:var(--nz) 0 0/480px 270px}
+.crt i:nth-child(1){height:100%;opacity:.42}.crt i:nth-child(2){height:calc(6*var(--v))}.crt i:nth-child(3){height:calc(1.8*var(--v))}
+.fan.zz .crt{animation:zzGo .54s linear both}.fan.zz .crt i{animation:nzGo .16s steps(1) infinite}
+.fan.zz .crt i:nth-child(2){animation:bdGo .54s linear both,nzGo .13s steps(1) infinite}.fan.zz .crt i:nth-child(3){animation:bdGo .4s linear .06s both reverse,nzGo .2s steps(1) infinite}
+@keyframes bdGo{from{transform:translateY(12svh)}to{transform:translateY(96svh)}}
+@keyframes nzGo{0%{background-position:0 0}25%{background-position:-170px 90px}50%{background-position:110px -60px}75%{background-position:-40px 150px}}
+@keyframes zzGo{0%{opacity:.3}16%{opacity:1}42%{opacity:.6}58%{opacity:.85}100%{opacity:0}}
+.fch{position:absolute;right:calc(5.4*var(--v));top:calc(3.6*var(--v));z-index:4;pointer-events:none;font:900 calc(7.6*var(--v))/1 ui-monospace,Consolas,"Courier New",monospace;letter-spacing:-.05em}
+.fan.zz :is(.fch,.finf h2,.finf i,.finf b){text-shadow:calc(-.45*var(--v)) 0 #ff2f7d99,calc(.45*var(--v)) 0 #25c4ff99}
+.fan.zz .fc.on .cd{box-shadow:calc(var(--u)*-3) 0 #ff2f7daa,calc(var(--u)*3) 0 #25c4ffaa}
+.fan.zz :is(.who,.finf,.fch){animation:jtGo .42s steps(1) both}
+@keyframes jtGo{0%{translate:calc(.9*var(--v))}15%{translate:calc(-1.3*var(--v))}30%{translate:calc(.5*var(--v))}45%{translate:calc(-.4*var(--v))}62%{translate:calc(.8*var(--v))}74%,100%{translate:0}}
+@media (prefers-reduced-motion:reduce){.rgs i{animation-play-state:paused}.crt i{display:none}}
 /* 가운데 게임 정보: 상자 없이 표지 옆에 글자만 */
 .finf{position:absolute;left:calc(127*var(--v));right:calc(4*var(--v));top:50%;z-index:1;color:var(--ink4);transition:opacity .3s .35s}
 .fan.pre .finf{opacity:0;transition:none}
@@ -593,7 +611,7 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 .finf b{display:block;font:italic 900 calc(5*var(--v))/1.05 var(--sf)}.finf p span:first-child b{color:#e0201b}
 .finf i{display:block;font:italic 900 calc(11*var(--v))/.9 var(--sf);margin-bottom:calc(1.6*var(--v))}
 .finf i.w{font:900 calc(2.6*var(--v))/1 Pretendard,sans-serif;color:#e0201b}
-.fdn{position:absolute;z-index:3;right:calc(2.4*var(--v));bottom:calc(1.2*var(--v));border:0;background:none;color:var(--ink4);font:900 calc(3*var(--v))/1 Pretendard,sans-serif;cursor:pointer;padding:.2em .4em}.fdn.fbk{right:auto;bottom:auto;left:0;top:calc(.6*var(--v));font-size:calc(3.4*var(--v));text-shadow:0 0 .12em #fff,0 0 .3em #fff;transition:translate .2s}.fdn.fbk:is(:hover,:focus-visible){translate:-.12em 0}
+.fdn{position:absolute;z-index:5;right:calc(2.4*var(--v));bottom:calc(1.2*var(--v));border:0;background:none;color:var(--ink4);font:900 calc(3*var(--v))/1 Pretendard,sans-serif;cursor:pointer;padding:.2em .4em}.fdn.fbk{right:auto;bottom:auto;left:0;top:calc(.6*var(--v));font-size:calc(3.4*var(--v));text-shadow:0 0 .12em #fff,0 0 .3em #fff;transition:translate .2s}.fdn.fbk:is(:hover,:focus-visible){translate:-.12em 0}
 /* 라이브러리 2: 전체 카드(가볍게, 구도만 — 나중에 다시 꾸밀 화면) */
 .grd{position:relative;min-height:100svh;padding:34px clamp(20px,3.2vw,64px) 90px;background:linear-gradient(116deg,var(--y4) 0 34%,#ffc400 34.1% 67%,#ff9f0a 67.1%);--ink:#17101c;--line:#17101c55;--mute:#5b2532}
 .grd .lib-h{align-items:center;margin-bottom:10px}
@@ -1303,9 +1321,12 @@ const REST=.27,FAN={i:0,u:REST,off:0,t0:0,last:0,raf:0,ord:[],el:new Map(),hold:
 const TICKS=n=>Array.from({length:60},(_,k)=>k%5===0===n?`M${[44.4,n?40.2:42.8].map(r=>(r*Math.cos(k*Math.PI/30)).toFixed(2)+' '+(r*Math.sin(k*Math.PI/30)).toFixed(2)).join('L')}`:'').join('');
 function vFan(){if(!list().length)return '';
   return `<section class="fan pre" id="fan" aria-label="게임 카드">
+    <div class="rgs" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<i style="--i:${i}"></i>`).join('')}</div>
     <img class="who" src="art/p4-yukiko.webp" alt="">
     <div class="fdeck" id="fdeck"><svg class="dial" id="dial" viewBox="-70 -70 140 140" aria-hidden="true"><circle r="46.4"/><path d="${TICKS(false)}" stroke-width=".28"/><path d="${TICKS(true)}" stroke-width=".95"/></svg></div>
     <div class="finf" id="finf" aria-live="off"></div>
+    <div class="fch" id="fch" aria-hidden="true"></div>
+    <div class="crt" aria-hidden="true" style="--nz:url(${nzImg()})"><i></i><i></i><i></i></div>
     <button type="button" class="fdn fbk" data-fgo="exit" aria-label="메인으로 나가기" title="메인으로">←</button>
     <button type="button" class="fdn" data-fgo="all" aria-label="전체 카드 보기">↓</button></section>`}
 function fanItems(){const L=list(),ids=new Set(L.map(g=>g.id));
@@ -1322,7 +1343,7 @@ function fanDraw(){const box=$('#fdeck');if(!box)return;if(box!==FAN.box){FAN.bo
     e._k=k;e.classList.toggle('on',!d);e.tabIndex=d?-1:0}
   for(const [k,e] of FAN.el)if(Math.abs(k-FAN.i)>3){FAN.el.delete(k);e.remove()}
   const g=fanAt(FAN.i),t=g.titleKo||g.titleEn,inf=`<div style="${tfCss(g)}">${tierL(g)?`<i>${tierL(g)}</i>`:stWord(g)?`<i class="w">${stWord(g)}</i>`:''}<small>${g.titleEn&&g.titleEn!==t?esc(g.titleEn):''}</small><h2${t.length>12?' class="l"':''}>${esc(t)}</h2><p>${[g.myScore!=null?`<b>${Math.round(g.myScore)}</b>내 점수`:'',g.score!=null?`<b>${Math.round(g.score)}</b>메타`:'',g.playtime?`<b>${hShort(g.playtime).replace('h','')}</b>시간`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p></div>`;
-  const f=$('#finf');if(f._h!==inf){f._h=inf;f.innerHTML=inf}fanPos()}
+  const f=$('#finf');if(f._h!==inf){const had=f._h;f._h=inf;f.innerHTML=inf;$('#fch').textContent='CH '+String(((FAN.i%FAN.ord.length)+FAN.ord.length)%FAN.ord.length+1).padStart(2,'0');if(had)fanZz()}fanPos()}
 /* 시곗바늘처럼 늘 조금씩 흐르다가(14%) 한 칸을 부드럽게 넘어감. 가운데에서 REST일 때 0 */
 const fanG=u=>{const n=Math.floor(u),f=u-n,x=Math.max(0,(f-.52)/.48);return n+.14*f+.86*x*x*(3-2*x)-.14*REST};
 const fanAng=d=>{const a=Math.abs(d);return Math.sign(d)*(a<1?38*a:38+27*(a-1))};
@@ -1339,6 +1360,9 @@ function fanLoop(now){FAN.raf=0;if(!$('#fan')||!FAN.see)return;FAN.raf=requestAn
 function fanGo(d){if(!$('#fan')||!FAN.ord.length)return;const p=fanG(FAN.u)+FAN.off;FAN.i+=d;FAN.u=REST;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)FAN.off=0;else{FAN.off=FAN.from=p-d;FAN.t0=performance.now()}fanDraw()}
 function fanRun(){if(FAN.raf||!FAN.see)return;FAN.last=performance.now();FAN.raf=requestAnimationFrame(fanLoop)}
+/* 지지직: 투명한 흑백 잡음 그림을 한 번 만들어 두고, 바뀌는 순간 .5초만 화면 전체에 */
+let nzUrl='';function nzImg(){if(nzUrl)return nzUrl;const c=document.createElement('canvas');c.width=240;c.height=135;const x=c.getContext('2d'),d=x.createImageData(240,135);for(let i=0;i<d.data.length;i+=4){const v=Math.random()<.5?18:250;d.data[i]=v;d.data[i+1]=v;d.data[i+2]=v;d.data[i+3]=Math.random()*230}x.putImageData(d,0,0);return nzUrl=c.toDataURL()}
+function fanZz(){const f=$('#fan');if(!f||matchMedia('(prefers-reduced-motion:reduce)').matches||document.querySelector('.wp'))return;f.classList.remove('zz');f.offsetWidth;f.classList.add('zz');clearTimeout(fanZz.t);fanZz.t=setTimeout(()=>f.classList.remove('zz'),540)}
 /* 화면에 들어오면 그림과 시계판이 자리를 잡음. TV·화면 넘김이 덮고 있는 동안은 기다림(TV는 확 빨려드는 순간 tvLib가 부름) */
 function fanMeet(f=$('#fan')){if(!f?.isConnected||!f.classList.contains('pre')||!FAN.see)return;if(document.querySelector('.wp'))return setTimeout(fanMeet,120,f);f.classList.remove('pre')}
 function fanInit(){const f=$('#fan');if(!f||f===FAN.f)return fanDraw();FAN.f=f;FAN.hold=FAN.t0=FAN.off=0;FAN.u=REST;fanDraw();
