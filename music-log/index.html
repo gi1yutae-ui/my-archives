@@ -10,8 +10,11 @@
 <script src="../autofill/autofill.js?v=40"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['musiclog.v1.ui','musiclog.mode','musiclog.sort'].forEach(k=>localStorage.removeItem(k))}catch(e){}
-addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-try{let gone=0,t0=Date.now();const bye=()=>{if(Date.now()-t0<800||document.hidden)return;if(document.querySelector('dialog[open]'))gone=1;else location.reload()},back=()=>{if(gone&&!document.querySelector('dialog[open]')){gone=0;location.reload()}};new IntersectionObserver(([e])=>{e.isIntersecting?back():bye()}).observe(document.documentElement);new ResizeObserver(([e])=>{(!e.contentRect.width||!e.contentRect.height)?bye():back()}).observe(document.documentElement);document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()})}catch(e){}
+/* 직접 새로고침하면 보던 앨범·싱글 탭 그대로(사용자 요청 2026-12-22). 허브에서 들어오거나 아래에서 스스로 새로 시작할 땐(freshReload) 기본 화면 */
+try{const nav=performance.getEntriesByType('navigation')[0];if(nav?.type!=='reload'||sessionStorage.getItem('musiclog.fresh'))sessionStorage.removeItem('musiclog.mode');sessionStorage.removeItem('musiclog.fresh')}catch(e){}
+function freshReload(){try{sessionStorage.setItem('musiclog.fresh','1')}catch(e){}location.reload()}
+addEventListener('pageshow',e=>{if(e.persisted)freshReload()});
+try{let gone=0,t0=Date.now();const bye=()=>{if(Date.now()-t0<800||document.hidden)return;if(document.querySelector('dialog[open]'))gone=1;else freshReload()},back=()=>{if(gone&&!document.querySelector('dialog[open]')){gone=0;freshReload()}};new IntersectionObserver(([e])=>{e.isIntersecting?back():bye()}).observe(document.documentElement);new ResizeObserver(([e])=>{(!e.contentRect.width||!e.contentRect.height)?bye():back()}).observe(document.documentElement);document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()})}catch(e){}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나의 음악 기록</title>
@@ -545,7 +548,7 @@ const defYear=YEARS.includes(thisYear)?thisYear:'2026';
 
 /* ---------- state ---------- */
 let S={items:{}};
-let ui={view:'list',year:defYear,q:'',ty:'',sort:'date',genre:'',genres:[],yf:'',mode:(()=>{try{return localStorage.getItem('musiclog.mode')==='single'?'single':'album'}catch(e){return 'album'}})()};
+let ui={view:'list',year:defYear,q:'',ty:'',sort:'date',genre:'',genres:[],yf:'',mode:(()=>{try{return sessionStorage.getItem('musiclog.mode')==='single'?'single':'album'}catch(e){return 'album'}})()};
 let db=null,uidUser=null,synced=false;
 function loadLocal(){try{const raw=localStorage.getItem(LS);if(raw){const d=JSON.parse(raw);for(const [k,g] of Object.entries(d.items||{}))S.items[k]=norm(g);synced=!!d.synced}}catch(e){}}   // 시작할 때 불러옴(아래 norm 도우미가 준비된 뒤)
 try{Object.assign(ui,JSON.parse(localStorage.getItem(LS+'.ui')||'{}'))}catch(e){}
@@ -1230,7 +1233,7 @@ function openEdit(id){if(window.SITE_RO)return;
       myScore:editing.myScore,releaseDate:v('releaseDate'),runtime:v('runtime'),genres:v('genres'),styles:[],favTrack:v('favTrack'),tracks:v('tracks'),trackKo:[],oneLiner:v('oneLiner'),blog:v('blog'),reviewTitle:'',review:v('review')};
     const was={titleKo:editing.titleKo,titleEn:editing.titleEn,tracks:[...(editing.tracks||[])],trackKo:[...(editing.trackKo||[])]};
     await put(g2);setTimeout(()=>trFill(g2.id,was),0);   // 화면 다시 그리기와 상관없이 번역은 꼭 돌게
-    if(isNew){stk.pos=null;stk.sel=null}{const m=isAlbum(g2)?'album':'single';if(m!==ui.mode){ui.mode=m;try{localStorage.setItem('musiclog.mode',m)}catch(e){}ui.genres=[];stk.pos=null}}dlg.close();softRender();toast('저장했어요');linkFav(g2.id);
+    if(isNew){stk.pos=null;stk.sel=null}{const m=isAlbum(g2)?'album':'single';if(m!==ui.mode){ui.mode=m;try{sessionStorage.setItem('musiclog.mode',m)}catch(e){}ui.genres=[];stk.pos=null}}dlg.close();softRender();toast('저장했어요');linkFav(g2.id);
   };
 }
 /* 날짜 선택창: 연도 목록 맨 위 2023, 지금 연도 펼침 (게임·영화 앱과 같음) */
@@ -1719,7 +1722,7 @@ function gyKnob(f){const r=f.querySelector('.gyr'),k=r.querySelector('.gk');let 
   if(on){k.style.left=on.offsetLeft+'px';k.style.width=on.offsetWidth+'px';k.dataset.y=on.dataset.y;k.classList.add('on')}else k.classList.remove('on')}
 // 앨범 · 싱글 탭
 function gmSync(f){f.querySelectorAll('.gm').forEach(b=>{const on=b.dataset.m===ui.mode;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
-function gmSet(m){if(ui.mode===m)return;ui.mode=m;try{localStorage.setItem('musiclog.mode',m)}catch(e){}
+function gmSet(m){if(ui.mode===m)return;ui.mode=m;try{sessionStorage.setItem('musiclog.mode',m)}catch(e){}
   ui.genres=[];ui.genre='';stk.pos=null;stk.sel=null;stk.phase=null;stk.hov=-1;render()}
 // 정렬: 고른 글자 위로 테두리가 미끄러지고, 화살표는 방향
 function gsKnob(f){const r=f.querySelector('.gsr'),k=r.querySelector('.gsk');let on=null;
