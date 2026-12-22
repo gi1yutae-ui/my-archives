@@ -3,7 +3,7 @@
    - 스크립트: 페이지처럼 새 것 먼저 / 그림: 저장해 둔 것 먼저, 뒤에서 새로 받아 둠 / 글꼴: 한 번 받으면 계속
    - 사진 보관함(covers) 사진: 주소마다 내용이 안 바뀌어서 한 번 받으면 계속 씀
    - 기록 읽기·쓰기(Supabase), 자동 채우기, 영상(mp4)은 건드리지 않음 */
-const V = 'v1';
+const V = 'v2';
 const PAGES = 'pages-' + V, STATIC = 'static-' + V, COVERS = 'covers-v1', FONTS = 'fonts-v1';
 const KEEP = [PAGES, STATIC, COVERS, FONTS];
 
@@ -21,7 +21,9 @@ self.addEventListener('activate', e => {
 async function networkFirst(req, name = PAGES) {
   const c = await caches.open(name);
   try {
-    const r = await fetch(req);
+    // 브라우저 HTTP 캐시(GitHub Pages는 10분)를 건너뛰고 서버에 확인해서, Merge한 새 버전이 바로 보이게
+    const r = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+    if (r.redirected) return Response.redirect(r.url, 302);   // 주소 끝 / 붙이기 같은 이동은 브라우저가 따라가게
     if (r.ok) c.put(req, r.clone());
     return r;
   } catch (e) {
