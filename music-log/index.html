@@ -1467,7 +1467,7 @@ let spApi=null,spCtl=null,spWait=[];
 function spLoad(){if(spApi)return Promise.resolve(spApi);return new Promise(res=>{spWait.push(res);if(spWait.length>1)return;
   window.onSpotifyIframeApiReady=api=>{spApi=api;spWait.forEach(f=>f(api));spWait=[]};
   const sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;document.head.appendChild(sc)})}
-function playerStop(){try{spCtl?.pause?.();spCtl?.destroy?.()}catch(e){}spCtl=null;if(mpAu){try{mpAu.pause()}catch(e){}mpAu.removeAttribute('src');mpAu=null}}
+function playerStop(){try{spCtl?.pause?.();spCtl?.destroy?.()}catch(e){}spCtl=null;auKill(mpAu);mpAu=null}
 /* 미리듣기(2026-12-22 사용자: Spotify 미리듣기가 안 되거나 다른 곡, 소리 큼, 멈춤 안 됨, 모서리 흰색)
    → 사이트에서는 iTunes 30초 미리듣기를 우리 재생기로 틂(앨범이면 그 앨범 수록곡 안에서만 찾음). 소리 크기는 기억함(처음 25%).
    iTunes에서 못 찾으면 예전처럼 Spotify 창(자동 재생 없이). */
@@ -1489,7 +1489,7 @@ function mpUi(box,pv,g,au0){   // au0: 마우스 올렸을 때 나던 소리를 
   box.innerHTML=`<div class="mp"><button type="button" class="mpb" aria-label="재생">${IC.play}</button>
     <div class="mpi"><b>${esc(pv.name)}</b><span>${esc(pv.artist)} · 30초 미리듣기</span><div class="mpbar"><i></i></div></div>
     <label class="mpv"><span class="mpm" role="button" aria-label="음소거">${IC.vol}</span><input type="range" min="0" max="1" step="0.05" aria-label="소리 크기"></label></div>`;
-  const au=au0||new Audio();mpAu=au;if(!au0){au.preload='auto';au.src=pv.url;au.volume=pv.x?0:mpVol()}
+  const au=au0||auNew();if(mpAu&&mpAu!==au)auKill(mpAu);mpAu=au;au._box=box;if(!au0){au.preload='auto';au.src=pv.url;au.volume=pv.x?0:mpVol()}
   const btn=box.querySelector('.mpb'),bar=box.querySelector('.mpbar i'),vol=box.querySelector('.mpv input'),mute=box.querySelector('.mpm');
   vol.value=String(au0?mpVol():au.volume);
   vol.addEventListener('pointerdown',()=>clearInterval(au._f));   // 이어받은 소리가 아직 커지는 중이면 손으로 바꿀 때 멈춤
@@ -1505,11 +1505,11 @@ function mpUi(box,pv,g,au0){   // au0: 마우스 올렸을 때 나던 소리를 
   box.querySelector('.mpbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(au.duration)au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration};
   box.querySelector('.mp').addEventListener('pointerdown',e=>e.stopPropagation());
   if(au0){bar.style.width=(au.duration?au.currentTime/au.duration*100:0)+'%';if(au.paused)au.play().catch(()=>{});sync()}
-  else{sync();au.play().then(()=>{if(pv.x)hvFade(au,mpVol(),XF.inMs,null,'in2')}).catch(()=>sync())}   // 브라우저가 자동 재생을 막으면 ▶ 버튼으로
+  else{sync();au.play().then(()=>{if(pv.x&&!au._dead)hvFade(au,mpVol(),XF.inMs,null,'in2')}).catch(()=>sync())}   // 브라우저가 자동 재생을 막으면 ▶ 버튼으로
 }
 /* 마우스를 올린 요약 화면에서도 미리듣기(2026-12-22 사용자 요청): 2초 머물면 소리 0에서 천천히 커짐, 벗어나면 살짝 줄이며 멈춤.
    (브라우저 규칙상 이 페이지를 한 번이라도 누른 뒤부터 소리가 남) */
-const hv={id:null,t:0,au:null,w:0};
+const hv={id:null,t:0,au:null,w:0,tk:0};   // tk: 몇 번째 미리듣기인지(늦게 온 옛 찾기 결과가 겹쳐 트는 것 방지)
 async function pvLookup(g){const q=LK?.preview?pvQuery(g):null;if(!q||!q.track)return null;const k=g.id+'|'+q.track,qi=pvIdx(g,q);
   if(pvCache[k]===undefined){try{pvCache[k]=await LK.preview(q)}catch(e){pvCache[k]=null}}return pvCache[k]?{...pvCache[k],i:qi>=0?qi:null}:null}
 // 곡 넘김을 자연스럽게(2026-12-22 사용자: 점점 작아지고 점점 커지게, 겹치지 말고 사이에 아주 짧은 정적).
@@ -1522,15 +1522,23 @@ function xfadeWatch(au,g,i,go,ok){au.addEventListener('timeupdate',()=>{const d=
     hvFade(au,0,Math.min(XF.outMs,Math.max(300,(left-.3)*1000)),()=>{au.pause();au.removeAttribute('src');setTimeout(()=>{if(ok())go(nx)},XF.gap)},'out2')})}})}
 function hvFade(au,to,ms,then,ease){const from=au.volume,t0=performance.now();clearInterval(au._f);
   au._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=ease==='in'?k*k*k:ease==='in2'?k*k:ease==='out'?1-(1-k)**3:ease==='out2'?1-(1-k)**2:k*k*(3-2*k);au.volume=Math.max(0,Math.min(1,from+(to-from)*e));if(k>=1){clearInterval(au._f);then&&then()}},40)}
-function hvStop(){clearTimeout(hv.t);hv.t=0;hv.id=null;clearInterval(hv.w);const au=hv.au;hv.au=null;if(au)hvFade(au,0,700,()=>{au.pause();au.removeAttribute('src')})}   // 다른 음반으로 옮기면 앞 곡은 0.7초 동안 줄어들며 새 곡과 살짝 겹침
+// 소리 끄기(2026-12-22 사용자: 손을 떼거나 나가도 가끔 계속 나옴). 끈 소리엔 _dead 표시 → 늦게 시작된 재생(play().then)이 소리를 다시 키우지 못함
+const AUS=new Set();
+function auNew(url){const a=url?new Audio(url):new Audio();AUS.add(a);return a}
+function auKill(a){if(!a)return;a._dead=1;clearInterval(a._f);AUS.delete(a);try{a.pause()}catch(e){}a.removeAttribute('src')}
+function auOut(a,ms){if(!a||a._dead)return;a._dead=1;hvFade(a,0,ms,()=>auKill(a))}
+// 지킴이: 주인 없는 소리(마우스 미리듣기도, 펼친 재생기도 아닌 것)와 화면이 사라진 재생기는 끔
+if(PLAYER_ON)setInterval(()=>{if(mpAu&&!(stk.sel&&mpAu._box?.isConnected))playerStop();AUS.forEach(a=>{if(!a._dead&&a!==hv.au&&a!==mpAu)auKill(a)})},500);
+addEventListener('pagehide',()=>{hvStop();playerStop();[...AUS].forEach(auKill)});
+function hvStop(){clearTimeout(hv.t);hv.t=0;hv.id=null;hv.tk++;clearInterval(hv.w);const au=hv.au;hv.au=null;auOut(au,700)}   // 다른 음반으로 옮기면 앞 곡은 0.7초 동안 줄어들며 새 곡과 살짝 겹침
 // 마우스 미리듣기 한 곡 틀기. 끝나면 가만히 있어도 다음 수록곡으로(2026-12-22 사용자)
-function hvPlay(g,pv,here){const au=new Audio(pv.url);au.volume=0;hv.au=au;hv.url=pv.url;hv.pv=pv;trNow($('#pv .pvc:not(.out) .tl'),pv.i);
-  au.play().then(()=>(pv.x?hvFade(au,mpVol(),XF.inMs,null,'in2'):hvFade(au,mpVol(),900))).catch(e=>{if(e&&e.name==='NotAllowedError')hvBlocked(true)});
+function hvPlay(g,pv,here){if(hv.au)auKill(hv.au);const au=auNew(pv.url);au.volume=0;hv.au=au;hv.url=pv.url;hv.pv=pv;trNow($('#pv .pvc:not(.out) .tl'),pv.i);
+  au.play().then(()=>au._dead?0:(pv.x?hvFade(au,mpVol(),XF.inMs,null,'in2'):hvFade(au,mpVol(),900))).catch(e=>{if(e&&e.name==='NotAllowedError')hvBlocked(true)});
   xfadeWatch(au,g,pv.i,nx=>hvPlay(g,{...nx,x:1},here),()=>hv.au===au&&here());
   au.addEventListener('ended',async()=>{if(hv.au!==au||au._x)return;const nx=await pvNext(g,pv.i);if(hv.au!==au||!here())return;
     if(nx){au.removeAttribute('src');hvPlay(g,nx,here)}else trNow($('#pv .pvc:not(.out) .tl'),null)})}
-function hvStart(id){hvStop();if(!PLAYER_ON)return;const g=S.items[id];if(!g)return;hv.id=id;
-  const here=()=>hv.id===id&&!stk.sel&&$('#pv')?.dataset.id===id&&!document.hidden;
+function hvStart(id){hvStop();if(!PLAYER_ON)return;const g=S.items[id];if(!g)return;hv.id=id;const tk=hv.tk;
+  const here=()=>hv.tk===tk&&hv.id===id&&!stk.sel&&$('#pv')?.dataset.id===id&&!document.hidden;
   const keep=()=>hv.id===id&&!document.hidden&&(stk.sel===id||(!stk.sel&&$('#pv')?.dataset.id===id));   // 그 음반을 눌러 펼치는 중이면 끊지 않음(펼친 재생기가 이어받음)
   // 거의 바로(0.3초 머물면) 시작, 0.9초 동안 소리 0에서 설정 크기로 (2026-12-22 사용자: 지연 거의 없이, 음반 바꿀 때 툭툭 바뀌지 않게)
   hv.t=setTimeout(async()=>{const pv=await pvLookup(g);if(!here()||!pv?.url)return;
@@ -1539,11 +1547,11 @@ function hvStart(id){hvStop();if(!PLAYER_ON)return;const g=S.items[id];if(!g)ret
 // 브라우저는 이 페이지를 한 번도 누르지 않았으면 소리 자동 재생을 막음 → 요약 화면에 작은 안내, 아무 데나 한 번 누르면 바로 이어서 재생
 function hvBlocked(on){hv.blocked=on;document.querySelectorAll('#pv .pvh').forEach(x=>x.remove());
   if(on){const c=[...document.querySelectorAll('#pv .pvc')].pop();if(c&&!c.classList.contains('out'))c.querySelector('.tx')?.insertAdjacentHTML('beforeend','<p class="pvh">🔈 화면을 한 번 누르면 미리듣기가 나와요</p>')}}
-addEventListener('pointerdown',()=>{if(!hv.blocked)return;hvBlocked(false);const au=hv.au;if(au&&hv.id)au.play().then(()=>hvFade(au,mpVol(),900)).catch(()=>{})},true);
+addEventListener('pointerdown',()=>{if(!hv.blocked)return;hvBlocked(false);const au=hv.au;if(au&&hv.id)au.play().then(()=>{if(!au._dead)hvFade(au,mpVol(),900)}).catch(()=>{})},true);
 async function playerStart(g){
   // 마우스 올려서 나던 같은 음반 소리는 멈추지 않고 넘겨받음
   let hand=null,handUrl='',handPv=null;if(g&&hv.id===g.id&&hv.au){hand=hv.au;handUrl=hv.url;handPv=hv.pv;clearTimeout(hv.t);clearInterval(hv.w);hv.au=null;hv.id=null;hv.t=0}
-  const dropHand=()=>{if(hand){const a=hand;hand=null;hvFade(a,0,500,()=>{a.pause();a.removeAttribute('src')})}};
+  const dropHand=()=>{if(hand){const a=hand;hand=null;auOut(a,500)}};
   hvStop();playerStop();if(!PLAYER_ON||!g){dropHand();return}
   const box=$('#pick .pk-pl');if(!box){dropHand();return}const id=g.id;
   const q=LK?.preview?pvQuery(g):null;
@@ -1612,6 +1620,9 @@ function slotAt(e){const {W,G,CX,L,lp}=geo(),n=$('#stage')?.querySelectorAll('.c
     const i=Math.floor(t);if(i<n)return i;return e.clientY<innerHeight/2+(n-1-stk.pos)*G-L/2+L*.76?n-1:-1}
   if(Math.abs(e.clientX-CX)>W/2)return -1;
   const i=Math.round(stk.pos+(e.clientY-innerHeight/2)/G);return i>=0&&i<n?i:-1}
+// 마우스가 더미·창 밖으로 나감. 휠이 도는 중에 나가도 옛 자리(stk.lp)를 잊어야 다시 들리지 않음(2026-12-22)
+function hovOff(){stk.lp=null;if(stk.hov>=0&&!stk.drag){stk.hov=-1;layout()}}
+document.documentElement.addEventListener('mouseleave',hovOff);addEventListener('blur',hovOff);
 function bindStage(){
   const st=$('#stage');if(!st)return;
   document.querySelectorAll('.cd').forEach(c=>{const g=S.items[c.dataset.id];if(!g)return;if(SML[g.id])c.querySelectorAll('.fc').forEach(f=>setLo(f,SML[g.id]));sampleSpine(g)});
@@ -1629,7 +1640,7 @@ function bindStage(){
       const i=slotAt(e),el=i>=0?st.querySelectorAll('.cd')[i]:null;
       if(el)select(el.dataset.id);return}
     stk.v=Math.max(-.8,Math.min(.8,stk.v));settle()};
-  st.addEventListener('pointerup',up);st.addEventListener('pointerleave',()=>{if(stk.hov>=0&&!stk.drag){stk.hov=-1;layout()}});st.addEventListener('pointercancel',()=>{stk.drag=null;st.classList.remove('drag');settle()});
+  st.addEventListener('pointerup',up);st.addEventListener('pointerleave',hovOff);st.addEventListener('pointercancel',()=>{stk.drag=null;st.classList.remove('drag');settle()});
   st.addEventListener('wheel',e=>{if(stk.sel)return;e.preventDefault();wheelBy(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1))},{passive:false});
 }
 addEventListener('keydown',e=>{if(ui.view!=='list'||dlg.open||document.querySelector('.wrap-ov'))return;
