@@ -1435,8 +1435,8 @@ const pvQuery=g=>isAlbum(g)?((g.favTrack||g.tracks[0])?{artist:g.artist,album:g.
 async function pvAt(g,i){const t=g.tracks[i];if(!t||!LK?.preview)return null;const k=g.id+'|'+t;
   if(pvCache[k]===undefined){try{pvCache[k]=await LK.preview({artist:g.artist,album:g.titleKo,track:t,itunesId:g.ext?.appleMusicId||''})}catch(e){pvCache[k]=null}}
   return pvCache[k]?.url?{...pvCache[k],i}:null}
-// 다음 곡 찾기: 못 찾는 곡은 건너뜀(최대 3곡), 마지막 곡이면 끝
-async function pvNext(g,i){if(!isAlbum(g)||i==null)return null;for(let j=i+1;j<Math.min(g.tracks.length,i+4);j++){const p=await pvAt(g,j);if(p)return p}return null}
+// 다음 곡 찾기: 못 찾는 곡은 건너뜀(최대 3곡), 마지막 곡 다음은 첫 곡으로(2026-12-22 사용자)
+async function pvNext(g,i){const n=g.tracks.length;if(!isAlbum(g)||i==null||n<2)return null;for(let k=1;k<=Math.min(3,n-1);k++){const p=await pvAt(g,(i+k)%n);if(p)return p}return null}
 const pvIdx=(g,q)=>q?g.tracks.indexOf(q.track):-1;
 // 지금 나오는 곡 표시(수록곡 목록의 ▶)
 function trNow(root,i){if(!root)return;root.querySelectorAll('li.now').forEach(x=>x.classList.remove('now'));if(i!=null&&i>=0)root.querySelector(`li[data-i="${i}"]`)?.classList.add('now')}
