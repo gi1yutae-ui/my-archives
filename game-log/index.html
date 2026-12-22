@@ -581,7 +581,7 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 .cd{height:calc(var(--w)*1.5);padding:calc(var(--u)*1.25);border-radius:calc(var(--u)*1.7);position:relative;background:conic-gradient(from var(--ga),var(--m2),var(--m4) 5%,var(--m3) 9%,var(--m2) 17%,var(--m1) 27%,var(--m2) 34%,var(--m3) 41%,var(--m2) 48%,var(--m1) 57%,var(--m3) 66%,var(--m4) 70%,var(--m2) 77%,var(--m1) 88%,var(--m2));box-shadow:0 0 0 calc(var(--u)*.22) #2a1a1a88,0 calc(var(--u)*4) calc(var(--u)*11) #3a140066}
 .cd .in{height:100%;border-radius:calc(var(--u)*.9);overflow:hidden;background:#111}
 .cd .thumb{width:100%;height:100%;border-radius:0;object-fit:cover;aspect-ratio:auto;font-size:calc(var(--u)*45);display:block}.cd div.thumb{display:grid;place-items:center}
-/* 심야 방송(페르소나 4 심야 텔레비전 괴담): 뒤엔 천천히 퍼지는 고리, 오른쪽 위 채널 번호. 평소엔 깨끗하고, 게임이 바뀌는 순간에만 .zz가 .54초 붙어 화면 전체가 지지직(사용자) */
+/* 심야 방송(페르소나 4 심야 텔레비전 괴담): 뒤엔 천천히 퍼지는 고리, 오른쪽 위 채널 번호. 평소엔 깨끗하고, 게임이 바뀔 때 네 번에 한 번꼴로만 .zz가 .54초 붙어 화면 전체가 지지직(사용자) */
 .rgs{position:absolute;left:calc(152*var(--v));top:50%;z-index:0;pointer-events:none}
 .rgs i{position:absolute;width:calc(250*var(--v));height:calc(250*var(--v));left:calc(-125*var(--v));top:calc(-125*var(--v));border-radius:50%;border:calc(11*var(--v)) solid #ffd200;animation:rgGo 30s linear infinite;animation-delay:calc(var(--i)*-5s);will-change:transform}
 @keyframes rgGo{from{transform:scale(0)}}
@@ -1317,7 +1317,7 @@ function gCard(g){
     <div class="pl">${g.myScore!=null?`<b class="my">${Math.round(g.myScore)}</b>`:`<em>${stWord(g)||'–'}</em>`}<span>메타<b>${g.score==null?'–':Math.round(g.score)}</b></span><span>${g.playtime?`<b>${hShort(g.playtime).replace('h','')}</b>h`:''}</span></div>
     <span class="tt">${TT(g)}</span></div>`}
 /* 시계처럼 도는 카드: 모든 게임을 무작위 순서로(들어올 때마다 새로), 3.6초마다 한 장씩. i=가운데 게임, u=그 안에서의 시각(REST에서 딱 가운데) */
-const REST=.27,FAN={i:0,u:REST,off:0,t0:0,last:0,raf:0,ord:[],el:new Map(),hold:0,see:0};
+const REST=.27,FAN={i:0,u:REST,off:0,t0:0,last:0,raf:0,ord:[],el:new Map(),hold:0,see:0,zz:3};
 const TICKS=n=>Array.from({length:60},(_,k)=>k%5===0===n?`M${[44.4,n?40.2:42.8].map(r=>(r*Math.cos(k*Math.PI/30)).toFixed(2)+' '+(r*Math.sin(k*Math.PI/30)).toFixed(2)).join('L')}`:'').join('');
 function vFan(){if(!list().length)return '';
   return `<section class="fan pre" id="fan" aria-label="게임 카드">
@@ -1343,7 +1343,7 @@ function fanDraw(){const box=$('#fdeck');if(!box)return;if(box!==FAN.box){FAN.bo
     e._k=k;e.classList.toggle('on',!d);e.tabIndex=d?-1:0}
   for(const [k,e] of FAN.el)if(Math.abs(k-FAN.i)>3){FAN.el.delete(k);e.remove()}
   const g=fanAt(FAN.i),t=g.titleKo||g.titleEn,inf=`<div style="${tfCss(g)}">${tierL(g)?`<i>${tierL(g)}</i>`:stWord(g)?`<i class="w">${stWord(g)}</i>`:''}<small>${g.titleEn&&g.titleEn!==t?esc(g.titleEn):''}</small><h2${t.length>12?' class="l"':''}>${esc(t)}</h2><p>${[g.myScore!=null?`<b>${Math.round(g.myScore)}</b>내 점수`:'',g.score!=null?`<b>${Math.round(g.score)}</b>메타`:'',g.playtime?`<b>${hShort(g.playtime).replace('h','')}</b>시간`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p></div>`;
-  const f=$('#finf');if(f._h!==inf){const had=f._h;f._h=inf;f.innerHTML=inf;$('#fch').textContent='CH '+String(((FAN.i%FAN.ord.length)+FAN.ord.length)%FAN.ord.length+1).padStart(2,'0');if(had)fanZz()}fanPos()}
+  const f=$('#finf');if(f._h!==inf){const had=f._h;f._h=inf;f.innerHTML=inf;$('#fch').textContent='CH '+String(((FAN.i%FAN.ord.length)+FAN.ord.length)%FAN.ord.length+1).padStart(2,'0');if(had&&--FAN.zz<=0){FAN.zz=3+(Math.random()*3|0);fanZz()}}fanPos()}
 /* 시곗바늘처럼 늘 조금씩 흐르다가(14%) 한 칸을 부드럽게 넘어감. 가운데에서 REST일 때 0 */
 const fanG=u=>{const n=Math.floor(u),f=u-n,x=Math.max(0,(f-.52)/.48);return n+.14*f+.86*x*x*(3-2*x)-.14*REST};
 const fanAng=d=>{const a=Math.abs(d);return Math.sign(d)*(a<1?38*a:38+27*(a-1))};
@@ -1360,7 +1360,7 @@ function fanLoop(now){FAN.raf=0;if(!$('#fan')||!FAN.see)return;FAN.raf=requestAn
 function fanGo(d){if(!$('#fan')||!FAN.ord.length)return;const p=fanG(FAN.u)+FAN.off;FAN.i+=d;FAN.u=REST;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)FAN.off=0;else{FAN.off=FAN.from=p-d;FAN.t0=performance.now()}fanDraw()}
 function fanRun(){if(FAN.raf||!FAN.see)return;FAN.last=performance.now();FAN.raf=requestAnimationFrame(fanLoop)}
-/* 지지직: 투명한 흑백 잡음 그림을 한 번 만들어 두고, 바뀌는 순간 .5초만 화면 전체에 */
+/* 지지직(네 번에 한 번꼴: 3~5번째마다, FAN.zz): 투명한 흑백 잡음 그림을 한 번 만들어 두고, 바뀌는 순간 .5초만 화면 전체에 */
 let nzUrl='';function nzImg(){if(nzUrl)return nzUrl;const c=document.createElement('canvas');c.width=240;c.height=135;const x=c.getContext('2d'),d=x.createImageData(240,135);for(let i=0;i<d.data.length;i+=4){const v=Math.random()<.5?18:250;d.data[i]=v;d.data[i+1]=v;d.data[i+2]=v;d.data[i+3]=Math.random()*230}x.putImageData(d,0,0);return nzUrl=c.toDataURL()}
 function fanZz(){const f=$('#fan');if(!f||matchMedia('(prefers-reduced-motion:reduce)').matches||document.querySelector('.wp'))return;f.classList.remove('zz');f.offsetWidth;f.classList.add('zz');clearTimeout(fanZz.t);fanZz.t=setTimeout(()=>f.classList.remove('zz'),540)}
 /* 화면에 들어오면 그림과 시계판이 자리를 잡음. TV·화면 넘김이 덮고 있는 동안은 기다림(TV는 확 빨려드는 순간 tvLib가 부름) */
