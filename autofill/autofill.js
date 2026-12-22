@@ -523,7 +523,11 @@
     async suggest(q, want) {
       q = String(q || '').trim(); if (!q) return [];
       const key = nk(q);
-      const sc = c => (nk(c.name).startsWith(key) || nk(c.artist + c.name).includes(key) || nk(c.name + c.artist).includes(key) ? 10 : 0) + (want && c.kind === want ? 3 : 0);
+      // want: 'album'(앨범 위주) | 'single'(싱글·곡 위주) | 'track'. 음악 앱이 지금 보고 있는 탭에 맞춰 줌(2026-12-22 사용자)
+      const pref = c => want === 'album' ? (c.kind === 'album' ? (c.type === 'album' ? 6 : c.type === 'ep' ? 4 : 1) : 0)
+        : want === 'single' ? (c.kind === 'track' ? 5 : c.type === 'single' ? 6 : c.type === 'ep' ? 2 : 0)
+        : want && c.kind === want ? 3 : 0;
+      const sc = c => (nk(c.name).startsWith(key) || nk(c.artist + c.name).includes(key) || nk(c.name + c.artist).includes(key) ? 10 : 0) + pref(c);
       let A = [], S = [];
       if (keys().spotifyId) {
         try {
@@ -536,7 +540,8 @@
         A = al.map(a => albumCand(a, q)); S = so.map(t => songCand(t, q));
       }
       const seen = new Set(), out = [];
-      for (const c of [...A.slice(0, 4), ...S.slice(0, 4), ...A.slice(4), ...S.slice(4)].sort((a, b) => sc(b) - sc(a))) {
+      const pool = want === 'album' ? [...A, ...S.slice(0, 2)] : want === 'single' ? [...S.slice(0, 5), ...A.filter(a => a.type !== 'album'), ...A.filter(a => a.type === 'album').slice(0, 2)] : [...A.slice(0, 4), ...S.slice(0, 4), ...A.slice(4), ...S.slice(4)];
+      for (const c of pool.map((c, i) => [c, i]).sort((a, b) => sc(b[0]) - sc(a[0]) || a[1] - b[1]).map(x => x[0])) {
         const k = c.kind + ':' + nk(c.artist) + ':' + nk(c.name); if (seen.has(k)) continue; seen.add(k); out.push(c); if (out.length >= 6) break;
       }
       return out;
