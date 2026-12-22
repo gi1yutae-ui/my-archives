@@ -1495,7 +1495,7 @@ function mpUi(box,pv,g,au0){   // au0: 마우스 올렸을 때 나던 소리를 
   vol.addEventListener('pointerdown',()=>clearInterval(au._f));   // 이어받은 소리가 아직 커지는 중이면 손으로 바꿀 때 멈춤
   const sync=()=>{btn.innerHTML=au.paused?IC.play:IC.pause;btn.setAttribute('aria-label',au.paused?'재생':'멈춤');mute.innerHTML=au.muted||au.volume===0?IC.mute:IC.vol};
   au.addEventListener('play',sync);au.addEventListener('pause',sync);au.addEventListener('ended',async()=>{if(au._x)return;const nx=await pvNext(g,pv.i);
-    if(nx&&mpAu===au&&box.isConnected&&stk.sel===g.id){mpUi(box,nx,g);return}au.currentTime=0;sync();trNow($('#pick .pk-tr'),null)});   // 끝나면 다음 수록곡으로
+    if(nx&&mpAu===au&&box.isConnected&&stk.sel===g.id){mpUi(box,{...nx,x:1},g);return}au.currentTime=0;sync();trNow($('#pick .pk-tr'),null)});   // 끝나면 다음 수록곡으로
   trNow($('#pick .pk-tr'),pv.i);
   xfadeWatch(au,g,pv.i,nx=>mpUi(box,{...nx,x:1},g),()=>mpAu===au&&box.isConnected&&stk.sel===g.id&&!au.muted);
   au.addEventListener('timeupdate',()=>{bar.style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'});
@@ -1513,13 +1513,18 @@ const hv={id:null,t:0,au:null,w:0,tk:0};   // tk: 몇 번째 미리듣기인지(
 async function pvLookup(g){const q=LK?.preview?pvQuery(g):null;if(!q||!q.track)return null;const k=g.id+'|'+q.track,qi=pvIdx(g,q);
   if(pvCache[k]===undefined){try{pvCache[k]=await LK.preview(q)}catch(e){pvCache[k]=null}}return pvCache[k]?{...pvCache[k],i:qi>=0?qi:null}:null}
 // 곡 넘김을 자연스럽게(2026-12-22 사용자: 점점 작아지고 점점 커지게, 겹치지 말고 사이에 아주 짧은 정적).
-// 끝나기 10초 전에 다음 곡을 찾아 두고, 5초 전부터 앞 곡을 4.5초 동안 천천히 줄여 끄고,
+// 끝나기 20초 전에 다음 곡을 찾아 두고, 5초 전부터 앞 곡을 4.5초 동안 천천히 줄여 끄고,
 // 0.45초 쉰 뒤 다음 곡을 0에서 3초 동안 천천히 키움. 다음 곡이 없으면 줄이지 않고 원래 'ended'대로.
-const XF={out:5,outMs:4500,gap:450,inMs:3000};
-function xfadeWatch(au,g,i,go,ok){au.addEventListener('timeupdate',()=>{const d=au.duration;if(!d||!isFinite(d)||au.paused)return;const left=d-au.currentTime;
-  if(left<10&&!au._nx)au._nx=pvNext(g,i);
-  if(left<XF.out&&!au._x&&au._nx){au._x=1;au._nx.then(nx=>{if(!nx||!ok()){au._x=0;au._nx=Promise.resolve(null);return}
-    hvFade(au,0,Math.min(XF.outMs,Math.max(300,(left-.3)*1000)),()=>{au.pause();au.removeAttribute('src');setTimeout(()=>{if(ok())go(nx)},XF.gap)},'out2')})}})}
+const XF={find:20,out:5,outMs:4500,gap:450,inMs:3000};
+// 소리 하나에 지켜보는 쪽은 하나(au._w): 마우스로 듣던 소리를 눌러 이어받으면 펼친 재생기 것으로 바뀜.
+// (예전엔 둘이 같이 지켜봐서, 먼저 있던 쪽이 '다음 곡 없음'으로 만들어 이어받은 곡이 뚝 끊기고 넘어감. 2026-12-22 사용자)
+function xfadeWatch(au,g,i,go,ok){const first=!au._w;au._w={g,i,go,ok};if(!first)return;
+  let done=false;const fin=()=>{if(done)return;done=true;clearInterval(au._f);au.pause();au.removeAttribute('src');setTimeout(()=>{const w=au._w;if(!au._dead&&w.ok())w.go(au._nxv)},XF.gap)};
+  au.addEventListener('ended',()=>{if(au._x)fin()});   // 줄이는 중에 소리 크기를 만져 멈췄어도 다음 곡으로
+  au.addEventListener('timeupdate',()=>{const d=au.duration;if(!d||!isFinite(d)||au.paused||au._dead)return;const left=d-au.currentTime;
+    if(left<XF.find&&!au._nx)au._nx=pvNext(au._w.g,au._w.i);
+    if(left<XF.out&&!au._x&&au._nx){au._x=1;au._nx.then(nx=>{if(au._dead)return;if(!nx||!au._w.ok()){au._x=0;if(!nx)au._nx=Promise.resolve(null);return}
+      au._nxv=nx;if(au.ended){fin();return}const l=au.duration-au.currentTime;hvFade(au,0,Math.min(XF.outMs,Math.max(300,(l-.3)*1000)),fin,'out2')})}})}
 function hvFade(au,to,ms,then,ease){const from=au.volume,t0=performance.now();clearInterval(au._f);
   au._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=ease==='in'?k*k*k:ease==='in2'?k*k:ease==='out'?1-(1-k)**3:ease==='out2'?1-(1-k)**2:k*k*(3-2*k);au.volume=Math.max(0,Math.min(1,from+(to-from)*e));if(k>=1){clearInterval(au._f);then&&then()}},40)}
 // 소리 끄기(2026-12-22 사용자: 손을 떼거나 나가도 가끔 계속 나옴). 끈 소리엔 _dead 표시 → 늦게 시작된 재생(play().then)이 소리를 다시 키우지 못함
@@ -1536,7 +1541,7 @@ function hvPlay(g,pv,here){if(hv.au)auKill(hv.au);const au=auNew(pv.url);au.volu
   au.play().then(()=>au._dead?0:(pv.x?hvFade(au,mpVol(),XF.inMs,null,'in2'):hvFade(au,mpVol(),900))).catch(e=>{if(e&&e.name==='NotAllowedError')hvBlocked(true)});
   xfadeWatch(au,g,pv.i,nx=>hvPlay(g,{...nx,x:1},here),()=>hv.au===au&&here());
   au.addEventListener('ended',async()=>{if(hv.au!==au||au._x)return;const nx=await pvNext(g,pv.i);if(hv.au!==au||!here())return;
-    if(nx){au.removeAttribute('src');hvPlay(g,nx,here)}else trNow($('#pv .pvc:not(.out) .tl'),null)})}
+    if(nx){au.removeAttribute('src');hvPlay(g,{...nx,x:1},here)}else trNow($('#pv .pvc:not(.out) .tl'),null)})}
 function hvStart(id){hvStop();if(!PLAYER_ON)return;const g=S.items[id];if(!g)return;hv.id=id;const tk=hv.tk;
   const here=()=>hv.tk===tk&&hv.id===id&&!stk.sel&&$('#pv')?.dataset.id===id&&!document.hidden;
   const keep=()=>hv.id===id&&!document.hidden&&(stk.sel===id||(!stk.sel&&$('#pv')?.dataset.id===id));   // 그 음반을 눌러 펼치는 중이면 끊지 않음(펼친 재생기가 이어받음)
