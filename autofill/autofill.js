@@ -481,10 +481,18 @@
     if (!r.ok) throw err('http_' + r.status, 'Spotify 토큰 ' + r.status);
     const d = await r.json(); spTok = { id: k.spotifyId, t: d.access_token, exp: Date.now() + (d.expires_in || 3600) * 1000 }; return spTok.t;
   }
-  async function sp(path) {
+  async function sp(path, lang) {
     const t = await spToken(); if (!t) return null;
-    return cached('sp:' + path, () => getJSON('https://api.spotify.com/v1' + path, { headers: { Authorization: 'Bearer ' + t } }));
+    const h = { Authorization: 'Bearer ' + t }; if (lang) h['Accept-Language'] = lang;   // ko면 한국 가수·곡은 한글 이름으로 옴
+    return cached('sp:' + (lang || '') + path, () => getJSON('https://api.spotify.com/v1' + path, { headers: h }));
   }
+  // Spotify 한국어 이름(2026-12-22 사용자): 같은 요청을 한국어로 한 번 더 받아, 한국 음반이면 가수·제목을 한글로. 일본어 제목인 음반은 그대로.
+  const spKo = (en, ko) => {
+    if (!en || !ko || hasJa(en.name)) return null;
+    const ka = (ko.artists || []).map(x => x.name).join(', ');
+    if (!hasKo(ka) && !hasKo(ko.name)) return null;
+    return { name: hasKo(ko.name) ? ko.name : '', artist: hasKo(ka) ? ka : '' };
+  };
   const spBig = imgs => ((imgs || []).slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0] || {}).url || '';
   const spAlbumCand = a => ({ name: a.name, artist: (a.artists || []).map(x => x.name).join(', '), kind: 'album', type: a.album_type === 'single' ? (a.total_tracks >= 4 ? 'ep' : 'single') : 'album', year: yearOf(a.release_date), cover: spBig(a.images), uri: a.uri, url: (a.external_urls || {}).spotify || '', ref: { spotify: a.id } });
   const spTrackCand = t => ({ name: t.name, artist: (t.artists || []).map(x => x.name).join(', '), kind: 'track', type: 'track', year: yearOf(t.album && t.album.release_date), ms: t.duration_ms || null, cover: spBig(t.album && t.album.images), album: t.album && t.album.name, uri: t.uri, url: (t.external_urls || {}).spotify || '', ref: { spotify: t.id } });
@@ -526,15 +534,16 @@
     return m;
   }
   // 일본 가수도 한국 스토어에선 한글 이름(요네즈 켄시)으로 오므로, 장르가 일본 음악이면 한국 음반으로 안 봄
-  const isKoRec = k => !!k && hasKo(k.artistName) && !/J-|일본|애니|Anime|엔카|Enka|Japan/i.test(k.primaryGenreName || '');
+  // 가수 이름이 영어여도(george) 한국 스토어 제목이 한글(바라봐줘요)이면 한국 음반
+  const isKoRec = k => !!k && (hasKo(k.artistName) || hasKo(k.trackName || k.collectionName)) && !/J-|일본|애니|Anime|엔카|Enka|Japan/i.test(k.primaryGenreName || '');
   async function koLocalize(cs) {
     const its = cs.filter(c => c.ref && c.ref.itunes && c.ref.c !== 'JP'); if (!its.length) return;
     let m; try { m = await krNames(its.map(c => c.ref.itunes)); } catch (e) { return; }
     for (const c of its) {
       const k = m[c.ref.itunes]; if (!isKoRec(k)) continue;
-      c.artistOrig = c.artist; c.artist = k.artistName; c.ref.kr = true;
+      if (hasKo(k.artistName)) { c.artistOrig = c.artist; c.artist = k.artistName; } c.ref.kr = true;
       const nm = c.kind === 'album' ? stripKind(k.collectionName || '').name : k.trackName;
-      if (hasKo(nm)) c.name = nm;
+      if (hasKo(nm)) { c.nameOrig = c.name; c.name = nm; }
       if (c.kind === 'track' && hasKo(k.collectionName)) c.album = stripKind(k.collectionName).name;
     }
     // 일본 음반: 후보 목록에서도 일본 스토어의 원어 제목으로(saikai → 再会)
@@ -574,6 +583,14 @@
         try {
           const r = await sp(`/search?type=album,track&market=KR&limit=6&q=${encodeURIComponent(q)}`);
           A = ((r.albums && r.albums.items) || []).filter(Boolean).map(spAlbumCand); S = ((r.tracks && r.tracks.items) || []).filter(Boolean).map(spTrackCand);
+          try {
+            const rk = await sp(`/search?type=album,track&market=KR&limit=6&q=${encodeURIComponent(q)}`, 'ko');
+            const km = {}; for (const x of [...((rk.albums && rk.albums.items) || []), ...((rk.tracks && rk.tracks.items) || [])]) if (x) km[x.id] = x;
+            const raw = {}; for (const x of [...((r.albums && r.albums.items) || []), ...((r.tracks && r.tracks.items) || [])]) if (x) raw[x.id] = x;
+            for (const c of [...A, ...S]) { const k = spKo(raw[c.ref.spotify], km[c.ref.spotify]); if (!k) continue;
+              if (k.name) { c.nameOrig = c.name; c.name = k.name; } if (k.artist) { c.artistOrig = c.artist; c.artist = k.artist; }
+              if (c.kind === 'track') { const kk = km[c.ref.spotify]; if (kk.album && hasKo(kk.album.name)) c.album = kk.album.name; } }
+          } catch (e) { /* 한국어 이름을 못 받으면 그대로 */ }
           // 앨범 위주면 맨 위 가수의 정규 앨범 목록도 합침(검색 6개 안에 1집이 빠지는 경우, 2026-12-22)
           const aid = want !== 'single' && (((r.albums && r.albums.items) || []).filter(Boolean)[0] || {}).artists?.[0]?.id;
           if (aid) try {
@@ -633,9 +650,13 @@
           const its = (a.tracks && a.tracks.items) || [];
           out.tracks = its.map(t => t.name); out.ms = its.reduce((s, t) => s + (t.duration_ms || 0), 0) || null;
           if (spBig(a.images)) out.covers = [spBig(a.images)];
+          try { const ak = await sp(`/albums/${cand.ref.spotify}?market=KR`, 'ko'); const k = spKo(a, ak);
+            if (k) { if (k.name) out.name = k.name; if (k.artist) out.artist = k.artist; const kt = (ak.tracks && ak.tracks.items) || [];
+              if (kt.length === its.length) out.tracks = kt.map((t, i) => hasKo(t.name) ? t.name : out.tracks[i]); out.sources.push('spotify-ko'); } } catch (e) { }
         } else {
           const t = await sp(`/tracks/${cand.ref.spotify}?market=KR`);
           out.name = t.name; out.artist = (t.artists || []).map(x => x.name).join(', '); out.releaseDate = ymd(t.album && t.album.release_date); out.ms = t.duration_ms || null;
+          try { const k = spKo(t, await sp(`/tracks/${cand.ref.spotify}?market=KR`, 'ko')); if (k) { if (k.name) out.name = k.name; if (k.artist) out.artist = k.artist; out.sources.push('spotify-ko'); } } catch (e) { }
           if (spBig(t.album && t.album.images)) out.covers = [spBig(t.album.images)];
         }
         // 장르는 Spotify가 안 줘서 iTunes에서 한 번 더
@@ -662,10 +683,11 @@
             const m = await krNames(ids.concat(usT.map(t => t.trackId)));
             const k = m[cand.ref.itunes];
             if (isKoRec(k)) {
-              korean = true; out.artist = k.artistName; out.sources.push('itunes-kr');
+              korean = true; if (hasKo(k.artistName)) out.artist = k.artistName; out.sources.push('itunes-kr');
               const nm = cand.kind === 'album' ? stripKind(k.collectionName || '').name : k.trackName;
               if (hasKo(nm)) out.name = nm;
               if (cand.kind === 'album' && usT.length === out.tracks.length) out.tracks = usT.map((t, i) => (m[t.trackId] && m[t.trackId].trackName) || out.tracks[i]);
+              if (cand.type === 'single' && out.tracks.length === 1 && hasKo(out.tracks[0]) && !hasKo(out.name)) out.name = out.tracks[0];   // 싱글 앨범 이름만 영어인 경우(look at me → 바라봐줘요)
             }
           } catch (e) { console.warn('[AutoFill] iTunes KR', e); }
         }
@@ -764,6 +786,17 @@ ${cand.kind === 'track' ? '곡' : '앨범'}: "${out.name}"
       for (const c of stores(album + track)) {
         const rs = await get('/search', { term: `${artist} ${track}`.trim(), media: 'music', entity: 'song', limit: 50 }, c);
         const h = pick(rs.filter(t => sameA(t.artistName) || (album && sameAl(t.collectionName))), false); if (h) return out(h);
+      }
+      // 2-1) 한글로 적은 곡(바라봐줘요·조지): 미국 스토어는 영어 이름으로 주므로 한국 스토어 이름으로 바꿔서 맞춰 봄
+      if (hasKo(track) || hasKo(artist) || hasKo(album)) {
+        for (const term of [`${artist} ${track}`.trim(), track]) {
+          const rs = (await get('/search', { term, media: 'music', entity: 'song', limit: 25 }, 'US')).filter(t => t.kind === 'song' && t.previewUrl);
+          let m = {}; try { m = await krNames(rs.map(t => t.trackId).concat(rs.map(t => t.collectionId))); } catch (e) { }
+          const ko = rs.map(t => ({ ...t, trackName: (m[t.trackId] || {}).trackName || t.trackName, artistName: (m[t.trackId] || {}).artistName || t.artistName, collectionName: (m[t.collectionId] || {}).collectionName || t.collectionName, _en: t }));
+          const h = pick(ko.filter(t => sameA(t.artistName) || sameA(t._en.artistName) || (album && sameAl(t.collectionName))), false); if (h) return out(h);
+          // 가수 표기가 조금 달라도(조지·죠지) '가수 제목'으로 찾은 결과의 같은 제목 곡이 한 가수 것뿐이면 인정
+          if (term !== track) { const same = ko.filter(t => sameT(t.trackName)); if (same.length && new Set(same.map(t => t.artistId)).size === 1) return out(pick(same, false)); }
+        }
       }
       // 3) 한국어 곡 제목: 미국 스토어엔 영어 제목으로 올라 있는 경우가 많아서, 곡 제목으로 검색해 같은 앨범에 든 곡이면 인정
       if (album && hasKo(track)) {
