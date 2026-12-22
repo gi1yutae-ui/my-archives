@@ -3,7 +3,7 @@
    - 스크립트: 페이지처럼 새 것 먼저 / 그림: 저장해 둔 것 먼저, 뒤에서 새로 받아 둠 / 글꼴: 한 번 받으면 계속
    - 사진 보관함(covers) 사진: 주소마다 내용이 안 바뀌어서 한 번 받으면 계속 씀
    - 기록 읽기·쓰기(Supabase), 자동 채우기, 영상(mp4)은 건드리지 않음 */
-const V = 'v3';
+const V = 'v4';
 const PAGES = 'pages-' + V, STATIC = 'static-' + V, COVERS = 'covers-v1', FONTS = 'fonts-v1';
 const KEEP = [PAGES, STATIC, COVERS, FONTS];
 
@@ -67,5 +67,5 @@ self.addEventListener('fetch', e => {
     return e.respondWith(staleWhileRevalidate(req, STATIC));
   }
   if (u.pathname.includes('/storage/v1/object/public/covers/')) return e.respondWith(cacheFirst(req, COVERS, 600));
-  if (/^(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(u.hostname)) return e.respondWith(cacheFirst(req, FONTS, 80));
+  if (/^(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(u.hostname)) return e.respondWith(cacheFirst(req, FONTS, 300));
 });
