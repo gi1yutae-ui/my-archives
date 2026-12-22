@@ -565,11 +565,10 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 .fan{position:relative;isolation:isolate;overflow:clip;height:100svh;min-height:560px;--v:min(1svh,.5625vw);--V:max(1svh,.5625vw);background:#ffe900;font-weight:700;user-select:none}
 .fan.off *{animation-play-state:paused!important}
 .who{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none;z-index:2;pointer-events:none}
-/* 시계판: 그림 뒤에 가운데가 있고, 카드가 3시 자리로 돌아 내려옴 */
+/* 그림 뒤 둥근 판 둘레로 카드가 3시 자리로 돌아 내려옴 */
 .fdeck{position:absolute;left:calc(46*var(--v));top:50%;width:0;height:0;z-index:1;transition:transform .85s cubic-bezier(.16,.84,.24,1)}
-.dial{position:absolute;width:calc(140*var(--v));height:calc(140*var(--v));left:calc(-70*var(--v));top:calc(-70*var(--v));overflow:visible;pointer-events:none;will-change:transform}
-.dial circle{fill:#ffdb00}.dial path{stroke:var(--ink4);fill:none}
-/* 들어올 때: 시계판이 감기듯 돌아 제자리로 */
+.disc{position:absolute;width:calc(92.8*var(--v));height:calc(92.8*var(--v));left:calc(-46.4*var(--v));top:calc(-46.4*var(--v));border-radius:50%;background:#ffdb00;pointer-events:none}
+/* 들어올 때: 카드들이 감기듯 돌아 제자리로 */
 .fan.pre .fdeck{transform:rotate(-52deg);transition:none}
 .fc{position:absolute;--w:calc(30*var(--v));--u:calc(var(--w)/100);width:var(--w);left:calc(var(--w)/-2);top:calc(var(--w)*-.75);cursor:pointer;outline:0;will-change:transform}
 .fc .cd{transition:translate .3s,--ga 1.3s cubic-bezier(.3,.2,.2,1)}
@@ -581,7 +580,7 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 .cd{height:calc(var(--w)*1.5);padding:calc(var(--u)*1.25);border-radius:calc(var(--u)*1.7);position:relative;background:conic-gradient(from var(--ga),var(--m2),var(--m4) 5%,var(--m3) 9%,var(--m2) 17%,var(--m1) 27%,var(--m2) 34%,var(--m3) 41%,var(--m2) 48%,var(--m1) 57%,var(--m3) 66%,var(--m4) 70%,var(--m2) 77%,var(--m1) 88%,var(--m2));box-shadow:0 0 0 calc(var(--u)*.22) #2a1a1a88,0 calc(var(--u)*4) calc(var(--u)*11) #3a140066}
 .cd .in{height:100%;border-radius:calc(var(--u)*.9);overflow:hidden;background:#111}
 .cd .thumb{width:100%;height:100%;border-radius:0;object-fit:cover;aspect-ratio:auto;font-size:calc(var(--u)*45);display:block}.cd div.thumb{display:grid;place-items:center}
-/* 심야 방송(페르소나 4 심야 텔레비전 괴담): 뒤엔 천천히 퍼지는 고리, 오른쪽 위 채널 번호. 평소엔 깨끗하고, 게임이 바뀔 때 네 번에 한 번꼴로만 .zz가 .54초 붙어 화면 전체가 지지직(사용자) */
+/* 심야 방송(페르소나 4 심야 텔레비전 괴담): 뒤엔 천천히 퍼지는 고리, 오른쪽 위 큰 채널 번호. 평소엔 깨끗하고, 게임이 바뀔 때 네 번에 한 번꼴로만 .zz가 .54초 붙어 화면 전체가 지지직(사용자) */
 .rgs{position:absolute;left:calc(152*var(--v));top:50%;z-index:0;pointer-events:none}
 .rgs i{position:absolute;width:calc(250*var(--v));height:calc(250*var(--v));left:calc(-125*var(--v));top:calc(-125*var(--v));border-radius:50%;border:calc(11*var(--v)) solid #ffd200;animation:rgGo 30s linear infinite;animation-delay:calc(var(--i)*-5s);will-change:transform}
 @keyframes rgGo{from{transform:scale(0)}}
@@ -593,12 +592,17 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 @keyframes bdGo{from{transform:translateY(12svh)}to{transform:translateY(96svh)}}
 @keyframes nzGo{0%{background-position:0 0}25%{background-position:-170px 90px}50%{background-position:110px -60px}75%{background-position:-40px 150px}}
 @keyframes zzGo{0%{opacity:.3}16%{opacity:1}42%{opacity:.6}58%{opacity:.85}100%{opacity:0}}
-.fch{position:absolute;right:calc(5.4*var(--v));top:calc(3.6*var(--v));z-index:4;pointer-events:none;font:900 calc(7.6*var(--v))/1 ui-monospace,Consolas,"Courier New",monospace;letter-spacing:-.05em}
+/* 채널: 오른쪽 위로 잘려 나간 큰 숫자. 바뀔 때 옛 숫자는 위로 빠지고 새 숫자가 내려옴 */
+.fch{position:absolute;right:calc(1.6*var(--v));top:calc(-2.6*var(--v));z-index:0;pointer-events:none;font:italic 900 calc(36*var(--v))/.8 var(--sf);letter-spacing:-.06em}
+.fch.l{font-size:calc(26*var(--v));top:calc(-.5*var(--v))}
+.fch span{position:absolute;right:0;top:0;white-space:nowrap}.fch .in{animation:chIn .5s cubic-bezier(.15,.9,.25,1) both}.fch .out{animation:chOut .22s cubic-bezier(.6,0,.9,.4) both}
+@keyframes chIn{from{transform:translateY(-130%)}}@keyframes chOut{to{transform:translateY(-130%)}}
+.fch u{position:absolute;z-index:1;right:calc(35*var(--v));top:calc(8*var(--v));font:italic 900 calc(3.4*var(--v))/1 var(--sf);letter-spacing:0;background:#e0201b;color:#fff;padding:.3em .7em;text-decoration:none;transform:skewX(-12deg) rotate(-4deg)}
 .fan.zz :is(.fch,.finf h2,.finf i,.finf b){text-shadow:calc(-.45*var(--v)) 0 #ff2f7d99,calc(.45*var(--v)) 0 #25c4ff99}
 .fan.zz .fc.on .cd{box-shadow:calc(var(--u)*-3) 0 #ff2f7daa,calc(var(--u)*3) 0 #25c4ffaa}
 .fan.zz :is(.who,.finf,.fch){animation:jtGo .42s steps(1) both}
 @keyframes jtGo{0%{translate:calc(.9*var(--v))}15%{translate:calc(-1.3*var(--v))}30%{translate:calc(.5*var(--v))}45%{translate:calc(-.4*var(--v))}62%{translate:calc(.8*var(--v))}74%,100%{translate:0}}
-@media (prefers-reduced-motion:reduce){.rgs i{animation-play-state:paused}.crt i{display:none}}
+@media (prefers-reduced-motion:reduce){.fch span{animation:none!important}.fch .out{display:none}.rgs i{animation-play-state:paused}.crt i{display:none}}
 /* 가운데 게임 정보: 상자 없이 표지 옆에 글자만 */
 .finf{position:absolute;left:calc(127*var(--v));right:calc(4*var(--v));top:50%;z-index:1;color:var(--ink4);transition:opacity .3s .35s}
 .fan.pre .finf{opacity:0;transition:none}
@@ -1318,14 +1322,18 @@ function gCard(g){
     <span class="tt">${TT(g)}</span></div>`}
 /* 시계처럼 도는 카드: 모든 게임을 무작위 순서로(들어올 때마다 새로), 3.6초마다 한 장씩. i=가운데 게임, u=그 안에서의 시각(REST에서 딱 가운데) */
 const REST=.27,FAN={i:0,u:REST,off:0,t0:0,last:0,raf:0,ord:[],el:new Map(),hold:0,see:0,zz:3};
-const TICKS=n=>Array.from({length:60},(_,k)=>k%5===0===n?`M${[44.4,n?40.2:42.8].map(r=>(r*Math.cos(k*Math.PI/30)).toFixed(2)+' '+(r*Math.sin(k*Math.PI/30)).toFixed(2)).join('L')}`:'').join('');
+/* 게임마다 정해진 채널 번호: 시작일이 최근일수록 큰 수, 같은 날이면 가나다순, 시작일이 없으면 맨 아래 번호부터 */
+const chNos=()=>new Map(list().sort((a,b)=>(a.startDate||'').localeCompare(b.startDate||'')||(a.titleKo||a.titleEn).localeCompare(b.titleKo||b.titleEn,'ko')||(a.id<b.id?-1:1)).map((g,i)=>[g.id,i+1]));
+function fanCh(g){const c=$('#fch'),t=String(chNos().get(g.id)).padStart(2,'0');if(c._t===t)return;const had=c._t;c._t=t;c.classList.toggle('l',t.length>2);
+  c.querySelectorAll('.out').forEach(e=>e.remove());const o=c.querySelector('span');if(o){o.className='out';o.onanimationend=()=>o.remove()}
+  const e=document.createElement('span');e.textContent=t;if(had)e.className='in';c.append(e)}
 function vFan(){if(!list().length)return '';
   return `<section class="fan pre" id="fan" aria-label="게임 카드">
     <div class="rgs" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<i style="--i:${i}"></i>`).join('')}</div>
     <img class="who" src="art/p4-yukiko.webp" alt="">
-    <div class="fdeck" id="fdeck"><svg class="dial" id="dial" viewBox="-70 -70 140 140" aria-hidden="true"><circle r="46.4"/><path d="${TICKS(false)}" stroke-width=".28"/><path d="${TICKS(true)}" stroke-width=".95"/></svg></div>
+    <div class="fdeck" id="fdeck"><div class="disc"></div></div>
     <div class="finf" id="finf" aria-live="off"></div>
-    <div class="fch" id="fch" aria-hidden="true"></div>
+    <div class="fch" id="fch" aria-hidden="true"><u>CH</u></div>
     <div class="crt" aria-hidden="true" style="--nz:url(${nzImg()})"><i></i><i></i><i></i></div>
     <button type="button" class="fdn fbk" data-fgo="exit" aria-label="메인으로 나가기" title="메인으로">←</button>
     <button type="button" class="fdn" data-fgo="all" aria-label="전체 카드 보기">↓</button></section>`}
@@ -1343,14 +1351,13 @@ function fanDraw(){const box=$('#fdeck');if(!box)return;if(box!==FAN.box){FAN.bo
     e._k=k;e.classList.toggle('on',!d);e.tabIndex=d?-1:0}
   for(const [k,e] of FAN.el)if(Math.abs(k-FAN.i)>3){FAN.el.delete(k);e.remove()}
   const g=fanAt(FAN.i),t=g.titleKo||g.titleEn,inf=`<div style="${tfCss(g)}">${tierL(g)?`<i>${tierL(g)}</i>`:stWord(g)?`<i class="w">${stWord(g)}</i>`:''}<small>${g.titleEn&&g.titleEn!==t?esc(g.titleEn):''}</small><h2${t.length>12?' class="l"':''}>${esc(t)}</h2><p>${[g.myScore!=null?`<b>${Math.round(g.myScore)}</b>내 점수`:'',g.score!=null?`<b>${Math.round(g.score)}</b>메타`:'',g.playtime?`<b>${hShort(g.playtime).replace('h','')}</b>시간`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p></div>`;
-  const f=$('#finf');if(f._h!==inf){const had=f._h;f._h=inf;f.innerHTML=inf;$('#fch').textContent='CH '+String(((FAN.i%FAN.ord.length)+FAN.ord.length)%FAN.ord.length+1).padStart(2,'0');if(had&&--FAN.zz<=0){FAN.zz=3+(Math.random()*3|0);fanZz()}}fanPos()}
+  const f=$('#finf');if(f._h!==inf){const had=f._h;f._h=inf;f.innerHTML=inf;if(had&&--FAN.zz<=0){FAN.zz=3+(Math.random()*3|0);fanZz()}}fanCh(g);fanPos()}
 /* 시곗바늘처럼 늘 조금씩 흐르다가(14%) 한 칸을 부드럽게 넘어감. 가운데에서 REST일 때 0 */
 const fanG=u=>{const n=Math.floor(u),f=u-n,x=Math.max(0,(f-.52)/.48);return n+.14*f+.86*x*x*(3-2*x)-.14*REST};
 const fanAng=d=>{const a=Math.abs(d);return Math.sign(d)*(a<1?38*a:38+27*(a-1))};
 function fanPos(){const p=fanG(FAN.u)+FAN.off;
   for(const [k,e] of FAN.el){const d=k-FAN.i-p,a=Math.abs(d),r=-fanAng(d),x=Math.min(1,a),s=1-.42*x*x*(3-2*x);   // 다음 카드는 위에서 내려옴(시계 방향)
-    e.style.transform=`rotate(${r.toFixed(3)}deg) translateX(calc(62*var(--v))) scale(${s.toFixed(4)})`;e.style.zIndex=9-Math.round(a*2);e.style.opacity=Math.max(0,Math.min(1,(3-a)*2.5))}
-  const l=$('#dial');if(l)l.style.transform=`rotate(${(((FAN.i+p)*36)%360).toFixed(3)}deg)`}
+    e.style.transform=`rotate(${r.toFixed(3)}deg) translateX(calc(62*var(--v))) scale(${s.toFixed(4)})`;e.style.zIndex=9-Math.round(a*2);e.style.opacity=Math.max(0,Math.min(1,(3-a)*2.5))}}
 function fanLoop(now){FAN.raf=0;if(!$('#fan')||!FAN.see)return;FAN.raf=requestAnimationFrame(fanLoop);
   const dt=Math.min(.05,(now-FAN.last)/1000);FAN.last=now;
   if(FAN.t0){const x=Math.min(1,(now-FAN.t0)/700);FAN.off=FAN.from*(1-x)**3;if(x===1)FAN.t0=FAN.off=0;return fanPos()}
