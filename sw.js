@@ -62,7 +62,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   if (u.origin === location.origin) {
     if (req.mode === 'navigate' || req.destination === 'document') return e.respondWith(networkFirst(req));
-    if (/\.(mp4|json|sql)$/i.test(u.pathname) || req.headers.has('range')) return;
+    if (/\.(mp4|json|sql|ts)$/i.test(u.pathname) || req.headers.has('range')) return;
     if (/\.(js|webmanifest)$/i.test(u.pathname)) return e.respondWith(freshScript(req));   // 페이지와 짝이 맞게 새 것 먼저
     return e.respondWith(staleWhileRevalidate(req, STATIC));
   }

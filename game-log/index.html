@@ -272,7 +272,8 @@ ol.steps{margin:0;padding-left:1.3em;display:grid;gap:6px}
 .pb.k-xbox{background:#31a811;color:#fff;border-color:light-dark(#31a811,rgba(255,255,255,.45))}
 .pb.k-switch{background:#f20000;color:#fff;border-color:light-dark(#f20000,rgba(255,255,255,.45))}
 .pb.big{height:34px;font-size:15px;padding:0 13px 0 9px}.pb.big svg,.pb.big img.sti{width:19px;height:19px}
-.stx{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px;margin-top:4px}.stx[hidden]{display:none}
+.stx{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px;margin-top:4px}#stBox{display:grid;gap:16px}#stBox[hidden]{display:none}
+.tks{display:flex;gap:10px;align-items:center}.tk{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.tk::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--tc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}.tk.kp{--tc:#7fb2e5}.tk.kg{--tc:#e3b23c}.tk.ks{--tc:#b4bcc6}.tk.kb{--tc:#b9774a}.stl .tk{margin-right:6px}
 .sth{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.sth h4{display:flex;align-items:center;gap:7px;margin:0;font-size:15px}.sth h4 img,.sth h4 svg{width:20px;height:20px;border-radius:4px}
 .sth>b{font-size:20px;font-variant-numeric:tabular-nums}.sth>b i{font-style:normal;font-weight:500;font-size:15px;color:var(--mute)}.stc{font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line)}.stc.full{background:#e10c04;border-color:#e10c04;color:#fff}.stn{font-size:14px;color:var(--mute)}
 .sta{margin-left:auto;display:flex;gap:4px}.sta .lnk{font-size:13px;padding:4px 8px;min-height:32px}
@@ -644,7 +645,7 @@ async function connect(){
       }
       if(!snap.metadata?.fromCache)synced=true;
       const same=sigOf(remote)===sigOf(S.games);S.games=remote;saveLocal();
-      if(!snap.metadata?.fromCache)setTimeout(()=>steamSync(),1200);
+      if(!snap.metadata?.fromCache)setTimeout(linkSyncAll,1200);
       $('#sync').textContent='클라우드에 저장됨 · 기기 간 동기화';
       if(same)return;   // 내 저장의 메아리면 다시 그리지 않음(티어 끌기 후 렉 방지)
       if(drag?.on){drag.stale=true}else if(!dlg.open||!editing)render();
@@ -652,60 +653,78 @@ async function connect(){
   }catch(e){db=null}
 }
 
-/* ---------- 스팀 연동 (2026-12-22 사용자 요청) ----------
-   키는 Supabase 보관함(Vault)에만 있고 supabase/steam.sql의 함수로 물어봄(주인만). 플랫폼이 Steam인 기록만 맞춤.
-   결과는 기록의 ext.steam={appid,name,min(분),done,total,last[{n,d,i,t}],at}에 저장 → 방문자도 보임.
-   플레이 시간은 스팀이 더 길 때만 바꿈(직접 적은 시간을 줄이지 않음). */
-const steam={games:null,busy:false,err:'',tried:new Set()};
-const STEAM_AT='gamelog.steam.at';
-const steamRpc=async(fn,args)=>{const {data,error}=await window.Site.client.rpc(fn,args||{});if(error)throw error;return data};
-const hasSteam=g=>g.plays.some(p=>kindOf(p.label)==='steam');
-const steamKey=t=>keyTitle(String(t||'').replace(/[™®©]/g,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\bIII\b/gi,'3').replace(/\bII\b/gi,'2').replace(/\bIV\b/gi,'4').replace(/\bVI\b/gi,'6').replace(/\bV\b/gi,'5').replace(/\bI\b/gi,'1')).replace(/[&+/|~`]/g,'');
+/* ---------- 스팀·플스 연동 (2026-12-22 사용자 요청) ----------
+   키·로그인 값은 Supabase 보관함(Vault)에만 있음. 스팀 = supabase/steam.sql의 함수, 플스 = supabase/functions/psn (둘 다 주인만).
+   플랫폼이 Steam/PlayStation인 기록만 맞춤. 결과는 기록의 ext.steam / ext.psn =
+   {id,name,min(분),done,total,kinds?,last[{n,d,i,t,k?}],rev,at}에 저장 → 방문자도 보임.
+   플레이 시간은 그쪽 기록이 더 길 때만 바꿈(직접 적은 시간을 줄이지 않음). */
+const linkErr=c=>({link:c});
+const steamRpc=async(fn,args)=>{const {data,error}=await window.Site.client.rpc(fn,args||{});
+  if(error)throw /PGRST202|42883|could not find/i.test((error.code||'')+' '+(error.message||''))?linkErr('NOT_LINKED'):error;if(data?.error)throw linkErr(data.error);return data};
+const psnCall=async(action,args)=>{const {data,error}=await window.Site.client.functions.invoke('psn',{body:{action,...args}});
+  if(error)throw linkErr(error.context?.status===401?'JWT':'NOT_LINKED');if(data?.error)throw linkErr(data.error);return data};
+const LINKS={
+  steam:{kind:'steam',name:'스팀',what:'도전과제',
+    async load(){const r=await steamRpc('steam_games');if(!r.linked)throw linkErr('NOT_LINKED');return r.games.map(x=>({id:x.id,names:[x.name],min:x.min,rev:String(x.min)}))},
+    detail:h=>steamRpc('steam_achievements',{p_appid:h.id}),
+    err:{PRIVATE:"스팀 프로필 설정에서 '게임 세부 정보'를 공개로 바꿔 주세요",KEY_REJECTED:'스팀이 키를 받지 않아요. ⚙ 화면에서 다시 연결해 주세요'}},
+  psn:{kind:'ps',name:'플스',what:'트로피',
+    async load(){const r=await psnCall('games');
+      return r.titles.map(t=>{const ks=t.names.map(linkKey);const min=r.played.filter(p=>p.names.some(n=>ks.includes(linkKey(n)))).reduce((s,p)=>s+p.min,0);   // PS4판·PS5판을 둘 다 했으면 더함
+        return {id:t.id,svc:t.svc,names:t.names,plat:t.plat,min,done:t.done,rev:t.at+'|'+min}})},
+    detail:h=>psnCall('trophies',{id:h.id,svc:h.svc}),
+    err:{EXPIRED:'플스 연결 기간이 끝났어요. ⚙ 화면에서 다시 연결해 주세요',BLOCKED:'플레이스테이션이 접속을 막았어요. 나중에 다시 해 볼게요',JWT:'⚙ 화면의 플스 연결에서 준비를 마저 해 주세요'}}};
+for(const [k,L] of Object.entries(LINKS))Object.assign(L,{key:k,list:null,busy:false,bad:'',tried:new Set(),pick:null,at:'gamelog.'+k+'.at'});
+const linkMsg=(L,e)=>L.err[e?.link]||(e?.link==='NOT_LINKED'?`⚙ 화면에서 ${L.name} 연결을 먼저 해 주세요`:`${L.name} 정보를 가져오지 못했어요. 나중에 다시 해 볼게요`);
+const hasLink=(L,g)=>g.plays.some(p=>kindOf(p.label)===L.kind);
+const linkKey=t=>keyTitle(String(t||'').replace(/[™®©]/g,'').replace(/\s*(trophy set|trophies|트로피( 세트)?)\s*$/i,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').replace(/\bIII\b/gi,'3').replace(/\bII\b/gi,'2').replace(/\bIV\b/gi,'4').replace(/\bVI\b/gi,'6').replace(/\bV\b/gi,'5').replace(/\bI\b/gi,'1')).replace(/[&+/|~`]/g,'');
 // 한 글자까지 다른 제목도 같은 게임으로(SANABI ↔ SANNABI). 숫자가 다르면 다른 게임
 function near1(a,b){if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1||a.replace(/\D/g,'')!==b.replace(/\D/g,''))return false;
   let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)}
-function steamFind(g){const gs=steam.games||[];const st=g.ext.steam;if(st?.appid)return gs.find(x=>x.id===st.appid)||null;
-  const ks=[g.titleEn,g.titleKo].map(steamKey).filter(k=>k.length>1);
-  const ex=gs.filter(x=>ks.includes(steamKey(x.name)));if(ex.length)return ex.sort((a,b)=>b.min-a.min)[0];
-  const nr=gs.filter(x=>ks.some(k=>near1(k,steamKey(x.name))));return nr.length===1?nr[0]:null}
-const STEAM_ERR={PRIVATE:"스팀 프로필 설정에서 '게임 세부 정보'를 공개로 바꿔 주세요",KEY_REJECTED:'스팀이 키를 받지 않아요. ⚙ 화면에서 다시 연결해 주세요',STEAM_DOWN:'스팀이 잠깐 답하지 않아요. 나중에 다시 해 볼게요',NOT_LINKED:'⚙ 화면에서 스팀을 먼저 연결해 주세요'};
-async function steamOne(id,hit,force){
-  const st=S.games[id]?.ext.steam;if(!force&&st&&st.appid===hit.id&&st.min===hit.min&&st.total!=null)return false;
-  const a=await steamRpc('steam_achievements',{p_appid:hit.id});if(a?.error)throw {steam:a.error};
+function linkFind(L,g){const gs=L.list||[],st=g.ext[L.key];if(st?.id)return gs.find(x=>x.id===st.id)||null;
+  const ks=[g.titleEn,g.titleKo].map(linkKey).filter(k=>k.length>1),has=f=>gs.filter(x=>x.names.some(n=>f(linkKey(n))));
+  const ex=has(k=>ks.includes(k));if(ex.length)return ex.sort((a,b)=>(b.done||0)-(a.done||0)||b.min-a.min)[0];
+  const nr=has(k=>ks.some(q=>near1(q,k)));return nr.length===1?nr[0]:null}
+async function linkOne(L,id,hit,force){
+  const st=S.games[id]?.ext[L.key];if(!force&&st&&st.id===hit.id&&st.rev===hit.rev)return false;
+  const a=await L.detail(hit);
   const g=S.games[id];if(!g)return false;const h=Math.round(hit.min/6)/10;   // 기다리는 사이 고친 내용이 있을 수 있으니 지금 기록에 덧붙임
-  const plays=g.plays.map(p=>kindOf(p.label)==='steam'&&h>(p.hours||0)?{...p,hours:h}:p);
-  await put({...g,plays,ext:{...g.ext,steam:{appid:hit.id,name:hit.name,min:hit.min,done:a.done,total:a.total,last:a.last,at:Date.now()}}},true);return true}
-async function steamSync(force,only){
-  if(window.SITE_RO||!window.Site?.client?.rpc||steam.busy)return;
-  const mine=list().filter(g=>hasSteam(g)&&(!only||g.id===only));if(!mine.length)return;
-  let at=0;try{at=+localStorage.getItem(STEAM_AT)||0}catch(e){}
-  if(!force&&Date.now()-at<18e5&&!mine.some(g=>!g.ext.steam&&!steam.tried.has(g.id)))return;   // 저절로 맞추는 건 30분에 한 번(새로 적은 스팀 게임은 바로)
-  mine.forEach(g=>steam.tried.add(g.id));try{localStorage.setItem(STEAM_AT,Date.now())}catch(e){}
-  steam.busy=true;steam.err='';let n=0;
+  const plays=g.plays.map(p=>kindOf(p.label)===L.kind&&h>(p.hours||0)?{...p,hours:h}:p);
+  await put({...g,plays,ext:{...g.ext,[L.key]:{id:hit.id,name:hit.names[0],min:hit.min,done:a.done,total:a.total,kinds:a.kinds,last:a.last,rev:hit.rev,at:Date.now()}}},true);return true}
+async function linkSync(L,force,only){
+  if(window.SITE_RO||!window.Site?.client||L.busy)return 0;
+  const mine=list().filter(g=>hasLink(L,g)&&(!only||g.id===only));if(!mine.length)return 0;
+  let at=0;try{at=+localStorage.getItem(L.at)||0}catch(e){}
+  if(!force&&Date.now()-at<18e5&&!mine.some(g=>!g.ext[L.key]&&!L.tried.has(g.id)))return 0;   // 저절로 맞추는 건 30분에 한 번(새로 적은 게임은 바로)
+  mine.forEach(g=>L.tried.add(g.id));try{localStorage.setItem(L.at,Date.now())}catch(e){}
+  L.busy=true;L.bad='';let n=0;
   try{
-    const r=await steamRpc('steam_games');
-    if(!r?.linked)throw {steam:'NOT_LINKED'};if(r.error)throw {steam:r.error};
-    steam.games=r.games;
-    for(const g of mine){if(editing?.id===g.id)continue;const hit=steamFind(S.games[g.id]||g);if(hit&&await steamOne(g.id,hit,!!only))n++}
-  }catch(e){steam.err=e?.steam?STEAM_ERR[e.steam]||'스팀 정보를 가져오지 못했어요':/PGRST202|steam_/.test((e?.code||'')+(e?.message||''))?STEAM_ERR.NOT_LINKED:'스팀 정보를 가져오지 못했어요';if(force)toast(steam.err)}
-  finally{steam.busy=false}
+    L.list=await L.load();
+    const todo=mine.map(g=>[g.id,linkFind(L,S.games[g.id]||g)]).filter(x=>x[1]&&editing?.id!==x[0]);
+    const work=async()=>{for(let x;(x=todo.shift());)if(await linkOne(L,x[0],x[1],!!only))n++};
+    await Promise.all([work(),work(),work()]);   // 셋씩 나눠 받음
+  }catch(e){if(e?.link!=='NOT_LINKED'||force)L.bad=linkMsg(L,e);if(!e?.link)console.warn('[link]',L.key,e?.message);if(force)toast(L.bad)}
+  finally{L.busy=false}
   if(n&&!drag?.on&&!editing)render();
-  const v=dlg.open&&!editing&&dlg.querySelector('#stBox');if(v)steamPaint(v.dataset.id);
+  const v=dlg.open&&!editing&&dlg.querySelector('#stBox');if(v)linkPaint(v.dataset.id);
   return n}
-const steamDay=t=>{const d=new Date(t*1000);return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
-function steamHtml(g){const st=g.ext.steam,ro=window.SITE_RO||!window.Site;if(!hasSteam(g)||(ro&&!(st?.total>0)))return '';
-  const pc=st?.total?Math.round(st.done/st.total*100):0;
-  const pick=!ro&&steam.games&&(!st||steam.pick===g.id)?`<label class="stp">${st?'':'스팀에서 같은 게임을 못 찾았어요. '}<select id="stSel" aria-label="스팀 게임 고르기"><option value="">스팀 게임 고르기</option>${[...steam.games].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${+x.id}" ${st?.appid===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:'';
-  if(ro||st||pick)return `<div class="sth"><h4>${ICON.steam}도전과제</h4>${st?.total>0?`<b>${+st.done}<i> / ${+st.total}</i></b><span class="stc${pc===100?' full':''}">${pc===100?'모두 달성':pc+'%'}</span>`:st?'<span class="stn">도전과제가 없는 게임이에요</span>':''}
-    ${!ro&&st?`<span class="sta"><button type="button" class="lnk" id="stNow">새로 맞추기</button><button type="button" class="lnk" id="stPick">다른 게임</button></span>`:''}</div>
+const linkSyncAll=()=>{for(const L of Object.values(LINKS))linkSync(L)};
+const linkDay=t=>{const d=new Date(t*1000);return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
+const TRO={p:'플래티넘',g:'골드',s:'실버',b:'브론즈'};
+function linkHtml(L,g){const st=g.ext[L.key],ro=window.SITE_RO||!window.Site;if(!hasLink(L,g)||(ro&&!(st?.total>0)))return '';
+  const pc=st?.total?Math.floor(st.done/st.total*100):0,done=st?.total>0&&st.done>=st.total;
+  const pick=!ro&&L.list&&(!st||L.pick===g.id)?`<label class="stp">${st?'':`${L.name}에서 같은 게임을 못 찾았어요. `}<select class="stSel" aria-label="${L.name} 게임 고르기"><option value="">${L.name} 게임 고르기</option>${[...L.list].sort((a,b)=>a.names[0].localeCompare(b.names[0])).map(x=>`<option value="${esc(x.id)}" ${st?.id===x.id?'selected':''}>${esc(x.names[0]+(x.plat?` (${x.plat})`:''))}</option>`).join('')}</select></label>`:'';
+  const bad=!ro&&L.bad?`<p class="stn">${esc(L.bad)}</p>`:'';if(!st&&!pick&&!bad)return '';
+  return `<section class="stx" data-p="${L.key}"><div class="sth"><h4>${ICON[L.kind]}${L.what}</h4>${st?.total>0?`<b>${+st.done}<i> / ${+st.total}</i></b><span class="stc${done?' full':''}">${done?'모두 달성':pc+'%'}</span>${st.kinds?`<span class="tks">${Object.entries(TRO).filter(([k])=>st.kinds[k]>0).map(([k,n])=>`<span class="tk k${k}" title="${n}">${+st.kinds[k]}</span>`).join('')}</span>`:''}`:st?`<span class="stn">${L.what}가 없는 게임이에요</span>`:''}
+    ${!ro&&st?`<span class="sta"><button type="button" class="lnk stNow">새로 맞추기</button><button type="button" class="lnk stPick">다른 게임</button></span>`:''}</div>
     ${st?.total>0?`<div class="stb"><i style="width:${pc}%"></i></div>`:''}
-    ${st?.last?.length?`<ul class="stl">${st.last.map(a=>`<li>${safeUrl(a.i)?`<img src="${esc(a.i)}" alt="" loading="lazy" width="40" height="40" onerror="this.outerHTML='<span class=ph></span>'">`:'<span class="ph"></span>'}<div><b>${esc(a.n)}</b>${a.d?`<p>${esc(a.d)}</p>`:''}</div>${+a.t>0?`<time>${steamDay(+a.t)}</time>`:''}</li>`).join('')}</ul>`:''}${pick}`;
-  return ''}
-function steamPaint(id){const b=$('#stBox'),g=S.games[id];if(!b||!g||b.dataset.id!==id)return;b.innerHTML=steamHtml(g);b.hidden=!b.innerHTML;
-  if($('#stNow'))$('#stNow').onclick=async e=>{e.target.textContent='맞추는 중…';e.target.disabled=true;const n=await steamSync(true,id);if(n)toast('스팀과 맞췄어요');steamPaint(id)};
-  if($('#stPick'))$('#stPick').onclick=async()=>{if(!steam.games)await steamSync(true,id);steam.pick=steam.pick===id?null:id;steamPaint(id)};
-  if($('#stSel'))$('#stSel').onchange=async e=>{const hit=steam.games.find(x=>x.id===+e.target.value);if(!hit)return;e.target.disabled=true;steam.pick=null;
-    try{await steamOne(id,hit,true);toast('연결했어요')}catch(x){toast(STEAM_ERR[x?.steam]||'스팀 정보를 가져오지 못했어요')}render();steamPaint(id)}}
+    ${st?.last?.length?`<ul class="stl">${st.last.map(a=>`<li>${safeUrl(a.i)?`<img src="${esc(a.i)}" alt="" loading="lazy" width="40" height="40" onerror="this.outerHTML='<span class=ph></span>'">`:'<span class="ph"></span>'}<div><b>${TRO[a.k]?`<span class="tk k${a.k}" title="${TRO[a.k]}"></span>`:''}${esc(a.n)}</b>${a.d?`<p>${esc(a.d)}</p>`:''}</div>${+a.t>0?`<time>${linkDay(+a.t)}</time>`:''}</li>`).join('')}</ul>`:''}${pick}${bad}</section>`}
+function linkPaint(id){const b=$('#stBox'),g=S.games[id];if(!b||!g||b.dataset.id!==id)return;b.innerHTML=Object.values(LINKS).map(L=>linkHtml(L,g)).join('');b.hidden=!b.innerHTML;
+  b.querySelectorAll('.stx').forEach(x=>{const L=LINKS[x.dataset.p],q=s=>x.querySelector(s);
+    if(q('.stNow'))q('.stNow').onclick=async e=>{e.target.textContent='맞추는 중…';e.target.disabled=true;const n=await linkSync(L,true,id);if(n)toast(L.name+'과 맞췄어요'.replace('과',L.key==='psn'?'와':'과'));linkPaint(id)};
+    if(q('.stPick'))q('.stPick').onclick=async()=>{if(!L.list)await linkSync(L,true,id);L.pick=L.pick===id?null:id;linkPaint(id)};
+    if(q('.stSel'))q('.stSel').onchange=async e=>{const hit=L.list.find(y=>String(y.id)===e.target.value);if(!hit)return;e.target.disabled=true;L.pick=null;
+      try{await linkOne(L,id,hit,true);toast('연결했어요')}catch(y){toast(linkMsg(L,y))}render();linkPaint(id)}})}
 
 /* ---------- helpers ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -1261,12 +1280,12 @@ function openView(id){
     </div></div>
     <div class="scores2">${scoreBlk('내 점수',g.myScore,100,myBox(g,true),g.oneLiner,myTone(g.myScore))}${scoreBlk('메타 점수',g.score,100,metaM(g,true))}${scoreBlk('유저 점수',g.userScore,10,userBox(g,true))}</div>
     ${g.reviewTitle||g.review.trim()?`<article class="art">${g.reviewTitle?`<h3>${esc(g.reviewTitle)}</h3>`:''}${reviewHtml(g.review)}</article>`:''}
-    <div class="stx" id="stBox" data-id="${esc(id)}" hidden></div>
+    <div id="stBox" data-id="${esc(id)}" hidden></div>
     <div class="vfoot"><button type="button" class="lnk danger" id="mDel">삭제</button><button type="button" class="btn pri" id="mEdit">편집</button></div>
   </div>`;
   if(!dlg.open)dlg.showModal();
   $('#mClose').onclick=()=>dlg.close();
-  steamPaint(id);
+  linkPaint(id);
   $('#mEdit').onclick=()=>openEdit(id);
   $('#mDel').onclick=()=>{const b=$('#mDel');if(b.dataset.c){del(id);dlg.close();render();toast('삭제했어요')}else{b.dataset.c=1;b.textContent='정말 삭제할까요?'}};
 }
@@ -1397,7 +1416,7 @@ function openEdit(id){if(window.SITE_RO)return;
     const v=k=>$('#e_'+k).value;
     const g2={...editing,titleKo:v('titleKo'),titleEn:v('titleEn'),year:v('year'),releaseDate:v('releaseDate'),myScore:v('myScore'),startDate:v('startDate'),ending:v('ending'),score:v('score'),userScore:fixUser(v('userScore')),review:v('review'),reviewTitle:v('reviewTitle'),oneLiner:v('oneLiner'),blog:v('blog'),
       plays:[...pl.querySelectorAll('.pr')].map(r=>({label:r.querySelector('.psel').value,hours:r.querySelector('.phrs').value}))};
-    await put(g2);openView(g2.id);render();toast('저장했어요');setTimeout(()=>steamSync(),600);
+    await put(g2);openView(g2.id);render();toast('저장했어요');setTimeout(linkSyncAll,600);
   };
 }
 // 커버: 2:3으로 자르고 최대 480x720(화면 3배 밀도 대응)까지. 원본이 더 작으면 키우지 않음
