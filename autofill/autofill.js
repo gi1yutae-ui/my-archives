@@ -525,16 +525,32 @@
     const m = {}; for (const x of (r.results || [])) { if (x.collectionId && !x.trackId) m[x.collectionId] = x; if (x.trackId) m[x.trackId] = x; }
     return m;
   }
+  // 일본 가수도 한국 스토어에선 한글 이름(요네즈 켄시)으로 오므로, 장르가 일본 음악이면 한국 음반으로 안 봄
+  const isKoRec = k => !!k && hasKo(k.artistName) && !/J-|일본|애니|Anime|엔카|Enka|Japan/i.test(k.primaryGenreName || '');
   async function koLocalize(cs) {
     const its = cs.filter(c => c.ref && c.ref.itunes && c.ref.c !== 'JP'); if (!its.length) return;
     let m; try { m = await krNames(its.map(c => c.ref.itunes)); } catch (e) { return; }
     for (const c of its) {
-      const k = m[c.ref.itunes]; if (!k || !hasKo(k.artistName)) continue;
+      const k = m[c.ref.itunes]; if (!isKoRec(k)) continue;
       c.artistOrig = c.artist; c.artist = k.artistName; c.ref.kr = true;
       const nm = c.kind === 'album' ? stripKind(k.collectionName || '').name : k.trackName;
       if (hasKo(nm)) c.name = nm;
       if (c.kind === 'track' && hasKo(k.collectionName)) c.album = stripKind(k.collectionName).name;
     }
+    // 일본 음반: 후보 목록에서도 일본 스토어의 원어 제목으로(saikai → 再会)
+    const rest = its.filter(c => !c.ref.kr); if (!rest.length) return;
+    try {
+      const ids = [...new Set(rest.map(c => String(c.ref.itunes)))].slice(0, 150);
+      const u = new URL(IT + '/lookup'); u.searchParams.set('id', ids.join(',')); u.searchParams.set('country', 'JP'); u.searchParams.set('lang', 'ja_jp');
+      const r = await cached('itjp:' + ids.join(','), () => itunes(u));
+      const jm = {}; for (const x of (r.results || [])) { if (x.collectionId && !x.trackId) jm[x.collectionId] = x; if (x.trackId) jm[x.trackId] = x; }
+      for (const c of rest) {
+        const j = jm[c.ref.itunes]; if (!j) continue;
+        const nm = c.kind === 'album' ? stripKind(j.collectionName || '').name : j.trackName;
+        if (hasJa(nm) && !hasJa(c.name)) { c.nameOrig = c.name; c.name = nm; }
+        if (j.artistName && !hasJa(j.artistName) && j.artistName.toLowerCase() === String(c.artist).toLowerCase()) c.artist = j.artistName;   // VAUNDY → Vaundy
+      }
+    } catch (e) { /* 못 받으면 미국 스토어 이름 그대로 */ }
   }
   const needTr = t => !!String(t || '').trim() && !hasKo(t) && !isLatin(t);   // 한국어·영어가 아닌 제목만 번역
 
@@ -549,9 +565,10 @@
         : want && c.kind === want ? 3 : 0;
       const thisYear = new Date().getFullYear();
       const arts = c => [c.artist, c.artistOrig].filter(Boolean);
-      const sc = c => (nk(c.name).startsWith(key) || arts(c).some(a => nk(a + c.name).includes(key) || nk(c.name + a).includes(key)) ? 10 : 0)
+      const nms = c => [c.name, c.nameOrig].filter(Boolean);   // 원어로 바꾼 제목은 로마자 제목으로도 맞춰 봄
+      const sc = c => (nms(c).some(n => nk(n).startsWith(key) || arts(c).some(a => nk(a + n).includes(key) || nk(n + a).includes(key))) ? 10 : 0)
         + (arts(c).some(a => nk(a) && (key.includes(nk(a)) || nk(a).startsWith(key))) ? 3 : 0)   // 친 말에 가수 이름이 있으면 그 가수 것 먼저
-        + (nk(c.name) === key ? 2 : 0) + (+c.year >= thisYear - 1 ? 1 : 0) + pref(c);
+        + (nms(c).some(n => nk(n) === key) ? 2 : 0) + (+c.year >= thisYear - 1 ? 1 : 0) + pref(c);
       let A = [], S = [];
       if (keys().spotifyId) {
         try {
@@ -644,7 +661,7 @@
             const usT = cand.kind === 'album' ? (await itLookup(cand.ref.itunes, cand.ref.c, 'song')).filter(x => x.wrapperType === 'track' && x.kind === 'song').sort((x, y) => (x.discNumber - y.discNumber) || (x.trackNumber - y.trackNumber)) : [];
             const m = await krNames(ids.concat(usT.map(t => t.trackId)));
             const k = m[cand.ref.itunes];
-            if (k && hasKo(k.artistName)) {
+            if (isKoRec(k)) {
               korean = true; out.artist = k.artistName; out.sources.push('itunes-kr');
               const nm = cand.kind === 'album' ? stripKind(k.collectionName || '').name : k.trackName;
               if (hasKo(nm)) out.name = nm;
@@ -659,9 +676,11 @@
             const ja = jp.find(x => x.wrapperType === 'collection') || jp[0] || {};
             const jts = jp.filter(x => x.wrapperType === 'track' && x.kind === 'song').sort((x, y) => (x.discNumber - y.discNumber) || (x.trackNumber - y.trackNumber));
             const jName = cand.kind === 'album' ? stripKind(ja.collectionName || '').name : (ja.trackName || '');
-            const japanese = /J-|Anime|Japan|Kayokyoku|Enka|Vocaloid|アニメ|歌謡/i.test((ja.primaryGenreName || '') + ' ' + out.genres.join(' ')) || hasJa(ja.artistName);
             const jaCount = [jName, ...jts.map(t => t.trackName)].filter(hasJa).length;
+            // 장르가 그냥 'Rock'인 일본 음반(Vaundy replica 등)도 있어서, 일본 스토어 제목의 일본어 비율로도 판단
+            const japanese = /J-|Anime|Japan|Kayokyoku|Enka|Vocaloid|アニメ|歌謡/i.test((ja.primaryGenreName || '') + ' ' + out.genres.join(' ')) || hasJa(ja.artistName) || jaCount >= Math.max(1, Math.ceil((jts.length + 1) * 0.25));
             if (japanese && jaCount) {
+              if (ja.artistName && !hasJa(ja.artistName) && ja.artistName.toLowerCase() === String(out.artist || '').toLowerCase()) out.artist = ja.artistName;   // VAUNDY → Vaundy (일본 스토어 표기)
               if (hasJa(jName)) out.name = jName;
               if (cand.kind === 'album' && jts.length === out.tracks.length) out.tracks = jts.map((t, i) => hasJa(t.trackName) ? t.trackName : out.tracks[i]);
               out.sources.push('itunes-jp');
