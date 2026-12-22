@@ -596,6 +596,8 @@ function norm(g){
 const list=()=>Object.values(S.items);
 const inYear=y=>list().filter(g=>y==='ALL'||g.year===y||(y===OLD&&!YEARS.includes(g.year)));
 const isAlbum=g=>g.type==='album'||g.type==='ep';
+// 사이트 자동완성: 앨범 탭에서 추가·편집하면 앨범 위주, 싱글 탭(싱글·곡)이면 싱글 위주 후보(2026-12-22 사용자)
+const lkWant=()=>{const t=(typeof editing!=='undefined'&&editing&&editing.type)||(ui.mode==='single'?'single':'album');return t==='single'||t==='track'?'single':'album'};
 
 /* ---------- persistence ---------- */
 const path=id=>'data/users/'+uidUser+'/'+id;
@@ -1026,7 +1028,7 @@ function bindLookup(){
   go.onclick=async()=>{
     const q=[$('#e_titleKo').value.trim(),$('#e_artist').value.trim()].filter(Boolean).join(' ');
     if(!q){say('제목을 먼저 적어 주세요.');$('#e_titleKo').focus();return}
-    if(!MCP&&LK&&!SMP){say('찾는 중…');go.disabled=true;acSeq++;let rs=[];try{rs=await LK.suggest(q)}catch(e){}go.disabled=false;if(!rs.length){say('찾지 못했어요. 직접 적어 주세요.');return}showList(rs,'맞는 걸 골라 주세요');return}
+    if(!MCP&&LK&&!SMP){say('찾는 중…');go.disabled=true;acSeq++;let rs=[];try{rs=await LK.suggest(q,lkWant())}catch(e){}go.disabled=false;if(!rs.length){say('찾지 못했어요. 직접 적어 주세요.');return}showList(rs,'맞는 걸 골라 주세요');return}
     if(!MCP){fill('', '', editing.type==='track'||editing.type==='single'?'track':'album',null);return}
     say('Spotify에서 찾는 중…');go.disabled=true;acSeq++;
     let rs=[];try{rs=await spSearch(q)}catch(e){go.disabled=false;
@@ -1039,7 +1041,7 @@ function bindLookup(){
   //  → 후보를 고르면 그때 Spotify에서 정확한 항목·링크를 찾고, 이어서 발매일·수록곡을 채움
   let acT=0,acSeq=0,acLast='';const acCache={};
   const suggest=async q=>{if(acCache[q])return acCache[q];
-    if(!SMP&&LK){const arr=(await LK.suggest(q)).slice(0,6);acCache[q]=arr;return arr}
+    if(!SMP&&LK){const ck=lkWant()+':'+q;if(acCache[ck])return acCache[ck];const arr=(await LK.suggest(q,lkWant())).slice(0,6);acCache[ck]=arr;return arr}
     const v=await SMP.json(`음악 검색창 자동완성입니다. 사용자가 "${q}"까지 입력했어요.
 이 글자로 시작하거나 이 글자가 들어간 실제로 있는 노래·앨범을 한국에서 많이 찾는 순서로 최대 6개 고르세요. 한국 가요와 해외 팝 모두 가능.
 JSON 배열로만 답하세요: [{"artist":"아티스트 이름(한국 가수는 한글, 그 밖의 가수는 공식 영어·로마자 표기, 원래 이름이 영어와 다른 글자가 섞였으면 원래 이름 그대로)","title":"정확한 제목(원어 그대로)","kind":"track 또는 album"}]
