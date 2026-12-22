@@ -610,8 +610,10 @@ async function connect(){
 /* ---------- helpers ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 const pal=['#2a1b4a','#5b2a86','#6d597a','#1e3a5f','#8d3b6b','#4a4e69','#264653','#7a4a4a'];
+// 사진: 예전 기록은 data:image 글자, 사이트 보관함으로 옮긴 기록은 https 주소(2026-12-22)
+const hasImg=t=>typeof t==='string'&&/^(data:image\/|https:\/\/)/.test(t);
 function thumb(g){
-  if(g.thumb&&g.thumb.startsWith('data:image/'))return `<img class="thumb" src="${esc(g.thumb)}" alt="">`;
+  if(hasImg(g.thumb))return `<img class="thumb" src="${esc(g.thumb)}" alt="" crossorigin="anonymous" decoding="async">`;
   const s=(g.titleKo||g.titleEn||'?').trim();let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;
   return `<div class="thumb" style="background:${pal[Math.abs(h)%pal.length]}" aria-hidden="true">${esc(s[0]||'?')}</div>`;
 }
@@ -1249,8 +1251,8 @@ function spineOf(g){
 const SML={};
 function setLo(f,u){let l=f.querySelector('.lo');if(!l){l=document.createElement('img');l.className='lo';l.alt='';f.appendChild(l)}l.src=u;f.classList.add('has')}
 function sampleSpine(g,el){
-  if((SPC[g.id]&&SML[g.id])||!g.thumb.startsWith('data:image/'))return;
-  const im=new Image();im.onload=()=>{try{
+  if((SPC[g.id]&&SML[g.id])||!hasImg(g.thumb))return;
+  const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{
     // 더미 면에 쓸 작은 사본(가로 320 x 세로 96): 비스듬히 눌린 면에서 자글자글한 깜빡임을 줄임
     if(!SML[g.id]){let src=im,w=im.width,h=im.height;while(w>640||h>192){const c=document.createElement('canvas');w=Math.max(320,Math.round(w/2));h=Math.max(96,Math.round(h/2));c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);src=c}
       const c=document.createElement('canvas');c.width=320;c.height=96;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,320,96);SML[g.id]=c.toDataURL('image/jpeg',.9);

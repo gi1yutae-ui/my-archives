@@ -627,8 +627,10 @@ async function connect(){
 /* ---------- helpers ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 const pal=['#2b2d42','#3d5a80','#6d597a','#355c4b','#8d5a3b','#4a4e69','#264653','#7a4a4a'];
+// 사진: 예전 기록은 data:image 글자, 사이트 보관함으로 옮긴 기록은 https 주소(2026-12-22)
+const hasImg=t=>typeof t==='string'&&/^(data:image\/|https:\/\/)/.test(t);
 function thumb(g){
-  if(g.thumb&&g.thumb.startsWith('data:image/'))return `<img class="thumb" src="${esc(g.thumb)}" alt="">`;
+  if(hasImg(g.thumb))return `<img class="thumb" src="${esc(g.thumb)}" alt="" crossorigin="anonymous" decoding="async">`;
   const ch=(g.titleKo||g.titleEn||'?').trim()[0]||'?';
   let h=0;for(const c of (g.titleKo||g.titleEn||'?'))h=(h*31+c.charCodeAt(0))|0;
   return `<div class="thumb" style="background:${pal[Math.abs(h)%pal.length]}" aria-hidden="true">${esc(ch)}</div>`;
