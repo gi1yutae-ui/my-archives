@@ -274,6 +274,8 @@ ol.steps{margin:0;padding-left:1.3em;display:grid;gap:6px}
 .pb.big{height:34px;font-size:15px;padding:0 13px 0 9px}.pb.big svg,.pb.big img.sti{width:19px;height:19px}
 .stx{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px;margin-top:4px}#stBox{display:grid;gap:16px}#stBox[hidden]{display:none}
 .al h2{margin:0 40px 14px 0;font-size:26px}.al h3{display:flex;align-items:baseline;gap:8px;font:800 16px/1.3 Pretendard,sans-serif;margin:20px 0 6px}.al h3 i{color:var(--red);font-style:normal}.al h3 .lnk{margin-left:auto}.al .note{margin:6px 0}
+html.ro #mMerge{display:none}
+.mgb{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:0 0 14px;padding:8px 14px;border:0;border-left:4px solid var(--red);background:var(--card);color:var(--ink);text-align:left;font-size:15px}.mgb b{color:var(--red)}.alr .thumb{width:44px;height:66px;flex:none;border-radius:4px;font-size:18px}.alr .mgp{display:block;margin-top:2px}.al select{width:100%}
 .aln{border-left:4px solid var(--red);background:var(--card);padding:10px 12px;margin:0}
 .all{border-top:1px solid var(--line)}.alr{display:flex;gap:12px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}.alr input{width:20px;height:20px;min-height:0;accent-color:var(--red);flex:none;margin:0}.alr b{display:block;font-size:15px;overflow-wrap:anywhere}.alr small{color:var(--mute);font-size:13px}.alr em{font-style:normal;font-weight:700;color:var(--ink)}
 .tks{display:flex;gap:10px;align-items:center}.tk{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.tk::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--tc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}.tk.kp{--tc:#7fb2e5}.tk.kg{--tc:#e3b23c}.tk.ks{--tc:#b4bcc6}.tk.kb{--tc:#b9774a}.stl .tk{margin-right:6px}
@@ -676,7 +678,7 @@ const LINKS={
     async load(){const r=await psnCall('games');this.v=r.v||1;this.played=r.played;
       return r.titles.map(t=>{const min=psnPlay(t.names).min;return {id:t.id,svc:t.svc,names:t.names,plat:t.plat,min,done:t.done,total:t.total,at:t.at,rev:t.at+'|'+min}})},
     // 트로피 이름과 플레이 기록 이름이 다를 수 있어 내 기록 제목으로도 찾음
-    more:(h,g)=>{const min=psnPlay([...h.names,g.titleEn,g.titleKo]).min;return min>h.min?{...h,min,rev:h.at+'|'+min}:h},
+    more:(h,g)=>{const min=psnPlay([...h.names,...gNames(g)]).min;return min>h.min?{...h,min,rev:h.at+'|'+min}:h},
     detail:h=>psnCall('trophies',{id:h.id,svc:h.svc}),
     err:{EXPIRED:'플스 연결 기간이 끝났어요. ⚙ 화면에서 다시 연결해 주세요',BLOCKED:'플레이스테이션이 접속을 막았어요. 나중에 다시 해 볼게요',JWT:'⚙ 화면의 플스 연결에서 준비를 마저 해 주세요'}}};
 // 이 이름들의 플레이 기록을 합침(PS4판·PS5판을 둘 다 했으면 시간은 더하고, 시작일은 빠른 쪽)
@@ -685,12 +687,17 @@ function psnPlay(names){const ks=names.map(linkKey).filter(k=>k.length>1),ps=(LI
 for(const [k,L] of Object.entries(LINKS))Object.assign(L,{key:k,list:null,busy:false,bad:'',tried:new Set(),pick:null,at:'gamelog.'+k+'.at'});
 const linkMsg=(L,e)=>L.err[e?.link]||(e?.link==='NOT_LINKED'?`⚙ 화면에서 ${L.name} 연결을 먼저 해 주세요`:`${L.name} 정보를 가져오지 못했어요. 나중에 다시 해 볼게요`);
 const hasLink=(L,g)=>g.plays.some(p=>kindOf(p.label)===L.kind);
-const linkKey=t=>keyTitle(String(t||'').replace(/[™®©]/g,'').replace(/\s*(trophy set|trophies|트로피( 세트)?)\s*$/i,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').replace(/\bIII\b/gi,'3').replace(/\bII\b/gi,'2').replace(/\bIV\b/gi,'4').replace(/\bVI\b/gi,'6').replace(/\bV\b/gi,'5').replace(/\bI\b/gi,'1')).replace(/[&+/|~`]/g,'');
+const linkKey0=t=>keyTitle(String(t||'').replace(/[™®©]/g,'').replace(/\s*(trophy set|trophies|트로피( 세트)?)\s*$/i,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').replace(/\bIII\b/gi,'3').replace(/\bII\b/gi,'2').replace(/\bIV\b/gi,'4').replace(/\bVI\b/gi,'6').replace(/\bV\b/gi,'5').replace(/\bI\b/gi,'1')).replace(/[&+/|~`]/g,'');
+// 바이오하자드 = 레지던트 이블(나라마다 이름이 다름): BIOHAZARD RE:3 = RESIDENT EVIL 3, BIOHAZARD 7 resident evil = RESIDENT EVIL 7 biohazard
+const BIO=/biohazard|residentevil|바이오하자드|레지던트이블/g;
+const linkKey=t=>{const k=linkKey0(t);if(k.search(BIO)<0)return k;return 'bio'+k.replace(BIO,'').replace(/^re(?=\d)/,'').replace('빌리지','village').replace('레퀴엠','requiem')};
+// 기록의 이름들. ext.alias = 합친 기록의 제목(합친 뒤에도 같은 게임으로 알아보게)
+const gNames=g=>[g.titleEn,g.titleKo,...(Array.isArray(g.ext.alias)?g.ext.alias:[])];
 // 한 글자까지 다른 제목도 같은 게임으로(SANABI ↔ SANNABI). 숫자가 다르면 다른 게임
 function near1(a,b){if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1||a.replace(/\D/g,'')!==b.replace(/\D/g,''))return false;
   let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)}
 function linkFind(L,g){const gs=L.list||[],st=g.ext[L.key];if(st?.id)return gs.find(x=>x.id===st.id)||null;
-  const ks=[g.titleEn,g.titleKo].map(linkKey).filter(k=>k.length>1),has=f=>gs.filter(x=>x.names.some(n=>f(linkKey(n))));
+  const ks=gNames(g).map(linkKey).filter(k=>k.length>1),has=f=>gs.filter(x=>x.names.some(n=>f(linkKey(n))));
   const ex=has(k=>ks.includes(k));if(ex.length)return ex.sort((a,b)=>(b.done||0)-(a.done||0)||b.min-a.min)[0];
   const nr=has(k=>ks.some(q=>near1(q,k)));return nr.length===1?nr[0]:null}
 async function linkOne(L,id,hit,force){
@@ -709,6 +716,7 @@ async function linkSync(L,force,only){
   L.busy=true;L.bad='';let n=0;
   try{
     L.list=await L.load();
+    if(L.key==='psn')for(const {id} of mine){const g=S.games[id],u=g&&!hasImg(g.thumb)&&editing?.id!==id?psImg(psnPlay(gNames(g)).img):'';if(u){await put({...g,thumb:u},true);n++}}   // 커버가 없으면 플스 그림으로
     const todo=mine.map(g=>[g.id,linkFind(L,S.games[g.id]||g)]).filter(x=>x[1]&&editing?.id!==x[0]);
     const work=async()=>{for(let x;(x=todo.shift());)if(await linkOne(L,x[0],x[1],!!only))n++};
     await Promise.all([work(),work(),work()]);   // 셋씩 나눠 받음
@@ -738,12 +746,13 @@ function linkPaint(id){const b=$('#stBox'),g=S.games[id];if(!b||!g||b.dataset.id
 /* ---------- 플스 기록을 계정에 맞추기 (2026-12-22 사용자 요청) ----------
    ⚙ 화면 '기록 맞추기'(game-log/?align=psn)에서 열림. 바뀔 내용을 먼저 보여 주고, 고른 것만 바꿈.
    시간·시작일만 계정 값으로 바꾸고(점수·티어·리뷰·엔딩은 그대로), 계정에만 있는 게임은 새 기록으로. 끝난 뒤 되돌리기 가능 */
+const psImg=u=>{u=safeUrl(String(u||'').replace(/^http:/,'https:'));return u&&!u.includes('?')?u+'?w=440':u};
 const psnDay=t=>{const d=new Date(t);return t&&!isNaN(d)?ymd(d):''};
 const fmtH=h=>h==null?'없음':(+h).toFixed(1).replace(/\.0$/,'')+'시간';
 function psnPlan(){
-  const L=LINKS.psn,same=[],adds=[],seen=new Set(),usedPlay=new Set(),mark=(names,ps)=>{names.forEach(n=>seen.add(linkKey(n)));ps.forEach(p=>{usedPlay.add(p);p.names.forEach(n=>seen.add(linkKey(n)))})};
+  const L=LINKS.psn,same=[],adds=[],lone=[],seen=new Set(),usedPlay=new Set(),mark=(names,ps)=>{names.forEach(n=>seen.add(linkKey(n)));ps.forEach(p=>{usedPlay.add(p);p.names.forEach(n=>seen.add(linkKey(n)))})};
   for(const g of list().filter(g=>hasLink(L,g))){
-    const h=linkFind(L,g),p=psnPlay([...(h?.names||[]),g.titleEn,g.titleKo]);mark([g.titleEn,g.titleKo,...(h?.names||[])],p.ps);
+    const h=linkFind(L,g),p=psnPlay([...(h?.names||[]),...gNames(g)]);mark([...gNames(g),...(h?.names||[])],p.ps);if(!h&&!p.ps.length)lone.push(g);
     const ch={},cur=g.plays.find(x=>kindOf(x.label)==='ps')?.hours??null,hrs=Math.round(p.min/6)/10,first=psnDay(p.first);
     if(hrs>0&&hrs!==cur)ch.hours=[cur,hrs];
     if(first&&first!==g.startDate)ch.start=[g.startDate,first];
@@ -755,7 +764,8 @@ function psnPlan(){
   const others=list().filter(g=>!hasLink(L,g));
   for(const it of adds){Object.assign(it,psnPlay(it.names));const ks=it.names.map(linkKey);
     it.ko=it.names.find(n=>/[가-힣]/.test(n))||it.names[0];it.en=it.names.find(n=>!/[가-힣]/.test(n)&&n!==it.ko)||'';
-    it.to=others.find(g=>[g.titleEn,g.titleKo].some(t=>linkKey(t).length>1&&ks.includes(linkKey(t))))||null}
+    it.to=others.find(g=>gNames(g).some(t=>linkKey(t).length>1&&ks.includes(linkKey(t))))||null;
+    if(!it.to&&it.first){it.to=lone.find(g=>sameStart(g.startDate,g.plays.find(x=>kindOf(x.label)==='ps')?.hours,psnDay(it.first),it.min/60))||null;it.dup=!!it.to}}
   adds.sort((a,b)=>b.min-a.min||(b.t?.done||0)-(a.t?.done||0));
   return {same,adds}}
 async function openAlign(){
@@ -774,7 +784,7 @@ async function openAlign(){
     <h3>지금 있는 기록 <i>${rows.length}</i></h3>
     ${rows.length?`<div class="all">${rows.join('')}</div>`:'<p class="note">이미 계정과 같아요.</p>'}
     ${old?'':`<h3>계정에만 있는 게임 <i>${adds.length}</i>${adds.length?'<button type="button" class="lnk" id="alAll">모두 고르기</button>':''}</h3>
-    ${adds.length?`<div class="all">${adds.map((x,i)=>row('a',i,false,esc(x.ko),[x.to?`${esc(x.to.platform||'다른')} 기록에 플스 추가`:'',x.min?fmtH(Math.round(x.min/6)/10):'',x.first?psnDay(x.first)+' 시작':'',x.t?.total?`트로피 ${+x.t.done}/${+x.t.total}`:''].filter(Boolean).join(' · '))).join('')}</div>`:'<p class="note">빠진 게임이 없어요.</p>'}`}
+    ${adds.length?`<div class="all">${adds.map((x,i)=>row('a',i,!!x.dup,esc(x.ko),[x.dup?`‘${esc(x.to.titleKo||x.to.titleEn)}’ 기록과 이어 줘요(시작일·시간이 같음)`:x.to?`${esc(x.to.platform||'다른')} 기록에 플스 추가`:'',x.min?fmtH(Math.round(x.min/6)/10):'',x.first?psnDay(x.first)+' 시작':'',x.t?.total?`트로피 ${+x.t.done}/${+x.t.total}`:''].filter(Boolean).join(' · '))).join('')}</div>`:'<p class="note">빠진 게임이 없어요.</p>'}`}
     <p class="note">점수·티어·리뷰·엔딩은 바꾸지 않아요.</p>
     <div class="vfoot"><span class="note" id="alMsg" aria-live="polite"></span><button type="button" class="btn pri" id="alGo">맞추기</button></div>`);
   const go=$('#alGo'),boxes=()=>[...dlg.querySelectorAll('.alr input')],count=()=>{const n=boxes().filter(b=>b.checked).length;go.textContent=n?`${n}개 맞추기`:'맞추기';go.disabled=!n};
@@ -788,11 +798,11 @@ async function openAlign(){
     for(const [k,i] of pick.filter(x=>x[0]!=='a')){const x=same[i],g=S.games[x.g.id];if(!g)continue;keep(g);await put(k==='h'?{...g,plays:setH(g,x.hours[1])}:{...g,startDate:x.start[1]},true)}
     const al=pick.filter(x=>x[0]==='a');let n=0;
     for(const [,i] of al){const x=adds[i],h=Math.round(x.min/6)/10,first=psnDay(x.first);say(`게임 추가하는 중 ${++n}/${al.length}`);
-      if(x.to&&S.games[x.to.id]){const g=S.games[x.to.id];keep(g);await put({...g,plays:setH(g,h)},true);continue}
+      if(x.to&&S.games[x.to.id]){const g=S.games[x.to.id];keep(g);await put({...g,plays:setH(g,h),ext:{...g.ext,alias:[...new Set([...(g.ext.alias||[]),...x.names])]}},true);continue}
       const g=norm({year:(first||psnDay(x.t?.at)||today()).slice(0,4),titleKo:x.ko,titleEn:x.en,plays:[{label:'PlayStation',hours:h||null}],startDate:first,ending:x.t?.total>0&&x.t.done>=x.t.total?'O':'-',tier:'P'});
       try{const d=LK?await LK.details({title:x.ko,titleEn:x.en}):null,ks=x.names.map(linkKey),ok=d&&[d.titleKo,d.titleEn].some(t=>t&&ks.includes(linkKey(t)));   // 이름이 같은 게임일 때만 정보를 채움
         if(ok){if(/^\d{4}-\d{2}-\d{2}$/.test(d.releaseDate||''))g.releaseDate=d.releaseDate;if(d.metascore!=null)g.score=+d.metascore;if(d.userscore!=null)g.userScore=+d.userscore;if(!g.titleEn&&d.titleEn&&linkKey(d.titleEn)!==linkKey(g.titleKo))g.titleEn=d.titleEn}
-        const f=LK?await LK.coverFile([...(ok?d.covers||[]:[]),safeUrl(x.img)].filter(Boolean)):null;if(f)g.thumb=await shrink(f)}catch(e){console.warn('[align]',e?.message)}
+        const f=LK?await LK.coverFile([...(ok?d.covers||[]:[]),psImg(x.img)].filter(Boolean)):null;g.thumb=f?await shrink(f):psImg(x.img)}catch(e){console.warn('[align]',e?.message)}
       await put(g,true);made.push(g.id)}
     render();try{localStorage.removeItem(L.at)}catch(e){}
     if($('.al')){shell(`<p>${before.length?`기록 ${before.length}개를 맞췄어요. `:''}${made.length?`게임 ${made.length}개를 추가했어요.`:''}</p><p class="note">창을 닫으면 되돌릴 수 없어요.</p><div class="vfoot"><button type="button" class="lnk" id="alUndo">되돌리기</button><button type="button" class="btn pri" id="alOk">확인</button></div>`);
@@ -800,6 +810,54 @@ async function openAlign(){
       $('#alUndo').onclick=async e=>{e.target.disabled=true;e.target.textContent='되돌리는 중…';for(const id of made)await del(id);for(const g of before)await put(g,true);render();dlg.close();toast('되돌렸어요')}}
     else toast('플스 계정에 맞췄어요');
     linkSync(L)}
+}
+
+/* ---------- 같은 게임 합치기 (2026-12-22 사용자 요청: 'BIOHAZARD VILLAGE'와 '바이오하자드 빌리지'가 따로 있음) ----------
+   이름이 같거나(linkKey) 시작일과 플레이 시간이 같은 두 기록 중 한쪽이 내용 없는 기록이면 목록 위에 알림을 띄움.
+   내가 쓴 내용이 많은 쪽에 남기고 빈 칸만 채움. 합친 제목은 ext.alias, 다른 게임이라고 한 짝은 ext.diff에 기억 */
+const sameStart=(d1,h1,d2,h2)=>!!d1&&d1===d2&&h1>0&&h2>0&&Math.abs(h1-h2)<=1.1;
+const gRich=g=>(g.myScore!=null)*4+(g.review.trim()?4:0)+(g.oneLiner?3:0)+(g.reviewTitle?1:0)+(g.blog?1:0)+(!!g.tier&&g.tier!=='P')*3+hasImg(g.thumb)+(g.score!=null)+!!g.releaseDate+!!g.titleEn*.5;
+const gBare=g=>g.myScore==null&&!g.review.trim()&&!g.oneLiner&&!g.reviewTitle&&!g.blog&&(!g.tier||g.tier==='P');
+function dupPairs(){
+  const gs=list().map(g=>({g,r:gRich(g),ks:gNames(g).map(linkKey).filter(k=>k.length>1),h:g.plays.find(p=>kindOf(p.label)==='ps')?.hours||0})).sort((a,b)=>b.r-a.r||a.g.createdAt-b.g.createdAt),used=new Set(),out=[];
+  gs.forEach((b,j)=>{if(!gBare(b.g))return;
+    for(const byName of [true,false])for(const a of gs.slice(0,j)){if(used.has(a.g.id)||[].concat(b.g.ext.diff||[]).includes(a.g.id)||[].concat(a.g.ext.diff||[]).includes(b.g.id))continue;
+      if(byName?a.ks.some(k=>b.ks.includes(k)):sameStart(a.g.startDate,a.h,b.g.startDate,b.h)){used.add(b.g.id);out.push([a.g,b.g]);return}}});
+  return out}
+function mergeGame(a,b){
+  const o={...a},blank=v=>v==null||v===''||(typeof v==='string'&&!v.trim());
+  for(const k of ['titleKo','titleEn','releaseDate','startDate','myScore','score','userScore','oneLiner','reviewTitle','review','blog','thumb','thumbUrl'])if(blank(o[k])&&!blank(b[k]))o[k]=b[k];
+  if((!ENDINGS.includes(a.ending))&&ENDINGS.includes(b.ending))o.ending=b.ending;
+  if(a.tier==='P'&&b.tier&&b.tier!=='P'){o.tier=b.tier;o.tierRank=b.tierRank}
+  o.plays=a.plays.map(p=>{const q=b.plays.find(x=>samePlay(p,x));return q&&(q.hours||0)>(p.hours||0)?{...p,hours:q.hours}:{...p}});
+  b.plays.forEach(q=>{if(!a.plays.some(p=>samePlay(p,q)))o.plays.push({...q})});
+  o.links=[...a.links,...b.links.filter(l=>!a.links.some(x=>x.url===l.url))];
+  o.ext={...b.ext,...a.ext,alias:[...new Set([...(a.ext.alias||[]),...gNames(b)].filter(t=>t&&t!==o.titleKo&&t!==o.titleEn))]};
+  return o}
+function openMerge(id){
+  if(window.SITE_RO)return;editing=null;
+  const name=g=>esc(g.titleKo||g.titleEn),info=g=>[g.titleKo&&g.titleEn?esc(g.titleEn):'',esc(g.platform)+(g.playtime?' '+fmtH(g.playtime):''),g.startDate?g.startDate+' 시작':''].filter(Boolean).join(' · ');
+  const one=S.games[id],pairs=one?[]:dupPairs();
+  const shell=h=>{dlg.innerHTML=`<div class="vw al"><button type="button" class="xbtn" id="mClose" aria-label="닫기">✕</button><h2>같은 게임 합치기</h2>${h}</div>`;$('#mClose').onclick=()=>dlg.close();if(!dlg.open)dlg.showModal()};
+  shell(`${one?`<p class="note">‘${name(one)}’와 같은 게임을 골라 주세요.</p><select id="mgSel" aria-label="합칠 게임"><option value="">게임 고르기</option>${list().filter(g=>g.id!==id).sort((a,b)=>(a.titleKo||a.titleEn).localeCompare(b.titleKo||b.titleEn)).map(g=>`<option value="${esc(g.id)}">${name(g)}${g.titleKo&&g.titleEn?` (${esc(g.titleEn)})`:''}</option>`).join('')}</select><div id="mgOne"></div>`
+    :pairs.length?`<div class="all">${pairs.map(([a,b],i)=>`<label class="alr"><input type="checkbox" data-i="${i}" checked>${thumb(a)}<span><b>${name(a)}</b><small>${info(a)}</small><small class="mgp">＋ <em>${name(b)}</em> · ${info(b)}</small></span></label>`).join('')}</div>`:'<p class="note">같은 게임으로 보이는 기록이 없어요.</p>'}
+    <p class="note">위 기록에 남기고, 빈 칸만 아래 기록에서 채워요.${one?'':' 체크를 빼면 다른 게임으로 기억해요.'}</p>
+    <div class="vfoot"><span></span><button type="button" class="btn pri" id="mgGo" disabled>합치기</button></div>`);
+  const go=$('#mgGo'),bs=[...dlg.querySelectorAll('.alr input')];let sel=null;
+  const count=()=>{const n=bs.filter(b=>b.checked).length;go.disabled=!bs.length;go.textContent=n?`${n}개 합치기`:'모두 다른 게임이에요'};
+  if(one)$('#mgSel').onchange=e=>{const g=S.games[e.target.value];sel=g?(gRich(g)>gRich(one)?[g,one]:[one,g]):null;go.disabled=!sel;
+    $('#mgOne').innerHTML=sel?`<div class="all" style="margin-top:12px"><div class="alr" style="cursor:default">${thumb(sel[0])}<span><b>${name(sel[0])}</b><small>${info(sel[0])}</small><small class="mgp">＋ <em>${name(sel[1])}</em> · ${info(sel[1])}</small></span></div></div>`:''};
+  else if(pairs.length){bs.forEach(b=>b.onchange=count);count()}
+  go.onclick=async()=>{
+    const yes=one?[sel]:pairs.filter((_,i)=>bs[i].checked),no=one?[]:pairs.filter((_,i)=>!bs[i].checked),before=[];go.disabled=true;go.textContent='합치는 중…';bs.forEach(b=>b.disabled=true);
+    const keep=g=>{if(!before.some(x=>x.id===g.id))before.push(structuredClone(g))};
+    for(const [a,b] of yes){const x=S.games[a.id],y=S.games[b.id];if(!x||!y)continue;keep(x);keep(y);await put(mergeGame(x,y),true);await del(y.id)}
+    for(const [a,b] of no){const y=S.games[b.id];if(y)await put({...y,ext:{...y.ext,diff:[...new Set([...(y.ext.diff||[]),a.id])]}},true)}
+    render();if(!yes.length){dlg.close();toast('다른 게임으로 기억할게요');return}
+    if(!$('.al')){toast(`${yes.length}개를 합쳤어요`);return}
+    shell(`<p>${yes.length}개를 합쳤어요.</p><p class="note">창을 닫으면 되돌릴 수 없어요.</p><div class="vfoot"><button type="button" class="lnk" id="alUndo">되돌리기</button><button type="button" class="btn pri" id="alOk">확인</button></div>`);
+    $('#alOk').onclick=()=>dlg.close();
+    $('#alUndo').onclick=async e=>{e.target.disabled=true;e.target.textContent='되돌리는 중…';for(const g of before)await put(g,true);render();dlg.close();toast('되돌렸어요')}}
 }
 let alignAsk=/[?&]align=psn\b/.test(location.search);if(alignAsk)history.replaceState(history.state,'',location.pathname+location.hash);
 
@@ -809,7 +867,7 @@ const pal=['#2b2d42','#3d5a80','#6d597a','#355c4b','#8d5a3b','#4a4e69','#264653'
 // 사진: 예전 기록은 data:image 글자, 사이트 보관함으로 옮긴 기록은 https 주소(2026-12-22)
 const hasImg=t=>typeof t==='string'&&/^(data:image\/|https:\/\/)/.test(t);
 function thumb(g){
-  if(hasImg(g.thumb))return `<img class="thumb" src="${esc(g.thumb)}" alt="" crossorigin="anonymous" decoding="async">`;
+  if(hasImg(g.thumb))return `<img class="thumb" src="${esc(g.thumb)}" alt="" ${/^data:|\/storage\/v1\//.test(g.thumb)?'crossorigin="anonymous" ':''}decoding="async">`;
   const ch=(g.titleKo||g.titleEn||'?').trim()[0]||'?';
   let h=0;for(const c of (g.titleKo||g.titleEn||'?'))h=(h*31+c.charCodeAt(0))|0;
   return `<div class="thumb" style="background:${pal[Math.abs(h)%pal.length]}" aria-hidden="true">${esc(ch)}</div>`;
@@ -878,6 +936,7 @@ function vList(){
     <select id="sort" aria-label="정렬">${[['recent','최근 시작순'],['date','오래된 시작순'],['my','내 점수순'],['score','메타 점수순'],['user','유저 점수순'],['tier','티어순'],['title','제목순']].map(([v,l])=>`<option value="${v}" ${v===ui.sort?'selected':''}>${l}</option>`).join('')}</select>
     <button class="btn pri" id="add">+ 게임 추가</button>
   </div>
+  ${(n=>n?`<button type="button" class="mgb" id="mgAsk">같은 게임으로 보이는 기록 ${n}쌍 <b>합치기</b></button>`:'')(window.SITE_RO||!synced?0:dupPairs().length)}
   ${!list().length?`<div class="empty"><h2>첫 게임을 기록해 보세요</h2><div class="bar" style="justify-content:center"><button class="btn pri" id="add2">+ 게임 추가</button><button class="btn ghost" id="sample">예시 데이터 보기</button></div></div>`
   :!arr.length?`<div class="empty"><h2>이 조건에 맞는 기록이 없어요</h2><p class="note">다른 연도나 필터를 골라 보세요.</p></div>`
   :`<div class="gcs">${arr.map(g=>`
@@ -1358,12 +1417,12 @@ function openView(id){
     <div class="scores2">${scoreBlk('내 점수',g.myScore,100,myBox(g,true),g.oneLiner,myTone(g.myScore))}${scoreBlk('메타 점수',g.score,100,metaM(g,true))}${scoreBlk('유저 점수',g.userScore,10,userBox(g,true))}</div>
     ${g.reviewTitle||g.review.trim()?`<article class="art">${g.reviewTitle?`<h3>${esc(g.reviewTitle)}</h3>`:''}${reviewHtml(g.review)}</article>`:''}
     <div id="stBox" data-id="${esc(id)}" hidden></div>
-    <div class="vfoot"><button type="button" class="lnk danger" id="mDel">삭제</button><button type="button" class="btn pri" id="mEdit">편집</button></div>
+    <div class="vfoot"><span style="display:flex;gap:4px"><button type="button" class="lnk danger" id="mDel">삭제</button><button type="button" class="lnk ed" id="mMerge">다른 기록과 합치기</button></span><button type="button" class="btn pri" id="mEdit">편집</button></div>
   </div>`;
   if(!dlg.open)dlg.showModal();
   $('#mClose').onclick=()=>dlg.close();
   linkPaint(id);
-  $('#mEdit').onclick=()=>openEdit(id);
+  $('#mEdit').onclick=()=>openEdit(id);$('#mMerge').onclick=()=>openMerge(id);
   $('#mDel').onclick=()=>{const b=$('#mDel');if(b.dataset.c){del(id);dlg.close();render();toast('삭제했어요')}else{b.dataset.c=1;b.textContent='정말 삭제할까요?'}};
 }
 function platOpts(cur){const k=cur?kindOf(cur):'';const extra=cur&&k==='other'&&cur!=='기타'?[cur]:[];return `<option value="">플랫폼</option>`+[...PLATS,...extra,'기타'].map(l=>`<option ${l===(k&&k!=='other'?KINDS[k]:cur)?'selected':''}>${esc(l)}</option>`).join('')}
@@ -1601,6 +1660,7 @@ app.addEventListener('click',e=>{
   const yb=t.closest('[data-year]');if(yb){ui.year=yb.dataset.year;render();return}
   const sb=t.closest('[data-src]');if(sb){ui.src=sb.dataset.src;render();return}
   const fv=t.closest('[data-fav]');if(fv){e.stopPropagation();const g=S.games[fv.dataset.fav];put({...g,fav:!g.fav});render();return}
+  if(t.closest('#mgAsk')){openMerge();return}
   if(t.closest('#add,#add2')){openEdit(null);return}
   if(t.closest('#sample')){sample();return}
   const ex=t.closest('[data-exp]');if(ex){exportAs(ex.dataset.exp);return}
