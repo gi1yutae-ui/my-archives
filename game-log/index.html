@@ -7,7 +7,7 @@
 <script src="../lib/supabase.js?v=40"></script>
 <script src="../lib/site.js?v=40"></script>
 <script src="../autofill/autofill.js?v=40"></script>
-<script src="../lib/bgm.js?v=2"></script>
+<script src="../lib/bgm.js?v=3"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['gamelog.v1.ui'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -37,7 +37,7 @@ try{let gone=0,t0=Date.now();const bye=()=>{if(Date.now()-t0<800||document.hidde
 <meta name="claude:search" content="연도별 게임 플레이 기록장. 커버, 플랫폼별 플레이 시간, 출시일·시작일, 엔딩, 내 점수와 메타·유저 점수, 한줄평과 긴 리뷰를 적고, 끌어서 순서를 정하는 S~F 티어리스트로 정리하며, 연말에는 한 해를 결산 대시보드로 돌아본다. 빨강·검정·흰색에 기울어진 메뉴와 카드로 꾸민 스타일리시한 게임 다이어리이자 티어 메이커.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,900;1,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500&family=Anton&family=Gowun+Dodum&family=Newsreader:opsz,wght@72,700&family=Noto+Serif+KR:wght@900&display=swap">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f0f11);--ink:light-dark(#111113,#f2f2f3);--mute:light-dark(#6e6e76,#9a9aa3);
@@ -561,7 +561,7 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 .wp i:nth-child(1){background:#f7f7f7}.wp i:nth-child(2){background:var(--wc,var(--red));animation-delay:.05s}.wp i:nth-child(3){background:#0b0b0c;animation-delay:.1s}
 @keyframes wpGo{45%,55%{transform:none}to{transform:translateX(130%)}}
 /* 라이브러리 1: 왼쪽 유키코 그림, 오른쪽은 시계처럼 도는 표지. --v = 화면에 맞춘 1/100 단위 */
-.lib{width:100vw;margin-inline:calc(50% - 50vw);--sf:"Playfair Display",Pretendard,serif;--ink4:#17101c;--y4:#ffe500;background:var(--y4);color:var(--ink4)}.lib *{font-variant-numeric:lining-nums!important}
+.lib{width:100vw;margin-inline:calc(50% - 50vw);--sf:Newsreader,"Noto Serif KR",serif;--hf:"Alegreya Sans","Gowun Dodum",Pretendard,sans-serif;font-family:var(--hf);--ink4:#17101c;--y4:#ffe500;background:var(--y4);color:var(--ink4)}.lib *{font-variant-numeric:lining-nums!important}
 .fan{position:relative;isolation:isolate;overflow:clip;height:100svh;min-height:560px;--v:min(1svh,.5625vw);--V:max(1svh,.5625vw);background:#ffe900;font-weight:700;user-select:none}
 .fan.off *{animation-play-state:paused!important}
 .who{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none;z-index:2;pointer-events:none}
@@ -592,35 +592,38 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 @keyframes bdGo{from{transform:translateY(12svh)}to{transform:translateY(96svh)}}
 @keyframes nzGo{0%{background-position:0 0}25%{background-position:-170px 90px}50%{background-position:110px -60px}75%{background-position:-40px 150px}}
 @keyframes zzGo{0%{opacity:.3}16%{opacity:1}42%{opacity:.6}58%{opacity:.85}100%{opacity:0}}
-/* 채널: 오른쪽 위로 잘려 나간 큰 숫자. 바뀔 때 옛 숫자는 위로 빠지고 새 숫자가 내려옴 */
-.fch{position:absolute;right:calc(1.6*var(--v));top:calc(-2.6*var(--v));z-index:0;pointer-events:none;font:italic 900 calc(36*var(--v))/.8 var(--sf);letter-spacing:-.06em}
-.fch.l{font-size:calc(26*var(--v));top:calc(-.5*var(--v))}
-.fch span{position:absolute;right:0;top:0;white-space:nowrap}.fch .in{animation:chIn .5s cubic-bezier(.15,.9,.25,1) both}.fch .out{animation:chOut .22s cubic-bezier(.6,0,.9,.4) both}
-@keyframes chIn{from{transform:translateY(-130%)}}@keyframes chOut{to{transform:translateY(-130%)}}
-.fch u{position:absolute;z-index:1;right:calc(35*var(--v));top:calc(8*var(--v));font:italic 900 calc(3.4*var(--v))/1 var(--sf);letter-spacing:0;background:#e0201b;color:#fff;padding:.3em .7em;text-decoration:none;transform:skewX(-12deg) rotate(-4deg)}
-.fan.zz :is(.fch,.finf h2,.finf i,.finf b){text-shadow:calc(-.45*var(--v)) 0 #ff2f7d99,calc(.45*var(--v)) 0 #25c4ff99}
+/* 채널(페르소나 4 리바이벌 메뉴): 기울어진 검은 띠에 CHANNEL, 아래로 큰 명조 숫자. 바뀔 땐 채널을 휙휙 돌리듯 다른 번호가 스치다 멈춤(fanCh) */
+.fch{position:absolute;width:calc(34.5*var(--v));right:calc(3.4*var(--v));top:calc(4.4*var(--v));z-index:0;pointer-events:none;transform:rotate(-4deg);transform-origin:100% 0;color:var(--ink4);text-align:right}
+.fch u{display:block;width:calc(44*var(--v));padding:calc(.7*var(--v)) calc(1.8*var(--v));background:#2b2a2e;color:#f4f1e6;text-align:left;text-decoration:none;font:500 calc(2.3*var(--v))/1 var(--hf);letter-spacing:.1em;clip-path:polygon(1.4% 0,100% 0,100% 100%,0 100%)}
+.fch b{display:block;font:700 calc(28.5*var(--v))/.8 var(--sf);letter-spacing:-.055em;padding:calc(2.4*var(--v)) .06em 0 0;transform-origin:100% 60%}.fch b.l{font-size:calc(22*var(--v))}
+.fch s,.finf s{text-decoration:none;opacity:.2}
+.fch.go b{text-shadow:0 calc(-.55*var(--v)) 0 #17e02b,0 calc(.55*var(--v)) 0 #f0101c}
+.fan.zz :is(.fch b,.finf h2,.finf i,.finf b){text-shadow:calc(-.45*var(--v)) 0 #ff2f7d99,calc(.45*var(--v)) 0 #25c4ff99}
 .fan.zz .fc.on .cd{box-shadow:calc(var(--u)*-3) 0 #ff2f7daa,calc(var(--u)*3) 0 #25c4ffaa}
 .fan.zz :is(.who,.finf,.fch){animation:jtGo .42s steps(1) both}
 @keyframes jtGo{0%{translate:calc(.9*var(--v))}15%{translate:calc(-1.3*var(--v))}30%{translate:calc(.5*var(--v))}45%{translate:calc(-.4*var(--v))}62%{translate:calc(.8*var(--v))}74%,100%{translate:0}}
-@media (prefers-reduced-motion:reduce){.fch span{animation:none!important}.fch .out{display:none}.rgs i{animation-play-state:paused}.crt i{display:none}}
+@media (prefers-reduced-motion:reduce){.rgs i{animation-play-state:paused}.crt i{display:none}}
 /* 가운데 게임 정보: 상자 없이 표지 옆에 글자만 */
 .finf{position:absolute;left:calc(127*var(--v));right:calc(4*var(--v));top:50%;z-index:1;color:var(--ink4);transition:opacity .3s .35s}
 .fan.pre .finf{opacity:0;transition:none}
 .finf>div{position:absolute;left:0;right:0;top:0;translate:0 -50%;animation:finIn .45s cubic-bezier(.15,.9,.2,1) both}
 @keyframes finIn{from{opacity:0;transform:translateY(calc(-4*var(--v)))}}
-.finf small{display:block;font:italic 900 calc(2.1*var(--v))/1.25 var(--sf);margin-bottom:calc(.8*var(--v))}.finf small:empty{display:none}
-.finf h2{font:900 calc(5.2*var(--v))/1.16 Pretendard,sans-serif;letter-spacing:-.045em;word-break:keep-all;overflow-wrap:anywhere}
-.finf h2.l{font-size:calc(4.1*var(--v))}
-.finf p{display:flex;gap:calc(2.6*var(--v));align-items:baseline;margin:calc(2.4*var(--v)) 0 0;padding-top:calc(1.8*var(--v));border-top:calc(.35*var(--v)) solid var(--ink4);font-size:calc(1.9*var(--v));white-space:nowrap}
-.finf b{display:block;font:italic 900 calc(5*var(--v))/1.05 var(--sf)}.finf p span:first-child b{color:#e0201b}
-.finf i{display:block;font:italic 900 calc(11*var(--v))/.9 var(--sf);margin-bottom:calc(1.6*var(--v))}
-.finf i.w{font:900 calc(2.6*var(--v))/1 Pretendard,sans-serif;color:#e0201b}
+.finf>div{rotate:-4deg;transform-origin:0 50%}
+.finf small{display:block;font:500 calc(2.5*var(--v))/1.2 var(--hf);margin-bottom:calc(.7*var(--v))}.finf small:empty{display:none}
+.finf h2{font:900 calc(5*var(--v))/1.2 var(--sf);letter-spacing:-.06em;word-break:keep-all;overflow-wrap:anywhere}
+.finf h2.l{font-size:calc(3.9*var(--v))}
+/* 고른 줄: 검은 띠 위아래로 초록·빨강이 어긋나 삐져나옴 */
+.finf p{display:flex;justify-content:space-between;gap:calc(1.4*var(--v));width:fit-content;margin:calc(2.2*var(--v)) 0 0 calc(-.6*var(--v));padding:calc(.55*var(--v)) calc(2*var(--v)) calc(.7*var(--v));border-radius:calc(1.2*var(--v));background:#2b2a2e;color:#f4f1e6;box-shadow:calc(-.3*var(--v)) calc(-.6*var(--v)) 0 #1fdc1f,calc(.3*var(--v)) calc(.6*var(--v)) 0 #f0101c;font:500 calc(1.8*var(--v))/1 var(--hf);white-space:nowrap}.finf p:empty{display:none}
+.finf p span{display:flex;align-items:baseline;gap:calc(.7*var(--v))}
+.finf b{font:500 calc(3.9*var(--v))/1 var(--hf)}
+.finf i{display:block;font:700 calc(12*var(--v))/.8 var(--sf);margin-bottom:calc(1.8*var(--v))}
+.finf i.w{font:900 calc(3*var(--v))/1 var(--sf);letter-spacing:-.04em;color:#e0201b}
 .fdn{position:absolute;z-index:5;right:calc(2.4*var(--v));bottom:calc(1.2*var(--v));border:0;background:none;color:var(--ink4);font:900 calc(3*var(--v))/1 Pretendard,sans-serif;cursor:pointer;padding:.2em .4em}.fdn.fbk{right:auto;bottom:auto;left:0;top:calc(.6*var(--v));font-size:calc(3.4*var(--v));text-shadow:0 0 .12em #fff,0 0 .3em #fff;transition:translate .2s}.fdn.fbk:is(:hover,:focus-visible){translate:-.12em 0}
 /* 라이브러리 2: 전체 카드(가볍게, 구도만 — 나중에 다시 꾸밀 화면) */
 .grd{position:relative;min-height:100svh;padding:34px clamp(20px,3.2vw,64px) 90px;background:linear-gradient(116deg,var(--y4) 0 34%,#ffc400 34.1% 67%,#ff9f0a 67.1%);--ink:#17101c;--line:#17101c55;--mute:#5b2532}
 .grd .lib-h{align-items:center;margin-bottom:10px}
-.grd .lib-h h2{font:italic 900 clamp(44px,5vw,84px)/1.1 var(--sf);letter-spacing:-.03em;transform:none;text-shadow:3px 2px 0 #ff2f7d,-3px -2px 0 #25c4ff}
-.grd .lib-h h2+span{font:italic 900 34px/1 var(--sf);color:var(--ink4)}
+.grd .lib-h h2{font:700 clamp(44px,5vw,84px)/1.1 var(--sf);letter-spacing:-.03em;transform:none;text-shadow:3px 2px 0 #ff2f7d,-3px -2px 0 #25c4ff}
+.grd .lib-h h2+span{font:700 34px/1 var(--sf);color:var(--ink4)}
 .grd .lib-f{background:var(--ink4);color:#fff;padding:6px 18px;border-bottom:5px solid #19d3a2;gap:6px 18px;margin-bottom:34px;--mute:#b9b9c0;--line:#3a3a40;--ink:#fff}
 .grd .btn.pri{background:var(--ink4);color:var(--y4)}.grd .lib-h select{color:var(--ink4)}
 .grd .empty{color:var(--ink4)}
@@ -629,9 +632,9 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 .gk:hover,.gk:focus-visible{transform:rotate(-2deg) scale(1.045);z-index:1}
 .gk .im{position:relative;aspect-ratio:2/3;background:#161618;border:4px solid #fff}
 .gk .thumb{width:100%;height:100%;border-radius:0;object-fit:cover;font-size:64px;aspect-ratio:auto}
-.gk .t4{position:absolute;right:-6px;top:-14px;font:italic 900 46px/1 var(--sf);color:var(--f3);-webkit-text-stroke:7px var(--ink4);paint-order:stroke fill}
+.gk .t4{position:absolute;right:-6px;top:-14px;font:700 46px/1 var(--sf);color:var(--f3);-webkit-text-stroke:7px var(--ink4);paint-order:stroke fill}
 .gk .pl{position:relative;margin:-14px -8px 0 -4px;background:var(--ink4);color:#b9adc0;border-bottom:4px solid var(--f3);display:flex;justify-content:space-between;align-items:baseline;gap:4px;padding:3px 10px 5px;font-size:13px;font-weight:700;white-space:nowrap}
-.gk .pl b{font:italic 900 23px/1.2 var(--sf);color:#fff;margin-left:3px}.gk .pl b.my{font-size:38px;line-height:1;color:var(--y4);margin:0}.gk .pl em{font-style:normal;font-weight:900;font-size:15px;line-height:38px;color:var(--y4)}
+.gk .pl b{font:700 23px/1.2 var(--sf);color:#fff;margin-left:3px}.gk .pl b.my{font-size:38px;line-height:1;color:var(--y4);margin:0}.gk .pl em{font-style:normal;font-weight:900;font-size:15px;line-height:38px;color:var(--y4)}
 .gk .tt{display:block;margin-top:9px;font-weight:800;font-size:15px;line-height:1.3;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
 .lib-h{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px}
 .lib-h .r{margin-left:auto;display:flex;gap:8px;align-items:center}
@@ -1322,18 +1325,23 @@ function gCard(g){
     <span class="tt">${TT(g)}</span></div>`}
 /* 시계처럼 도는 카드: 모든 게임을 무작위 순서로(들어올 때마다 새로), 3.6초마다 한 장씩. i=가운데 게임, u=그 안에서의 시각(REST에서 딱 가운데) */
 const REST=.27,FAN={i:0,u:REST,off:0,t0:0,last:0,raf:0,ord:[],el:new Map(),hold:0,see:0,zz:3};
+/* 페르소나 4 메뉴처럼 숫자 앞 빈자리를 흐린 0으로 */
+const z3=n=>{n=String(n);return /^\d{1,2}$/.test(n)?`<s>${'0'.repeat(3-n.length)}</s>${n}`:n};
 /* 게임마다 정해진 채널 번호: 시작일이 최근일수록 큰 수, 같은 날이면 가나다순, 시작일이 없으면 맨 아래 번호부터 */
 const chNos=()=>new Map(list().sort((a,b)=>(a.startDate||'').localeCompare(b.startDate||'')||(a.titleKo||a.titleEn).localeCompare(b.titleKo||b.titleEn,'ko')||(a.id<b.id?-1:1)).map((g,i)=>[g.id,i+1]));
-function fanCh(g){const c=$('#fch'),t=String(chNos().get(g.id)).padStart(2,'0');if(c._t===t)return;const had=c._t;c._t=t;c.classList.toggle('l',t.length>2);
-  c.querySelectorAll('.out').forEach(e=>e.remove());const o=c.querySelector('span');if(o){o.className='out';o.onanimationend=()=>o.remove()}
-  const e=document.createElement('span');e.textContent=t;if(had)e.className='in';c.append(e)}
+function fanCh(g){const c=$('#fch'),t=String(chNos().get(g.id)).padStart(2,'0');if(c._t===t)return;const had=c._t;c._t=t;c.querySelector('b').classList.toggle('l',t.length>2);
+  const b=c.querySelector('b'),put=n=>{const x=String(n).padStart(2,'0');b.innerHTML=x.replace(/^0/,'<s>0</s>')},N=list().length;clearTimeout(fanCh.t);
+  if(!had||N<5||matchMedia('(prefers-reduced-motion:reduce)').matches){c.classList.remove('go');b.style.transform='';return put(t)}
+  let i=0;const step=()=>{if(i===CHT.length){c.classList.remove('go');b.style.transform='';return put(t)}
+    c.classList.add('go');put(1+Math.random()*N|0);b.style.transform=`translateX(${(i%2?-1:1)*(1.4-i*.18)}%) skewX(${(i%2?7:-7)*(1-i/CHT.length)}deg)`;fanCh.t=setTimeout(step,CHT[i++])};step()}
+const CHT=[45,45,50,60,75,95,120];   // 번호 하나가 머무는 시간(ms): 점점 느려지다 멈춤
 function vFan(){if(!list().length)return '';
   return `<section class="fan pre" id="fan" aria-label="게임 카드">
     <div class="rgs" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<i style="--i:${i}"></i>`).join('')}</div>
     <img class="who" src="art/p4-yukiko.webp" alt="">
     <div class="fdeck" id="fdeck"><div class="disc"></div></div>
     <div class="finf" id="finf" aria-live="off"></div>
-    <div class="fch" id="fch" aria-hidden="true"><u>CH</u></div>
+    <div class="fch" id="fch" aria-hidden="true"><u>CHANNEL</u><b></b></div>
     <div class="crt" aria-hidden="true" style="--nz:url(${nzImg()})"><i></i><i></i><i></i></div>
     <button type="button" class="fdn fbk" data-fgo="exit" aria-label="메인으로 나가기" title="메인으로">←</button>
     <button type="button" class="fdn" data-fgo="all" aria-label="전체 카드 보기">↓</button></section>`}
@@ -1350,7 +1358,7 @@ function fanDraw(){const box=$('#fdeck');if(!box)return;if(box!==FAN.box){FAN.bo
     const sig=[g.id,g.updatedAt,g.thumb?.length,g.tier].join();if(e._s!==sig){e._s=sig;e.innerHTML=fanCard(g);(TM[g.tier]||TM.N).forEach((c,i)=>e.style.setProperty('--m'+(i+1),c));e.setAttribute('aria-label',(g.titleKo||g.titleEn)+(d?'':' 상세'))}
     e._k=k;e.classList.toggle('on',!d);e.tabIndex=d?-1:0}
   for(const [k,e] of FAN.el)if(Math.abs(k-FAN.i)>3){FAN.el.delete(k);e.remove()}
-  const g=fanAt(FAN.i),t=g.titleKo||g.titleEn,inf=`<div style="${tfCss(g)}">${tierL(g)?`<i>${tierL(g)}</i>`:stWord(g)?`<i class="w">${stWord(g)}</i>`:''}<small>${g.titleEn&&g.titleEn!==t?esc(g.titleEn):''}</small><h2${t.length>12?' class="l"':''}>${esc(t)}</h2><p>${[g.myScore!=null?`<b>${Math.round(g.myScore)}</b>내 점수`:'',g.score!=null?`<b>${Math.round(g.score)}</b>메타`:'',g.playtime?`<b>${hShort(g.playtime).replace('h','')}</b>시간`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p></div>`;
+  const g=fanAt(FAN.i),t=g.titleKo||g.titleEn,inf=`<div style="${tfCss(g)}">${tierL(g)?`<i>${tierL(g)}</i>`:stWord(g)?`<i class="w">${stWord(g)}</i>`:''}<small>${g.titleEn&&g.titleEn!==t?esc(g.titleEn):''}</small><h2${t.length>12?' class="l"':''}>${esc(t)}</h2><p>${[g.myScore!=null?`내 점수<b>${z3(Math.round(g.myScore))}</b>`:'',g.score!=null?`메타<b>${z3(Math.round(g.score))}</b>`:'',g.playtime?`시간<b>${z3(hShort(g.playtime).replace('h',''))}</b>`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p></div>`;
   const f=$('#finf');if(f._h!==inf){const had=f._h;f._h=inf;f.innerHTML=inf;if(had&&--FAN.zz<=0){FAN.zz=3+(Math.random()*3|0);fanZz()}}fanCh(g);fanPos()}
 /* 시곗바늘처럼 늘 조금씩 흐르다가(14%) 한 칸을 부드럽게 넘어감. 가운데에서 REST일 때 0 */
 const fanG=u=>{const n=Math.floor(u),f=u-n,x=Math.max(0,(f-.52)/.48);return n+.14*f+.86*x*x*(3-2*x)-.14*REST};
@@ -1383,6 +1391,8 @@ function bgmTick(){const B=window.Bgm;if(!B?.ready)return;const tv=document.quer
   if(tv)return tv._in?B.to(1,1.4):B.to(.1,.35);
   const lib=ui.view==='lib'||ui.view==='list'&&$('#gh')?.dataset.on==='lib';
   B.to(lib?1:0,lib?(B.level?1.2:3):.9)}
+/* 라이브러리 글꼴은 메뉴를 보는 동안 미리 받아 둠(들어갈 때 글꼴이 바뀌어 보이지 않게) */
+setTimeout(()=>{const t=list().map(g=>(g.titleKo||'')+(g.titleEn||'')).join('')+'내 점수메타시간진행중드랍 CHANNEL0123456789SABC';for(const f of ['900 20px "Noto Serif KR"','700 20px Newsreader','500 20px "Alegreya Sans"','400 20px "Gowun Dodum"'])document.fonts.load(f,t).catch(()=>{})},1800);
 window.Bgm?.load().then(ok=>{if(ok){setInterval(bgmTick,150);document.addEventListener('visibilitychange',bgmTick)}});
 /* 라이브러리 안에서 한 화면씩 넘기기: 카드(1) → 전체 카드(2). 전체 카드부터는 보통 스크롤. 카드에서 더 올려도 메인은 안 나옴 */
 const PG={on:0,last:0,dy:0,rest:1};
