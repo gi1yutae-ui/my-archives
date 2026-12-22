@@ -1472,7 +1472,8 @@ function playerStop(){try{spCtl?.pause?.();spCtl?.destroy?.()}catch(e){}spCtl=nu
    → 사이트에서는 iTunes 30초 미리듣기를 우리 재생기로 틂(앨범이면 그 앨범 수록곡 안에서만 찾음). 소리 크기는 기억함(처음 25%).
    iTunes에서 못 찾으면 예전처럼 Spotify 창(자동 재생 없이). */
 let mpAu=null;const pvCache={};
-const mpVol=()=>{const v=parseFloat(localStorage.getItem('musiclog.vol2'));return v>=0&&v<=1?v:.1};   // 처음 10%(2026-12-22 사용자: 브라우저에선 너무 큼)
+/* 소리 크기: 막대 자리(0~1)를 제곱해 작은 소리를 섬세하게. 처음 자리 .3 = 실제 약 3%, 끝까지 올려도 30%(2026-12-23 사용자: 10%도 큼, 많이 줄여 달라고 함) */
+const mpPos=()=>{const v=parseFloat(localStorage.getItem('musiclog.vol3'));return v>=0&&v<=1?v:.3},mpVol=(p=mpPos())=>p*p*.3;
 const pvQuery=g=>isAlbum(g)?((g.favTrack||g.tracks[0])?{artist:g.artist,album:g.titleKo,track:g.favTrack||g.tracks[0],itunesId:g.ext?.appleMusicId||''}:null):{artist:g.artist,album:'',track:g.titleKo||g.titleEn};   // 자주 듣는 곡이 없으면 첫 곡
 // 수록곡 i번째 곡의 미리듣기(다음 곡으로 넘길 때, 2026-12-22 사용자). 결과에 i(몇 번째 곡인지)를 붙임
 async function pvAt(g,i){const t=g.tracks[i];if(!t||!LK?.preview)return null;const k=g.id+'|'+t;
@@ -1491,7 +1492,7 @@ function mpUi(box,pv,g,au0){   // au0: 마우스 올렸을 때 나던 소리를 
     <label class="mpv"><span class="mpm" role="button" aria-label="음소거">${IC.vol}</span><input type="range" min="0" max="1" step="0.05" aria-label="소리 크기"></label></div>`;
   const au=au0||auNew();if(mpAu&&mpAu!==au)auKill(mpAu);mpAu=au;au._box=box;if(!au0){au.preload='auto';au.src=pv.url;au.volume=pv.x?0:mpVol()}
   const btn=box.querySelector('.mpb'),bar=box.querySelector('.mpbar i'),vol=box.querySelector('.mpv input'),mute=box.querySelector('.mpm');
-  vol.value=String(au0?mpVol():au.volume);
+  vol.value=String(mpPos());
   vol.addEventListener('pointerdown',()=>clearInterval(au._f));   // 이어받은 소리가 아직 커지는 중이면 손으로 바꿀 때 멈춤
   const sync=()=>{btn.innerHTML=au.paused?IC.play:IC.pause;btn.setAttribute('aria-label',au.paused?'재생':'멈춤');mute.innerHTML=au.muted||au.volume===0?IC.mute:IC.vol};
   au.addEventListener('play',sync);au.addEventListener('pause',sync);au.addEventListener('ended',async()=>{if(au._x)return;const nx=await pvNext(g,pv.i);
@@ -1500,7 +1501,7 @@ function mpUi(box,pv,g,au0){   // au0: 마우스 올렸을 때 나던 소리를 
   xfadeWatch(au,g,pv.i,nx=>mpUi(box,{...nx,x:1},g),()=>mpAu===au&&box.isConnected&&stk.sel===g.id&&!au.muted);
   au.addEventListener('timeupdate',()=>{bar.style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'});
   btn.onclick=e=>{e.stopPropagation();if(au.paused)au.play().catch(()=>{});else au.pause()};
-  vol.oninput=e=>{au.volume=+vol.value;au.muted=false;try{localStorage.setItem('musiclog.vol2',vol.value)}catch(x){}sync()};
+  vol.oninput=e=>{au.volume=mpVol(+vol.value);au.muted=false;try{localStorage.setItem('musiclog.vol3',vol.value)}catch(x){}sync()};
   mute.onclick=e=>{e.preventDefault();au.muted=!au.muted;sync()};
   box.querySelector('.mpbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(au.duration)au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration};
   box.querySelector('.mp').addEventListener('pointerdown',e=>e.stopPropagation());
