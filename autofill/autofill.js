@@ -132,10 +132,10 @@
       const m = al.map(id => ae[id]).find(e => e && qids(e, 'P175').includes(a.id) && claims(e, 'P136').length);
       if (m) gids = qids(m, 'P136');
     } catch (e) { }
-    if (!gids.length && a) gids = qids(a, 'P136');
-    if (!gids.length) return [];
-    const names = await wdLabels(gids.slice(0, 6), ['ko', 'en', 'mul']);
-    return gids.slice(0, 6).map(id => names[id]).filter(Boolean);
+    const aids = a ? qids(a, 'P136').filter(id => !gids.includes(id)).slice(0, 6) : [];
+    gids = gids.slice(0, 6); if (!gids.length && !aids.length) return { album: [], artist: [] };
+    const names = await wdLabels([...gids, ...aids], ['ko', 'en', 'mul']);
+    return { album: gids.map(id => names[id]).filter(Boolean), artist: aids.map(id => names[id]).filter(Boolean) };
   }
   const desc = (e, l) => (e && e.descriptions && e.descriptions[l] && e.descriptions[l].value) || '';
   function wdTime(v) {
@@ -759,7 +759,26 @@
       }
       if (out.ms) { out.duration = msToClock(out.ms); out.totalMinutes = Math.round(out.ms / 600) / 100; }
       // 장르(2026-12-22 사용자: 애플 장르는 너무 단순·이상할 때가 있음): 위키데이터(위키백과 쪽 공개 데이터)의 앨범·가수 장르를 앞에 붙임. 못 찾으면 애플 장르 그대로
-      try { const wg = await wdMusicGenres(out.artist, out.name, cand.kind); if (wg.length) { out.genres = [...wg, ...out.genres]; out.sources.push('wikidata-genre'); } } catch (e) { console.warn('[AutoFill] 위키데이터 장르', e); }
+      // 장르 순서(2026-12-22 사용자): 애플 앨범 장르 → 애플 가수 장르(메트로 부민 OST 앨범도 힙합/랩, 죠지는 R&B/소울) → 위키데이터(세부 장르용)
+      try {
+        const an = String(cand.artistOrig || cand.artist || out.artist || '').split(/,|&| x | feat\.?/i)[0].trim();
+        if (an) {
+          const as = (await itSearch(an, 'musicArtist', 5)).filter(x => x.primaryGenreName);
+          const a = as.find(x => nk(x.artistName) === nk(an)) || null;
+          if (a && !out.genres.includes(a.primaryGenreName)) out.genres = [...out.genres, a.primaryGenreName];
+        }
+      } catch (e) { console.warn('[AutoFill] 가수 장르', e); }
+      // 위키데이터: 음악 장르로 아는 이름만. 가수 장르는 이름이 같은 다른 사람일 수 있어서, 애플 장르와 큰 갈래가 하나라도 겹칠 때만 씀
+      try {
+        const MG = window.MusicGenre, w = await wdMusicGenres(out.artist, out.name, cand.kind);
+        const ok = xs => MG ? xs.filter(MG.known) : xs;
+        let ag = ok(w.artist); const have = [...out.genres, ...w.album].map(g => MG ? MG.canon(g) : g);
+        if (MG && !ag.some(g => have.includes(MG.canon(g)))) ag = [];
+        const wg = [...ok(w.album), ...ag];
+        if (wg.length) { out.genres = [...out.genres, ...wg]; out.sources.push('wikidata-genre'); }
+      } catch (e) { console.warn('[AutoFill] 위키데이터 장르', e); }
+      // 일본 음반이면 J-Pop을 맨 앞에(제목이 로마자로 남은 경우도: 일본 스토어로 바꿨거나 일본 가수로 판단된 것)
+      if ((out.sources.includes('itunes-jp') || cand.ref.c === 'JP' || hasJa(out.name) || out.tracks.some(hasJa) || hasJa(out.artist)) && !out.genres.some(g => /^j-?pop$/i.test(g))) out.genres = ['J-Pop', ...out.genres];
       // Claude (키 있으면): 아티스트 표기 규칙·한국어 번역·한국어 장르
       if (keys().claude) {
         const d = await claudeSafe(`음악 기록 앱에 넣을 표기를 정리해 주세요. 아래 JSON 하나로만 답하세요. 설명 문장 없이 JSON만.
