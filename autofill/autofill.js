@@ -516,6 +516,26 @@
     const best = (r.recordings || []).find(x => (x.score || 0) >= 70); if (!best) return null;
     return { name: best.title, tracks: [], ids: { musicbrainz: best.id } };
   }
+  // 한국 음반: 미국 스토어는 가수·곡 이름을 영어(로마자)로 줌 → 같은 번호로 한국 스토어를 조회하면 한글 이름이 옴(2026-12-22 사용자)
+  // 한국 스토어는 검색은 안 되지만 번호 조회(lookup)는 됨. 가수 이름이 한글로 오는 것만 한국 음반으로 보고 바꿈.
+  async function krNames(ids) {
+    ids = [...new Set(ids.filter(Boolean).map(String))].slice(0, 150); if (!ids.length) return {};
+    const u = new URL(IT + '/lookup'); u.searchParams.set('id', ids.join(',')); u.searchParams.set('country', 'KR');
+    const r = await cached('itkr:' + ids.join(','), () => itunes(u));
+    const m = {}; for (const x of (r.results || [])) { if (x.collectionId && !x.trackId) m[x.collectionId] = x; if (x.trackId) m[x.trackId] = x; }
+    return m;
+  }
+  async function koLocalize(cs) {
+    const its = cs.filter(c => c.ref && c.ref.itunes && c.ref.c !== 'JP'); if (!its.length) return;
+    let m; try { m = await krNames(its.map(c => c.ref.itunes)); } catch (e) { return; }
+    for (const c of its) {
+      const k = m[c.ref.itunes]; if (!k || !hasKo(k.artistName)) continue;
+      c.artistOrig = c.artist; c.artist = k.artistName; c.ref.kr = true;
+      const nm = c.kind === 'album' ? stripKind(k.collectionName || '').name : k.trackName;
+      if (hasKo(nm)) c.name = nm;
+      if (c.kind === 'track' && hasKo(k.collectionName)) c.album = stripKind(k.collectionName).name;
+    }
+  }
   const needTr = t => !!String(t || '').trim() && !hasKo(t) && !isLatin(t);   // 한국어·영어가 아닌 제목만 번역
 
   const music = {
@@ -528,7 +548,10 @@
         : want === 'single' ? (c.kind === 'track' ? 5 : c.type === 'single' ? 6 : c.type === 'ep' ? 2 : 0)
         : want && c.kind === want ? 3 : 0;
       const thisYear = new Date().getFullYear();
-      const sc = c => (nk(c.name).startsWith(key) || nk(c.artist + c.name).includes(key) || nk(c.name + c.artist).includes(key) ? 10 : 0) + (nk(c.name) === key ? 2 : 0) + (+c.year >= thisYear - 1 ? 1 : 0) + pref(c);
+      const arts = c => [c.artist, c.artistOrig].filter(Boolean);
+      const sc = c => (nk(c.name).startsWith(key) || arts(c).some(a => nk(a + c.name).includes(key) || nk(c.name + a).includes(key)) ? 10 : 0)
+        + (arts(c).some(a => nk(a) && (key.includes(nk(a)) || nk(a).startsWith(key))) ? 3 : 0)   // 친 말에 가수 이름이 있으면 그 가수 것 먼저
+        + (nk(c.name) === key ? 2 : 0) + (+c.year >= thisYear - 1 ? 1 : 0) + pref(c);
       let A = [], S = [];
       if (keys().spotifyId) {
         try {
@@ -564,6 +587,7 @@
           } catch (e) { /* 목록을 못 받아도 검색 결과는 그대로 */ }
         }
       }
+      if (A.length || S.length) await koLocalize([...A, ...S]);
       const seen = new Set(), out = [];
       const pool = want === 'album' ? [...A, ...S.slice(0, 2)] : want === 'single' ? [...S.slice(0, 5), ...A.filter(a => a.type !== 'album'), ...A.filter(a => a.type === 'album').slice(0, 2)] : [...A.slice(0, 4), ...S.slice(0, 4), ...A.slice(4), ...S.slice(4)];
       for (const c of pool.map((c, i) => [c, i]).sort((a, b) => sc(b[0]) - sc(a[0]) || a[1] - b[1]).map(x => x[0])) {
@@ -612,8 +636,24 @@
           const t = (await itLookup(cand.ref.itunes, cand.ref.c))[0] || {};
           out.releaseDate = ymd(t.releaseDate); out.genres = t.primaryGenreName ? [t.primaryGenreName] : []; out.ms = t.trackTimeMillis || cand.ms || null;
         }
-        // 일본 음반인데 미국 스토어가 로마자·영어 제목을 주면, 같은 번호로 일본 스토어에서 원어(일본어) 제목·수록곡을 받아 바꿈(2026-12-22 사용자)
+        // 한국 음반이면 한국 스토어의 한글 가수·제목·수록곡으로
+        let korean = false;
         if (cand.ref.c !== 'JP') {
+          try {
+            const ids = [cand.ref.itunes];
+            const usT = cand.kind === 'album' ? (await itLookup(cand.ref.itunes, cand.ref.c, 'song')).filter(x => x.wrapperType === 'track' && x.kind === 'song').sort((x, y) => (x.discNumber - y.discNumber) || (x.trackNumber - y.trackNumber)) : [];
+            const m = await krNames(ids.concat(usT.map(t => t.trackId)));
+            const k = m[cand.ref.itunes];
+            if (k && hasKo(k.artistName)) {
+              korean = true; out.artist = k.artistName; out.sources.push('itunes-kr');
+              const nm = cand.kind === 'album' ? stripKind(k.collectionName || '').name : k.trackName;
+              if (hasKo(nm)) out.name = nm;
+              if (cand.kind === 'album' && usT.length === out.tracks.length) out.tracks = usT.map((t, i) => (m[t.trackId] && m[t.trackId].trackName) || out.tracks[i]);
+            }
+          } catch (e) { console.warn('[AutoFill] iTunes KR', e); }
+        }
+        // 일본 음반인데 미국 스토어가 로마자·영어 제목을 주면, 같은 번호로 일본 스토어에서 원어(일본어) 제목·수록곡을 받아 바꿈(2026-12-22 사용자)
+        if (!korean && cand.ref.c !== 'JP') {
           try {
             const jp = await itLookup(cand.ref.itunes, 'JP', cand.kind === 'album' ? 'song' : '');
             const ja = jp.find(x => x.wrapperType === 'collection') || jp[0] || {};

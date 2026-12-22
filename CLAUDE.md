@@ -17,3 +17,4 @@
 - 자동 백업(2026-12-22): pg_cron 'records-daily-snap'이 매일 한국 3시 public.snap_records() → records_snap(day,app,id) 30일 보관(주인만 읽기). backup/ '자동 백업'에서 날짜 골라 {kind:'snapshot',apps:{...}} 파일 받기 → 가져오기로 복원.
 - 음악 자동완성(2026-12-22 사용자): AutoFill.music.suggest(q, want) want=album(앨범·EP 먼저)|single(싱글·곡 먼저). 음악 앱 lkWant()가 편집 중 type 또는 ui.mode로 정함.
 - 일본 음반 원어(2026-12-22 사용자): 미국 스토어 결과면 같은 iTunes 번호로 JP 스토어 lookup → 일본 음반(장르 J-·Anime 등이나 일본어 아티스트)이면 앨범·곡 제목을 일본어로. 아티스트 표기는 그대로(로마자 규칙).
+- 한국 음반 한글(2026-12-22 사용자): 한국 스토어는 검색은 안 되지만 번호 lookup은 됨 → krNames()로 후보·정보의 가수·제목·수록곡을 한글로(가수 이름이 한글로 오는 것만). 점수 계산은 artistOrig(영어 이름)도 봄.
