@@ -605,6 +605,22 @@
           const t = (await itLookup(cand.ref.itunes, cand.ref.c))[0] || {};
           out.releaseDate = ymd(t.releaseDate); out.genres = t.primaryGenreName ? [t.primaryGenreName] : []; out.ms = t.trackTimeMillis || cand.ms || null;
         }
+        // 일본 음반인데 미국 스토어가 로마자·영어 제목을 주면, 같은 번호로 일본 스토어에서 원어(일본어) 제목·수록곡을 받아 바꿈(2026-12-22 사용자)
+        if (cand.ref.c !== 'JP') {
+          try {
+            const jp = await itLookup(cand.ref.itunes, 'JP', cand.kind === 'album' ? 'song' : '');
+            const ja = jp.find(x => x.wrapperType === 'collection') || jp[0] || {};
+            const jts = jp.filter(x => x.wrapperType === 'track' && x.kind === 'song').sort((x, y) => (x.discNumber - y.discNumber) || (x.trackNumber - y.trackNumber));
+            const jName = cand.kind === 'album' ? stripKind(ja.collectionName || '').name : (ja.trackName || '');
+            const japanese = /J-|Anime|Japan|Kayokyoku|Enka|Vocaloid|アニメ|歌謡/i.test((ja.primaryGenreName || '') + ' ' + out.genres.join(' ')) || hasJa(ja.artistName);
+            const jaCount = [jName, ...jts.map(t => t.trackName)].filter(hasJa).length;
+            if (japanese && jaCount) {
+              if (hasJa(jName)) out.name = jName;
+              if (cand.kind === 'album' && jts.length === out.tracks.length) out.tracks = jts.map((t, i) => hasJa(t.trackName) ? t.trackName : out.tracks[i]);
+              out.sources.push('itunes-jp');
+            }
+          } catch (e) { console.warn('[AutoFill] iTunes JP', e); }
+        }
         // 한글·일본어로 쳤는데 iTunes가 로마자 제목을 주면 MusicBrainz에서 원어 제목·수록곡을 찾아 바꿈
         const typed = cand.ref.q || '';
         if ((hasKo(typed) || hasJa(typed)) && isLatin(out.name)) {
