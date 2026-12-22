@@ -1130,7 +1130,7 @@ function wipe(fn,c){if(matchMedia('(prefers-reduced-motion:reduce)').matches||do
 /* LIBRARY: 멀리서 TV가 딸깍 켜지고 → 줌인되는 동안 TV 안에서 노랑·고리·별무늬를 지나 라이브러리가 지지직 보이다가 → 다 확대되는 순간 그대로 라이브러리.
    TV 화면 자리는 캔버스를 투명하게 뚫고, 뒤의 진짜 라이브러리(#lib)를 tvLib()가 TV 화면 크기로 줄여 같이 키움.
    전부 셰이더 하나로 그림(art/tv.webp는 화면을 비운 TV). 시간은 T(초), 아무 키나 누르면 빨리 감기 */
-const TVT={snd:.22,end:3.95,far:.8,go:3.12,hit:3.78};   // far: 처음 TV 크기, go~hit: 빨려드는 동안
+const TVT={snd:.22,end:3.95,far:1,go:3.12,hit:3.78};   // far: 처음 TV 크기, go~hit: 빨려드는 동안
 const TVS=`precision highp float;uniform vec2 R;uniform vec4 Z;uniform float t,A;uniform sampler2D I;
 float h1(float n){return fract(sin(n*91.345)*47453.5);}float h2(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 float ss(float a,float b,float x){return smoothstep(a,b,x);}
