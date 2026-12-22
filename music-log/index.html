@@ -1251,9 +1251,11 @@ const SORTS=[
   {k:'abc',l:'제목순',d:1,v:g=>ttl(g)||null,s:true},
   {k:'art',l:'아티스트순',d:1,v:g=>g.artist||null,s:true},
   {k:'len',l:'재생 시간순',d:-1,v:g=>g.runtime??null}];
-const sortSt=(()=>{try{const o=JSON.parse(localStorage.getItem('musiclog.sort')||'{}');if(SORTS.some(x=>x.k===o.k)&&(o.d===1||o.d===-1))return o}catch(e){}return {k:'new',d:-1}})();
+const sortSt=(()=>{try{const o=JSON.parse(localStorage.getItem('musiclog.sort')||'{}');if(SORTS.some(x=>x.k===o.k)&&(o.d===1||o.d===-1))return o}catch(e){}return {k:'rnd',d:-1}})();   // 처음엔 무작위(2026-12-22 사용자), 정렬을 누르면 그 순서로
+const rndRank=new Map(),rndOf=g=>{let r=rndRank.get(g.id);if(r==null){r=Math.random();rndRank.set(g.id,r)}return r};   // 보는 동안엔 순서 고정, 새 기록은 무작위 자리
 const byNew=(a,b)=>String(b.year).localeCompare(String(a.year))||b.createdAt-a.createdAt;   // 최근 연도·최근 추가한 게 맨 위
 function sortCmp(){const S0=SORTS.find(x=>x.k===sortSt.k)||SORTS[0],d=sortSt.d;
+  if(sortSt.k==='rnd')return (a,b)=>rndOf(a)-rndOf(b);
   if(S0.k==='new')return d<0?byNew:(a,b)=>-byNew(a,b);
   return (a,b)=>{const x=S0.v(a),y=S0.v(b);if(x==null||y==null)return x==null&&y==null?byNew(a,b):x==null?1:-1;
     const c=S0.s?COL.compare(String(x),String(y)):x<y?-1:x>y?1:0;return c*d||byNew(a,b)}}
