@@ -538,6 +538,17 @@
       if (!A.length && !S.length) {
         const [al, so] = await Promise.all([itSearch(q, 'album', 10).catch(() => []), itSearch(q, 'song', 10).catch(() => [])]);
         A = al.map(a => albumCand(a, q)); S = so.map(t => songCand(t, q));
+        // iTunes 검색엔 빠지는 앨범이 있음(예: A$AP Rocky 'LONG.LIVE.A$AP'). 앨범 위주일 땐 맨 위 가수의 앨범 목록도 합침(2026-12-22)
+        if (want !== 'single') {
+          const cnt = {}; for (const a of al.slice(0, 8)) if (a.artistId) cnt[a.artistId] = (cnt[a.artistId] || 0) + 1;
+          const aid = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x])[0];
+          if (aid) try {
+            const c0 = (al.find(a => String(a.artistId) === aid) || {})._c || 'US';
+            const more = (await itLookup(aid, c0, 'album')).filter(x => x.wrapperType === 'collection').map(x => albumCand({ ...x, _c: c0 }, q));
+            const have = new Set(A.map(a => nk(a.name)));
+            A = A.concat(more.filter(m => m.type !== 'single' && !have.has(nk(m.name)) && (have.add(nk(m.name)), true)));
+          } catch (e) { /* 목록을 못 받아도 검색 결과는 그대로 */ }
+        }
       }
       const seen = new Set(), out = [];
       const pool = want === 'album' ? [...A, ...S.slice(0, 2)] : want === 'single' ? [...S.slice(0, 5), ...A.filter(a => a.type !== 'album'), ...A.filter(a => a.type === 'album').slice(0, 2)] : [...A.slice(0, 4), ...S.slice(0, 4), ...A.slice(4), ...S.slice(4)];
