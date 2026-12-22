@@ -7,7 +7,7 @@
 <script src="../lib/supabase.js?v=40"></script>
 <script src="../lib/site.js?v=40"></script>
 <script src="../autofill/autofill.js?v=40"></script>
-<script src="../lib/bgm.js?v=4"></script>
+<script src="../lib/bgm.js?v=5"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['gamelog.v1.ui'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -1128,7 +1128,7 @@ const ZONE={lib:'polygon(46% 0,97% 0,97% 30%,100% 55%,86% 66%,78% 48%,58% 35%,49
 function vHero(){return `<section class="gh go" id="gh" aria-label="게임 메뉴">
     <div class="gb gb-0"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><circle class="r1" cx="800" cy="470" r="395"/><circle class="r2" cx="1290" cy="210" r="150"/>${['M0 742H1600','M1392 0V1000','M150 1000L1010 0','M820 1000L1600 236','M0 176L690 0'].map((d,i)=>`<path class="ln" pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}${[[1290,210,170],[170,742,150],[1392,742,130]].map(([x,y,q],i)=>`<circle class="pu" style="--i:${i}" cx="${x}" cy="${y}" r="${q}"/>`).join('')}</svg></div><div class="gb gb-y">${[['150vmax','#f0a413'],['112vmax','#ffcf12'],['84vmax','#ffe81f'],['50vmax','#fff04a'],['26vmax','#ffd91a']].map(([w,c],i)=>`<i style="--w:${w};--c:${c};--i:${i}"></i>`).join('')}</div>
     <div class="gb gb-b">${Array.from({length:22},(_,i)=>`<i style="--x:${(i*37+9)%100}%;--w:${6+(i*13)%30}px;--t:${7+(i*5)%9}s;--d:${-((i*3.7)%14).toFixed(1)}s"></i>`).join('')}</div><div class="gb gb-r"></div>
-    <div class="gp" aria-hidden="true">${MENU.map(([k,,,f],i)=>`<div data-who="${k}" style="--i:${i};--fx:${['7%','-9%','2%'][i]};--fy:${['-6%','3%','9%'][i]};--m:url(art/${f}-sh.webp)"><img src="art/${f}.webp" alt="" decoding="async"><i></i></div>`).join('')}</div>
+    <div class="gp" aria-hidden="true">${MENU.map(([k,,,f],i)=>`<div data-who="${k}" style="--i:${i};--fx:${['7%','-9%','2%'][i]};--fy:${['-6%','3%','9%'][i]};--m:url(art/${f}-sh.webp?v=2)"><img src="art/${f}.webp?v=2" alt="" decoding="async"><i></i></div>`).join('')}</div>
     <div class="gz" aria-hidden="true">${MENU.map(([k])=>`<a href="${menuHref(k)}" data-menu="${k}" tabindex="-1" style="--z:${ZONE[k]}"></a>`).join('')}</div>
     <nav aria-label="메뉴">${MENU.map(([k,,l],i)=>`<a class="mi mi-${k}" href="${menuHref(k)}" data-menu="${k}" aria-label="${l}" style="--i:${i};--mx:${k==='tier'?'-40vw':'40vw'}"><span class="mtw" aria-hidden="true"><svg viewBox="${WORD[k][0]}">${WORD[k][1].map((d,n)=>`<path style="--n:${n};--k:${(n*5+i*2)%7};--lx:${[-90,60,-40,110,-70,30,80][(n+i)%7]}%;--ly:${[40,-70,90,-30,60,-90,20][(n*2+i)%7]}%;--lr:${[-5,4,-3,6,-4,3,-6][n%7]}deg" d="${d}"/>`).join('')}</svg></span><em aria-hidden="true">${l}</em></a>`).join('')}</nav>
     <small class="ghcr">illust. FiFS</small></section>`}
@@ -1385,17 +1385,15 @@ function fanInit(){const f=$('#fan');if(!f||f===FAN.f)return fanDraw();FAN.f=f;F
   $('#fdeck').addEventListener('mouseenter',()=>FAN.hold=1,true);$('#fdeck').addEventListener('mouseleave',()=>FAN.hold=0,true);
   f.addEventListener('click',e=>{const c=e.target.closest('.fc');if(c){e.stopPropagation();const d=c._k-FAN.i;d?fanGo(d):openView(fanAt(c._k).id);return}
     const b=e.target.closest('[data-fgo]');if(b)b.dataset.fgo==='exit'?libExit():pageTo(2)})}
-/* 배경음악(lib/bgm.js): 메뉴에서 LIBRARY에 올리면 아주 작게 켜져 서서히 커지고, TV가 켜진 동안은 거의 안 들리게, 빨려들면 돌아와 라이브러리 내내 깔림 */
-function bgmTick(){const B=window.Bgm;if(!B?.ready)return;const tv=document.querySelector('.tvo');
-  if(document.hidden)return B.to(0,.3);
-  if(tv)return tv._in?B.to(1,1.4):B.to(.1,.35);
-  const lib=ui.view==='lib'||ui.view==='list'&&$('#gh')?.dataset.on==='lib';
-  B.to(lib?1:0,lib?(B.level?1.2:3):.9)}
-/* 라이브러리 글꼴은 메뉴를 보는 동안 미리 받아 둠(들어갈 때 글꼴이 바뀌어 보이지 않게) */
-setTimeout(()=>{const t=list().map(g=>(g.titleKo||'')+(g.titleEn||'')).join('')+'내 점수메타시간진행중드랍 CHANNEL0123456789SABC';for(const f of ['900 20px "Noto Serif KR"','700 20px Newsreader','500 20px "Alegreya Sans"','400 20px "Gowun Dodum"'])document.fonts.load(f,t).catch(()=>{})},1800);
+/* 배경음악(lib/bgm.js). RECAP 노래(BgmR)는 메뉴에서 빨간 인물에 올릴 때와 RECAP 화면에서. 라이브러리 노래는 메뉴에서 LIBRARY에 올리면 아주 작게 켜져 서서히 커지고, TV가 켜진 동안은 거의 안 들리게, 빨려들면 돌아와 라이브러리 내내 깔림 */
+function bgmTick(){const tv=document.querySelector('.tvo'),on=ui.view==='list'?$('#gh')?.dataset.on:'';
+  for(const [B,k] of [[Bgm,'lib'],[BgmR,'recap']]){if(!B.ready)continue;
+    if(document.hidden){B.to(0,.3);continue}
+    if(tv&&k==='lib'){tv._in?B.to(1,1.4):B.to(.1,.35);continue}
+    const p=!tv&&(ui.view===k||on===k);B.to(p?1:0,p?(B.level?1.2:3):.9)}}
 /* 주인으로 로그인돼 있으면 비공개 보관함의 노래를 저절로 받음(다른 컴퓨터에서 로그인만 하면 나오게). 이미 틀 노래가 있으면 새 노래는 다음에 들어올 때부터 */
 if(window.Bgm){const go=ok=>{if(ok&&!go.on){go.on=1;setInterval(bgmTick,150);document.addEventListener('visibilitychange',bgmTick)}};
-  Bgm.load().then(async ok=>{go(ok);if(window.Site&&await Site.ready&&await Bgm.pull(Site.client)&&!ok)go(await Bgm.load())}).catch(e=>console.warn('[bgm]',e))}
+  (async()=>{for(const B of [Bgm,BgmR])try{const ok=await B.load();go(ok);if(window.Site&&await Site.ready&&await B.pull(Site.client)&&!ok)go(await B.load())}catch(e){console.warn('[bgm]',e)}})()}
 /* 라이브러리 안에서 한 화면씩 넘기기: 카드(1) → 전체 카드(2). 전체 카드부터는 보통 스크롤. 카드에서 더 올려도 메인은 안 나옴 */
 const PG={on:0,last:0,dy:0,rest:1};
 const pageTop=i=>{const e=[null,$('#lib'),$('#grd')][i];return e?Math.round(e.getBoundingClientRect().top+scrollY):0};
