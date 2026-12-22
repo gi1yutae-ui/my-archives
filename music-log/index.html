@@ -6,6 +6,7 @@
 <script src="../lib/config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="../lib/site.js"></script>
+<script src="../lib/genres.js"></script>
 <script src="../autofill/autofill.js"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['musiclog.v1.ui','musiclog.mode','musiclog.sort'].forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -180,7 +181,7 @@ dialog::backdrop{background:radial-gradient(ellipse at center,rgba(26,8,52,.5),r
 .facts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .facts b{color:var(--ink);font-weight:700}
 .genres{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
-.genres span{font-size:13px;padding:2px 10px;background:var(--card);border:1px solid var(--line)}
+.genres span{font-size:13px;padding:2px 10px;background:var(--card);border:1px solid var(--line)}.genres span.st{background:none;border-style:dashed;opacity:.75;font-size:12px}
 .scores2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 28px;margin-top:18px}
 .sblk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
 .sblk.wide{grid-column:1/-1}
@@ -454,7 +455,7 @@ body.wide .pick .pk-tr li{white-space:nowrap}
 .pick .en{color:#a3a3ab;margin-top:4px;font-size:15px}
 .pick .ar{color:#e6e6ea;margin-top:8px;font-weight:700}
 .pick .fx{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;color:#8c8c94;font-size:13.5px;align-items:center}.pick .fx b{color:#d8d8dc;font-weight:600}
-.pick .gn{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pick .gn span{font-size:12.5px;color:#c8c8ce;border:1px solid #2c2c31;border-radius:999px;padding:3px 10px}
+.pick .gn{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pick .gn span{font-size:12.5px;color:#c8c8ce;border:1px solid #2c2c31;border-radius:999px;padding:3px 10px}.pick .gn span.st{border-color:transparent;color:#8a8a92;padding-left:4px;padding-right:4px}
 .pick .ln{display:flex;align-items:center;gap:12px;margin-top:16px}
 .pick .ol{margin:0;font-size:15.5px;font-weight:700;color:#f0f0f2;line-height:1.45}
 .pick .ftk{margin-top:12px;font-size:14px;color:#a3a3ab}.pick .ftk b{color:#c9b3ff;font-weight:700}
@@ -571,7 +572,10 @@ function norm(g){
   g.listenDate=normDate(g.listenDate);
   g.year=normYear(g.year,/^\d{4}/.test(g.listenDate)?g.listenDate.slice(0,4):defYear);
   g.runtime=rtParse(g.runtime);
-  g.genres=(Array.isArray(g.genres)?g.genres:String(g.genres||'').split(/[,/|·]/)).map(x=>String(x).trim()).filter(Boolean).slice(0,6);
+  {const MG=window.MusicGenre;   // 장르 기준(2026-12-22 사용자): 애플 뮤직 큰 갈래로 맞춤(lib/genres.js). '힙합/랩'처럼 /가 든 이름이 있어서 /는 아는 이름이 아닐 때만 나눔
+   const raw=(Array.isArray(g.genres)?g.genres:String(g.genres||'').split(/[,|·]/)).flatMap(x=>{x=String(x).trim();return MG&&x.includes('/')&&MG.canon(x)===x?x.split('/'):[x]}).map(x=>String(x).trim()).filter(Boolean);
+   const all=raw.concat(Array.isArray(g.styles)?g.styles:[]);   // 세부 장르(styles, 2026-12-22 사용자: 조금은 살리기)
+   if(MG){const c=MG.split(all);if([...c.genres,...c.styles].join('|')!==all.join('|')&&!Array.isArray(g.genresOrig))g.genresOrig=all.slice(0,6);g.genres=c.genres;g.styles=c.styles}else{g.genres=raw.slice(0,6);g.styles=Array.isArray(g.styles)?g.styles:[]}}
   g.favTrack=String(g.favTrack||'').trim();
   {const raw=(Array.isArray(g.tracks)?g.tracks:String(g.tracks||'').split(/\r?\n| \/ /)).map(x=>String(x).trim()).filter(Boolean).slice(0,60);
    const tk=Array.isArray(g.trackKo)?g.trackKo:[];g.tracks=[];g.trackKo=[];   // trackKo[i] = 수록곡 i의 한국어 번역('원제 | 번역'으로 입력)
@@ -686,7 +690,7 @@ function yearBar(withAll){
   return `<div class="years" role="group" aria-label="연도">${ys.map(y=>`<button data-year="${y}" aria-pressed="${ui.year===y}">${yearLabel(y)}<small>${inYear(y).length}</small></button>`).join('')}</div>`;
 }
 const filtered=()=>{const q=ui.q.trim().toLowerCase();
-  return inYear(ui.year).filter(g=>(!q||[g.titleKo,g.titleEn,g.artist,g.favTrack,g.genres.join(' '),g.source,g.oneLiner,g.reviewTitle,g.review].join(' ').toLowerCase().includes(q))&&(!ui.ty||(ui.ty==='album'?isAlbum(g):!isAlbum(g))))};
+  return inYear(ui.year).filter(g=>(!q||[g.titleKo,g.titleEn,g.artist,g.favTrack,g.genres.join(' '),(g.styles||[]).join(' '),g.source,g.oneLiner,g.reviewTitle,g.review].join(' ').toLowerCase().includes(q))&&(!ui.ty||(ui.ty==='album'?isAlbum(g):!isAlbum(g))))};
 
 /* ---------- views ---------- */
 function vList(){
@@ -836,7 +840,7 @@ function openWrap(y){
 
 /* ---------- 가져오기·내보내기 (CSV / JSON / XLSX 왕복) ---------- */
 const HDR=['연도','제목','영문제목','아티스트','종류','발매일','재생시간','장르','자주듣는곡','수록곡','들은날','들은곳구분','들은곳','반복','내점수','평론가점수','유저점수','한줄평','리뷰제목','리뷰','블로그'];
-const toRow=g=>[g.year,g.titleKo,g.titleEn,g.artist,TY[g.type],g.releaseDate,g.runtime!=null?rtEdit(g.runtime):'',g.genres.join(', '),g.favTrack,trTxt(g,' / '),g.listenDate,g.sourceType?ST[g.sourceType]:'',g.source,g.repeat?'O':'',g.myScore??'',g.score??'',g.userScore??'',g.oneLiner,g.reviewTitle,g.review,g.blog];
+const toRow=g=>[g.year,g.titleKo,g.titleEn,g.artist,TY[g.type],g.releaseDate,g.runtime!=null?rtEdit(g.runtime):'',[...g.genres,...(g.styles||[])].join(', '),g.favTrack,trTxt(g,' / '),g.listenDate,g.sourceType?ST[g.sourceType]:'',g.source,g.repeat?'O':'',g.myScore??'',g.score??'',g.userScore??'',g.oneLiner,g.reviewTitle,g.review,g.blog];
 const COLS=[['year',/^(연도|년도|year)$/i],['titleEn',/영문|english|원제|title.?en/i],['favTrack',/자주\s*듣|최애|대표\s*곡|fav/i],['tracks',/수록곡|트랙\s*리스트|tracklist|tracks/i],['titleKo',/^(제목|앨범|곡|타이틀|title|이름|album|track|song|name)/i],['artist',/아티스트|가수|뮤지션|밴드|artist/i],
   ['type',/^(종류|형태|구분|type|format)$/i],['releaseDate',/발매|release/i],['runtime',/재생\s*시간|러닝|길이|runtime|length|duration/i],['genres',/장르|genre/i],['listenDate',/들은\s*날|청취일|listen|^날짜$|^date$/i],
   ['sourceType',/들은\s*곳\s*구분|경로\s*구분|source.?type/i],['source',/들은\s*곳|경로|서비스|플랫폼|source|where/i],['repeat',/반복|repeat|재청취/i],
@@ -1010,7 +1014,7 @@ function bindLookup(){
         if(!ea.value.trim()||(ea.value.trim()===autoArtist&&artist))ea.value=d.artist.trim()}
       if(typeof d.titleEn==='string'&&keyTitle(d.titleEn)!==keyTitle($('#e_titleKo').value)&&needTr($('#e_titleKo').value)&&/[가-힣]/.test(d.titleEn))set('titleEn',d.titleEn.trim());
       if(typeof d.releaseDate==='string'&&/^\d{4}(-\d{2}(-\d{2})?)?$/.test(d.releaseDate))set('releaseDate',d.releaseDate);
-      if(Array.isArray(d.genres))set('genres',d.genres.map(String).slice(0,3).join(', '));
+      if(Array.isArray(d.genres))set('genres',(window.MusicGenre?(x=>[...x.genres,...x.styles])(MusicGenre.split(d.genres)):d.genres.map(String).slice(0,3)).join(', '));
       {const m=rtParse(d.duration)??rtParse(+d.totalMinutes);if(m)set('runtime',rtEdit(m))}
       const tr=Array.isArray(d.tracks)?d.tracks.map(x=>String(typeof x==='object'&&x?x.title||'':x).trim()).filter(Boolean).slice(0,60):[];
       const trk=Array.isArray(d.tracksKo)?d.tracksKo:[];
@@ -1077,7 +1081,7 @@ function openView(id){
       <h2>${T(g)}</h2>${g.titleKo&&g.titleEn?`<div class="en">${esc(g.titleEn)}</div>`:''}
       ${g.artist?`<div style="font-weight:800;font-size:18px;margin-top:6px">${esc(g.artist)}</div>`:''}
       <div class="facts">${facts}</div>
-      ${g.genres.length?`<div class="genres">${g.genres.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+      ${g.genres.length?`<div class="genres">${g.genres.map(x=>`<span>${esc(x)}</span>`).join('')}${(g.styles||[]).map(x=>`<span class="st">${esc(x)}</span>`).join('')}</div>`:''}
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0"><span class="vb ty big"><span>${TY[g.type]}</span></span>${srcBadges(g,true)}</div>
       ${g.favTrack&&isAlbum(g)?`<div class="ft2" style="margin:0 0 14px"><span style="color:var(--mute);white-space:nowrap">자주 듣는 곡</span><i>♪</i><span>${esc(g.favTrack)}</span></div>`:''}
       ${spUrl(g)?`<a class="blogl spl" href="${esc(spUrl(g))}" target="_blank" rel="noopener noreferrer"><i class="spd" aria-hidden="true"></i>Spotify에서 듣기 <span aria-hidden="true">↗</span></a> `:''}${g.blog?`<a class="blogl" href="${esc(g.blog)}" target="_blank" rel="noopener noreferrer"><i>${nv?'N':'B'}</i>${nv?'네이버 블로그':'블로그'} 리뷰 <span aria-hidden="true">↗</span></a>`:''}
@@ -1116,7 +1120,7 @@ function openEdit(id){if(window.SITE_RO)return;
       <div><h4>음악 정보</h4><div class="fg">
         <label class="f">발매일<input type="text" class="dpk" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" id="e_releaseDate" value="${esc(editing.releaseDate)}"></label>
         <label class="f">재생 시간<input type="text" inputmode="decimal" maxlength="8" id="e_runtime" value="${rtEdit(editing.runtime)}" placeholder="예: 42 또는 3:45"></label>
-        <label class="f">장르<input type="text" id="e_genres" value="${esc(editing.genres.join(', '))}" placeholder="인디, 록"></label>
+        <label class="f">장르<input type="text" id="e_genres" value="${esc([...editing.genres,...(editing.styles||[])].join(', '))}" placeholder="록, 얼터너티브"></label>
         <label class="f" id="favBox" ${isAlbum(editing)?'':'hidden'}>자주 듣는 곡<span class="ftw"><input type="text" id="e_favTrack" value="${esc(editing.favTrack)}" placeholder="앨범에서 자주 듣는 곡" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ftl"><span class="ftl" id="ftl" role="listbox" popover="manual"></span></span></label>
       </div>
       <label class="f" style="margin-top:12px">수록곡<textarea id="e_tracks" rows="5" placeholder="한 줄에 한 곡 (번역은 '원제 | 번역')" style="line-height:1.6">${esc(trTxt(editing,'\n'))}</textarea></label></div>
@@ -1173,7 +1177,7 @@ function openEdit(id){if(window.SITE_RO)return;
   $('#ef').onsubmit=async e=>{
     e.preventDefault();const v=k=>$('#e_'+k).value;
     const g2={...editing,titleKo:v('titleKo'),titleEn:v('titleEn'),artist:v('artist'),type:editing.type,year:v('year')===OLD&&!YEARS.includes(editing.year)?editing.year:v('year'),
-      myScore:editing.myScore,releaseDate:v('releaseDate'),runtime:v('runtime'),genres:v('genres'),favTrack:v('favTrack'),tracks:v('tracks'),trackKo:[],oneLiner:v('oneLiner'),blog:v('blog'),reviewTitle:'',review:v('review')};
+      myScore:editing.myScore,releaseDate:v('releaseDate'),runtime:v('runtime'),genres:v('genres'),styles:[],favTrack:v('favTrack'),tracks:v('tracks'),trackKo:[],oneLiner:v('oneLiner'),blog:v('blog'),reviewTitle:'',review:v('review')};
     await put(g2);if(isNew){stk.pos=null;stk.sel=null}{const m=isAlbum(g2)?'album':'single';if(m!==ui.mode){ui.mode=m;try{localStorage.setItem('musiclog.mode',m)}catch(e){}ui.genres=[];stk.pos=null}}dlg.close();softRender();toast('저장했어요');linkFav(g2.id);
   };
 }
@@ -1474,7 +1478,7 @@ function pickInfo(g){
   const nv=/naver\.com/i.test(g.blog),hasRv=g.oneLiner||g.review.trim();
   const keepPl=same?p.querySelector('.pk-pl'):null;   // 같은 음반을 다시 그릴 땐 재생기를 그대로 둠(소리는 계속인데 버튼이 사라지던 문제)
   p.innerHTML=`<div class="pkw"><div class="pk-in"><h2>${T(g)}</h2>${g.titleKo&&g.titleEn?`<div class="en">${esc(g.titleEn)}</div>`:''}${g.artist?`<div class="ar">${esc(g.artist)}</div>`:''}
-    <div class="fx">${fx}</div>${g.genres.length?`<div class="gn">${g.genres.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+    <div class="fx">${fx}</div>${g.genres.length?`<div class="gn">${g.genres.map(x=>`<span>${esc(x)}</span>`).join('')}${(g.styles||[]).map(x=>`<span class="st">${esc(x)}</span>`).join('')}</div>`:''}
     
     ${g.favTrack&&isAlbum(g)&&!g.tracks.length?`<div class="ftk">자주 듣는 곡 <b>${esc(g.favTrack)}</b></div>`:''}
     <div class="pk-pl" hidden></div>
