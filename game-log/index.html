@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <script>window.SITE_APP='game'</script>
-<script src="../lib/config.js?v=40"></script>
-<script src="../lib/supabase.js?v=40"></script>
-<script src="../lib/site.js?v=40"></script>
-<script src="../autofill/autofill.js?v=40"></script>
+<script src="../lib/config.js?v=41"></script>
+<script src="../lib/supabase.js?v=41"></script>
+<script src="../lib/site.js?v=41"></script>
+<script src="../autofill/autofill.js?v=41"></script>
 <script src="../lib/bgm.js?v=6"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['gamelog.v1.ui'].forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -292,7 +292,7 @@ html.ro #mMerge{display:none}
 .k-switch{--k:#e60012}.k-ps{--k:#2f6fe4}.k-xbox{--k:#14a114}.k-steam{--k:light-dark(#1b2838,#c7d5e0)}.k-pc{--k:light-dark(#5b6478,#b5bdd3)}.k-other{--k:light-dark(#7a6a55,#cbb89c)}
 .plays .pr{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 44px;gap:6px;margin-bottom:6px}
 .tc .pbs{justify-content:center;margin-top:3px}.tc .pb{height:20px;font-size:11px;padding:0 6px 0 5px}.tc .pb svg,.tc .pb img.sti{width:11px;height:11px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html.calm{*{transition:none!important}}
 /* ---- refined theme (layout unchanged) ---- */
 h1,h2,h3,.disp,.thumb,.tier,.trow>.lab,.kpi b,.tpick button{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-weight:800;letter-spacing:-.03em}
 .tier,.trow>.lab,.tpick button{font-weight:900;color:#111113;letter-spacing:0}
@@ -405,7 +405,7 @@ header::after{top:0;bottom:auto;height:104px;width:8px;right:150px}
 .hpic{top:0;bottom:auto;height:104px;max-width:none;aspect-ratio:464/400;background-position:right center}
 nav.tabs{margin-top:10px}
 header .sync{display:none}nav.tabs a{padding:10px 14px}}
-@media(prefers-reduced-motion:reduce){.gc:hover{transform:none}}
+html.calm{.gc:hover{transform:none}}
 /* 배지 글자 정중앙 정렬 */
 .tier,.my,.ms,.us{display:inline-grid;place-items:center;line-height:1;text-align:center;font-style:normal;padding-top:0;padding-bottom:0;font-variant-numeric:tabular-nums}
 .tier,.my,.ms,.us,.trow>.lab>div{text-box:trim-both cap alphabetic}
@@ -459,7 +459,7 @@ input.dpk{padding-right:44px}
 .wfaces{display:flex;align-items:center;margin-top:18px}.wfaces img{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:50% 15%;border:3px solid #0b0b0c;background:#eee;margin-left:-12px}.wfaces img:first-child{margin-left:0}.wfaces{flex-wrap:wrap}.wfaces span{flex-basis:100%;margin:10px 0 0;font-size:14px;font-weight:700;opacity:.85}
 .wprev:focus-visible,.wnext:focus-visible{outline:none}
 @keyframes wIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.wst{animation:none}}
+html.calm{.wst{animation:none}}
 .wgo{margin-top:4px;justify-self:start}
 .hero h2{word-break:keep-all;text-wrap:balance}
 .wrap-ov,.wrap-ov *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.wprev:focus,.wnext:focus,.wx:focus{outline:none}
@@ -602,7 +602,7 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 .fan.zz .fc.on .cd{box-shadow:calc(var(--u)*-3) 0 #ff2f7daa,calc(var(--u)*3) 0 #25c4ffaa}
 .fan.zz :is(.who,.finf,.fch){animation:jtGo .42s steps(1) both}
 @keyframes jtGo{0%{translate:calc(.9*var(--v))}15%{translate:calc(-1.3*var(--v))}30%{translate:calc(.5*var(--v))}45%{translate:calc(-.4*var(--v))}62%{translate:calc(.8*var(--v))}74%,100%{translate:0}}
-@media (prefers-reduced-motion:reduce){.rgs i{animation-play-state:paused}.crt i{display:none}}
+html.calm{.rgs i{animation-play-state:paused}.crt i{display:none}}
 /* 가운데 게임 정보: 상자 없이 표지 옆에 글자만 */
 .finf{position:absolute;left:calc(127*var(--v));right:calc(4*var(--v));top:50%;z-index:1;color:var(--ink4);transition:opacity .3s .35s}
 .fan.pre .finf{opacity:0;transition:none}
@@ -656,7 +656,7 @@ body[data-view=list] header h1{padding-right:0}
 .lib-h{flex-wrap:wrap}.lib-f input{max-width:none;flex-basis:100%}
 @media(max-width:699px){.gl{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 14px}}
 .pfs{overflow-x:auto;max-width:100%}.pfs button{flex:none}}
-@media(prefers-reduced-motion:reduce){.fan.pre .pp{transform:none;opacity:1}.fan.pre .ln{clip-path:none}.gh,.gh *,.gh *::before,.gh *::after,.gk,.fan *{animation:none!important;transition:none!important}}
+html.calm{.fan.pre .pp{transform:none;opacity:1}.fan.pre .ln{clip-path:none}.gh,.gh *,.gh *::before,.gh *::after,.gk,.fan *{animation:none!important;transition:none!important}}
 /* ---- 라이브러리 게임 상세(2026-12-23 사용자: 페르소나 소환 모션 → 오른쪽에 뜬 표지, 왼쪽에 게임 정보). 단위 --u는 화면 맞춤 ---- */
 .sm{position:fixed;inset:0;z-index:70;overflow:hidden;background:#0c080a;cursor:pointer;animation:smIn .1s linear both}@keyframes smIn{from{opacity:0}}
 .sm canvas{position:absolute;left:0;top:0}.sm .v{inset:0;width:100%;height:100%;object-fit:cover}.sm .c{transform-origin:0 0;visibility:hidden;will-change:transform}
@@ -705,7 +705,7 @@ body[data-view=list] header h1{padding-right:0}
 .pft{position:absolute;left:calc(9*var(--u));bottom:calc(3*var(--u));display:flex;gap:calc(1*var(--u));align-items:center;animation:smIn .3s calc(var(--d) + .3s) both}.pft button,.pv .stx .lnk{min-height:40px;padding:4px 16px;border:0;background:#00000059;color:#f1deb4;font:500 16px/1.2 var(--hf);text-decoration:none}.pft button:hover{background:#000000a0;color:#fff}.pft #mEdit{background:var(--gd);color:#241503;font-weight:700}.pft .danger{background:none;color:#cdb98d}
 .pv .xbtn{clip-path:none;position:absolute;right:calc(3*var(--u));top:calc(3*var(--u));z-index:3;background:#0000004d;color:#fff6d8;border:0;border-radius:50%}
 html.ro .pft{display:none}html.ro .pin{bottom:0}
-@media(prefers-reduced-motion:reduce){.pv,.pv *,.pv *::after{animation:none!important}.pcv .fl{transform:rotateZ(-7deg) rotateY(11deg)}}
+html.calm{.pv,.pv *,.pv *::after{animation:none!important}.pcv .fl{transform:rotateZ(-7deg) rotateY(11deg)}}
 </style>
 </head>
 <body>
@@ -1214,6 +1214,8 @@ float k=smoothstep(.56,.8,b(q*2.3+f*9.+vec2(-t*.03,t*.022)+40.));c*=1.-.5*k;
 gl_FragColor=vec4(mix(c,vec3(1.),lines(gl_FragCoord.xy)*.5),1);}`;
 const BG={c:null,on:0};
 /* 첫 화면이 다 들어온 뒤에 풀리는 약속. 셰이더 만들기·노래 풀기처럼 무거운 일은 이 뒤로 미룸(2026-12-23 사용자: 처음 들어갈 때 가끔 버벅거림) */
+/* 움직임 줄이기: 윈도 설정이 아니라 ⚙의 스위치만 따름(lib/site.js, 2026-12-23) */
+function still(){return document.documentElement.classList.contains('calm')}
 let calmOk;const calm=new Promise(r=>calmOk=r);
 function heroGo(h){
   if(h._go)return;h._go=1;const load=u=>{const i=new Image();i.src=u;return i.decode().catch(()=>{})},T=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1225,7 +1227,7 @@ function glDone(g,P,x,fn){if(x&&!g.isContextLost()&&!g.getProgramParameter(P,x.C
 function bgPaint(){
   const h=$('#gh');if(h){heroGo(h);calm.then(()=>{if($('#gh')===h){tvInit();bgStart(h)}})}else calmOk()}
 function bgStart(h){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches||BG.bad)return;
+  if(still()||BG.bad)return;
   if(!BG.c&&!bgInit()){BG.bad=1;return}
   const box=h.querySelector('.gb-0');if(BG.c.parentNode!==box)box.prepend(BG.c);
   BG.io?.disconnect();BG.io=new IntersectionObserver(([e])=>{BG.see=e.isIntersecting;h.classList.toggle('off',!e.isIntersecting);bgRun()});BG.io.observe(h)}
@@ -1258,7 +1260,7 @@ function bgFrame(now){
   BG.x+=(BG.mx-BG.x)*.05;BG.y+=(BG.my-BG.y)*.05;
   g.uniform2f(BG.U.R,W,H);g.uniform1f(BG.U.t,BG.t+20);g.uniform2f(BG.U.M,BG.x,BG.y);g.drawArrays(g.TRIANGLES,0,3);BG.c.classList.add('ok')}
 /* 화면 넘기기: 조각이 화면을 다 가린 순간 fn() */
-function wipe(fn,c){if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.querySelector('.wp'))return fn();const w=document.createElement('div');w.className='wp';if(c)w.style.setProperty('--wc',c);w.innerHTML='<i></i><i></i><i></i>';document.body.append(w);setTimeout(fn,400);setTimeout(()=>w.remove(),900)}
+function wipe(fn,c){if(still()||document.querySelector('.wp'))return fn();const w=document.createElement('div');w.className='wp';if(c)w.style.setProperty('--wc',c);w.innerHTML='<i></i><i></i><i></i>';document.body.append(w);setTimeout(fn,400);setTimeout(()=>w.remove(),900)}
 /* LIBRARY: 멀리서 TV가 딸깍 켜지고 → 줌인되는 동안 TV 안에서 노랑·고리·별무늬를 지나 라이브러리가 지지직 보이다가 → 다 확대되는 순간 그대로 라이브러리.
    TV 화면 자리는 캔버스를 투명하게 뚫고, 뒤의 진짜 라이브러리(#lib)를 tvLib()가 TV 화면 크기로 줄여 같이 키움.
    전부 셰이더 하나로 그림(art/tv.webp는 화면을 비운 TV). 시간은 T(초), 아무 키나 누르면 빨리 감기 */
@@ -1349,9 +1351,9 @@ function tvDraw(T,q){const g=TV.g,w=TV.c.clientWidth||innerWidth,h=TV.c.clientHe
   g.uniform2f(TV.U.R,W,H);g.uniform1f(TV.U.t,T);g.uniform2f(TV.U.K,C.kx,C.ky);g.uniform4f(TV.U.Z,C.vel,C.x,C.y,C.u);g.uniform1f(TV.U.A,Math.min(1,T/.2));g.drawArrays(g.TRIANGLES,0,3)}
 function tvGo(fn,c){
   if(document.querySelector('.tvo'))return;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return wipe(fn,c);
+  if(still())return wipe(fn,c);
   if(!TV.c){TV.bad=0;tvInit()}if(TV.bad)return wipe(fn,c);
-  // 아직 준비 전이면 검은 화면에서 잠깐 기다렸다 켬(3초 넘으면 예전 넘김)
+  // 아직 준비 전이면 검은 화면에서 잠깐 기다렸다 켬(8초 넘으면 예전 넘김)
   const w=document.createElement('div'),tc=TV.c;w.className='wp tvo wait';w.append(tc);w.insertAdjacentHTML('beforeend',TVF);document.body.append(w);
   let ac=null,vol=null,t0=0,t1=0,last=0,T=0,ff=1,q=1,slow=0,moved=0;try{ac=new AudioContext()}catch{}
   const skip=e=>{e.preventDefault();e.stopPropagation();if(T>.25&&ff===1){ff=5;vol?.gain.setTargetAtTime(0,ac.currentTime,.12)}};
@@ -1359,7 +1361,7 @@ function tvGo(fn,c){
   w.addEventListener('pointerdown',skip);addEventListener('keydown',skip,true);
   const step=now=>{
     if(TV.c!==tc)return done();
-    if(!TV.ready){t1=t1||now;if(now-t1<3000)return void requestAnimationFrame(step);moved=1;done();return wipe(fn,c)}
+    if(!TV.ready){t1=t1||now;if(now-t1<8000)return void requestAnimationFrame(step);moved=1;done();return wipe(fn,c)}
     if(!t0){t0=last=now;if(ac&&TV.snd){const n=ac.createBufferSource(),v=vol=ac.createGain();n.buffer=TV.snd;v.gain.value=.8;n.connect(v).connect(ac.destination);n.start(ac.currentTime+TVT.snd)}}
     const d=(now-last)/1000;last=now;T+=Math.min(d,.07)*ff;   // 잠깐 멈칫해도 장면을 건너뛰지 않음
     if(T>=TVT.end)return done();
@@ -1401,7 +1403,7 @@ const z3=n=>{n=String(n);return /^\d{1,2}$/.test(n)?`<s>${'0'.repeat(3-n.length)
 const chNos=()=>new Map(list().sort((a,b)=>(a.startDate||'').localeCompare(b.startDate||'')||(a.titleKo||a.titleEn).localeCompare(b.titleKo||b.titleEn,'ko')||(a.id<b.id?-1:1)).map((g,i)=>[g.id,i+1]));
 function fanCh(g){const c=$('#fch'),t=String(chNos().get(g.id)).padStart(2,'0');if(c._t===t)return;const had=c._t;c._t=t;c.querySelector('b').classList.toggle('l',t.length>2);
   const b=c.querySelector('b'),put=n=>{const x=String(n).padStart(2,'0');b.innerHTML=x.replace(/^0/,'<s>0</s>')},N=list().length;clearTimeout(fanCh.t);
-  if(!had||N<5||matchMedia('(prefers-reduced-motion:reduce)').matches){c.classList.remove('go');b.style.transform='';return put(t)}
+  if(!had||N<5||still()){c.classList.remove('go');b.style.transform='';return put(t)}
   let i=0;const step=()=>{if(i===CHT.length){c.classList.remove('go');b.style.transform='';return put(t)}
     c.classList.add('go');put(1+Math.random()*N|0);b.style.transform=`translateX(${(i%2?-1:1)*(1.4-i*.18)}%) skewX(${(i%2?7:-7)*(1-i/CHT.length)}deg)`;fanCh.t=setTimeout(step,CHT[i++])};step()}
 const CHT=[45,45,50,60,75,95,120];   // 번호 하나가 머무는 시간(ms): 점점 느려지다 멈춤
@@ -1439,15 +1441,15 @@ function fanPos(){const p=fanG(FAN.u)+FAN.off;
 function fanLoop(now){FAN.raf=0;if(!$('#fan')||!FAN.see)return;FAN.raf=requestAnimationFrame(fanLoop);
   const dt=Math.min(.05,(now-FAN.last)/1000);FAN.last=now;
   if(FAN.t0){const x=Math.min(1,(now-FAN.t0)/700);FAN.off=FAN.from*(1-x)**3;if(x===1)FAN.t0=FAN.off=0;return fanPos()}
-  if(document.hidden||dlg.open||document.querySelector('.wp')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(document.hidden||dlg.open||document.querySelector('.wp')||still())return;
   if(FAN.hold&&FAN.u>=0&&FAN.u<.52)return;                    // 손을 올리면 넘어가던 카드만 마저 넘기고 멈춤
   FAN.u+=dt/3.6;if(fanG(FAN.u)>=.5){FAN.i++;FAN.u-=1;fanDraw()}else fanPos()}
 function fanGo(d){if(!$('#fan')||!FAN.ord.length)return;const p=fanG(FAN.u)+FAN.off;FAN.i+=d;FAN.u=REST;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)FAN.off=0;else{FAN.off=FAN.from=p-d;FAN.t0=performance.now()}fanDraw()}
+  if(still())FAN.off=0;else{FAN.off=FAN.from=p-d;FAN.t0=performance.now()}fanDraw()}
 function fanRun(){if(FAN.raf||!FAN.see)return;FAN.last=performance.now();FAN.raf=requestAnimationFrame(fanLoop)}
 /* 지지직(네 번에 한 번꼴: 3~5번째마다, FAN.zz): 투명한 흑백 잡음 그림을 한 번 만들어 두고, 바뀌는 순간 .5초만 화면 전체에 */
 let nzUrl='';function nzImg(){if(nzUrl)return nzUrl;const c=document.createElement('canvas');c.width=240;c.height=135;const x=c.getContext('2d'),d=x.createImageData(240,135);for(let i=0;i<d.data.length;i+=4){const v=Math.random()<.5?18:250;d.data[i]=v;d.data[i+1]=v;d.data[i+2]=v;d.data[i+3]=Math.random()*230}x.putImageData(d,0,0);return nzUrl=c.toDataURL()}
-function fanZz(){const f=$('#fan');if(!f||matchMedia('(prefers-reduced-motion:reduce)').matches||document.querySelector('.wp'))return;f.classList.remove('zz');f.offsetWidth;f.classList.add('zz');clearTimeout(fanZz.t);fanZz.t=setTimeout(()=>f.classList.remove('zz'),540)}
+function fanZz(){const f=$('#fan');if(!f||still()||document.querySelector('.wp'))return;f.classList.remove('zz');f.offsetWidth;f.classList.add('zz');clearTimeout(fanZz.t);fanZz.t=setTimeout(()=>f.classList.remove('zz'),540)}
 /* 화면에 들어오면 그림과 시계판이 자리를 잡음. TV·화면 넘김이 덮고 있는 동안은 기다림(TV는 확 빨려드는 순간 tvLib가 부름) */
 function fanMeet(f=$('#fan')){if(!f?.isConnected||!f.classList.contains('pre')||!FAN.see)return;if(document.querySelector('.wp'))return setTimeout(fanMeet,120,f);f.classList.remove('pre')}
 function fanInit(){const f=$('#fan');if(!f||f===FAN.f)return fanDraw();FAN.f=f;FAN.hold=FAN.t0=FAN.off=0;FAN.u=REST;fanDraw();
@@ -1468,7 +1470,7 @@ if(window.Bgm){const go=ok=>{if(ok&&!go.on){go.on=1;setInterval(bgmTick,150);doc
 /* 라이브러리 안에서 한 화면씩 넘기기: 카드(1) → 전체 카드(2). 전체 카드부터는 보통 스크롤. 카드에서 더 올려도 메인은 안 나옴 */
 const PG={on:0,last:0,dy:0,rest:1};
 const pageTop=i=>{const e=[null,$('#lib'),$('#grd')][i];return e?Math.round(e.getBoundingClientRect().top+scrollY):0};
-function pageTo(i,fn){const a=scrollY,b=pageTop(i),t0=performance.now(),D=matchMedia('(prefers-reduced-motion:reduce)').matches?1:620;PG.on=1;PG.rest=0;
+function pageTo(i,fn){const a=scrollY,b=pageTop(i),t0=performance.now(),D=still()?1:620;PG.on=1;PG.rest=0;
   const st=n=>{const x=Math.min(1,(n-t0)/D),q=x<.5?8*x**4:1-(-2*x+2)**4/2;scrollTo({top:a+(b-a)*q,behavior:'instant'});if(x<1)requestAnimationFrame(st);else{PG.on=0;fn?.()}};requestAnimationFrame(st)}
 addEventListener('wheel',e=>{if(ui.view!=='lib'||!$('#fan')||dlg.open||e.ctrlKey||e.shiftKey||Math.abs(e.deltaY)<Math.abs(e.deltaX)||document.querySelector('.wp'))return;
   const n=performance.now(),gap=n-PG.last,dy=Math.abs(e.deltaY);if(gap>140||dy>PG.dy*1.4&&!PG.on)PG.rest=1;PG.last=n;PG.dy=dy;
@@ -1624,7 +1626,7 @@ function openWrap(y){
   let i=0;const ov=document.createElement('div');ov.className='wrap-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',y+' 되감기');
   ov.innerHTML=`<div class="wbar">${S.map(()=>'<i><b></b></i>').join('')}</div><button type="button" class="wx" aria-label="닫기">✕</button><div class="wst"></div><button type="button" class="wprev" aria-label="이전"></button><button type="button" class="wnext" aria-label="다음"></button>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce=still();
   const show=()=>{const s=S[i];const st=ov.querySelector('.wst');st.className='wst '+s.c;st.innerHTML=s.h;
     ov.querySelectorAll('.wbar b').forEach((b,j)=>b.style.width=j<=i?'100%':'0');
     st.querySelectorAll('.wn').forEach(el=>{const n=+el.dataset.n;if(reduce){el.textContent=n;return}const t0=performance.now();const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/900));el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
@@ -1949,7 +1951,7 @@ function blogUrl(u){u=String(u||'').trim();if(!u)return '';if(!/^[a-z][a-z0-9+.-
    첫 화면에서 가운데 표지를 누르면 summon(): 영상(art/summon.webm, 43장·30fps, 화면 글자는 지운 것) 위에서 노란 카드 자리에 그 게임 표지를 맞춰 그리고(SMQ: 장면마다 카드 네 귀퉁이, 1920x1080),
    주먹을 쥐면 노란 조각도 표지 조각으로(art/summon-m.webp: 35~43장의 조각 자리 3x3) → 노란 고리가 퍼지며 상세 화면, 오른쪽에 표지가 찡 하고 다시 생김. 누르거나 아무 키면 건너뜀 */
 const SMQ={19:[1275,-1462,1963,-128,1374,1887,686,554],20:[1502,-1167,2337,-107,1532,1614,697,554],21:[1481,-920,2284,-97,1506,1358,703,535],22:[1294,-717,2118,-527,1782,801,894,593],23:[1072,-344,1679,-478,1704,622,1092,756],24:[1123,-174,1548,-267,1592,632,1195,723],25:[1170,-219,1387,-274,1508,618,1293,673],26:[1186,-240,1319,-270,1465,618,1336,647],27:[1183,-258,1218,-267,1402,614,1374,622],28:[1132,-275,1238,-295,1449,580,1344,600],29:[984,-266,1293,-339,1532,529,1247,595],30:[853,-270,1370,-371,1621,493,1134,585],31:[811,-290,1403,-372,1646,495,1080,569],32:[802,-341,1424,-356,1635,519,1034,529],33:[822,-371,1409,-344,1605,534,1034,504],34:[815,-390,1411,-364,1609,528,1030,498]};
-const SMV={};const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SMV={};
 function smLoad(){return SMV.p||=(async()=>{const m=new Image();m.src='art/summon-m.webp';const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';
   const b=await (await fetch('art/summon.webm')).blob();v.src=URL.createObjectURL(b);await Promise.all([m.decode(),new Promise((y,n)=>{v.oncanplaythrough=y;v.onerror=n})]);SMV.v=v;SMV.m=m})().catch(e=>{SMV.p=null;console.warn('[summon]',e)})}
 /* 표지를 480x720 그림판에(표지가 없으면 글자) */
