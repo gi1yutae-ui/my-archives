@@ -6,7 +6,7 @@
 <script src="../lib/config.js?v=41"></script>
 <script src="../lib/supabase.js?v=41"></script>
 <script src="../lib/site.js?v=41"></script>
-<script src="../lib/bgm.js?v=6"></script>
+<script src="../lib/bgm.js?v=7"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계정·백업 · My Archives</title>
 <link rel="manifest" href="../manifest.webmanifest">
@@ -163,6 +163,11 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
       <p><b>다른 컴퓨터에서도 들으려면</b> 처음 한 번만 준비하면 돼요. 준비 코드 복사를 누르고, SQL 화면에 붙여 넣어 Run을 누른 뒤, 여기로 돌아와 다시 확인을 누르세요. 그러면 노래가 저절로 올라가요.</p>
       <div class="row" style="margin-top:10px"><button class="main" id="bgCopy">준비 코드 복사</button><a class="btn" id="bgSql" target="_blank" rel="noopener" style="text-decoration:none">SQL 화면 열기</a><button id="bgRe">다시 확인</button></div>
     </div>
+    <div class="box" style="margin-bottom:12px">
+      <p>노래 파일 여러 개를 한 번에 고르면 이름을 보고 알맞은 칸에 넣어요.</p>
+      <div class="row" style="margin-top:10px"><input id="bgFiles" type="file" accept="audio/*,.mp3" multiple hidden><button class="main" id="bgAll">노래 한꺼번에 고르기</button></div>
+      <p id="bgAllMsg" aria-live="polite" style="margin-bottom:0" hidden></p>
+    </div>
     <div class="box" id="bgLib" style="margin-bottom:12px"></div>
     <div class="box" id="bgTier" style="margin-bottom:12px"></div>
     <div class="box" id="bgRecap"></div>
@@ -192,6 +197,7 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
   const log=m=>{$('#log').textContent+=m+'\n'};
 
   // 배경음악 세 곡(라이브러리·티어리스트·RECAP): 이 브라우저에 두고, 주인만 읽는 비공개 보관함(lib/bgm.js cloud·push·pull)에도 자리마다 한 곡. 다른 컴퓨터는 로그인만 하면 저절로 받음
+  const tries=[],stopAll=()=>tries.forEach(f=>f());
   function bgCard(B,box,title,desc){
     box.innerHTML=`<p><b>${title}</b></p><p style="margin-top:4px">${desc}</p>
       <p data-b="Msg" aria-live="polite" style="margin-top:8px"></p>
@@ -199,37 +205,44 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
         <input data-b="File" type="file" accept="audio/*,.mp3" hidden>
         <button class="main" data-b="On" hidden>켜기</button><button data-b="Pick">노래 고르기</button><button data-b="Del" hidden>이 컴퓨터에서 빼기</button>
         <label data-b="VolL" style="display:none;gap:8px;align-items:center">크기 <input data-b="Vol" type="range" min="0" max="1" step=".05"></label>
+        <button data-b="Try" hidden>들어 보기</button>
       </div>
       <p data-b="CMsg" aria-live="polite" style="margin-top:14px;padding-top:12px;border-top:1px solid #8884">확인하는 중…</p>
       <div class="row" style="margin-top:10px"><button class="main" data-b="Up" hidden>내 계정에 보관하기</button><button data-b="CDel" hidden>계정에서 빼기</button></div>`;
     const q=n=>box.querySelector(`[data-b=${n}]`);
+    const NOUP='gamelog.bgmNoUp.'+box.id;   // '계정에서 빼기'를 누른 컴퓨터는 저절로 다시 올리지 않음
     let bgCl=null,bgOk=false;   // 보관함에 있는 노래 {path,name}, 보관함이 준비됐는지
+    // 들어 보기: 게임 화면에서 나는 크기 그대로. 한 번에 한 곡만
+    let au=null;const stopTry=()=>{if(!au)return;au.onended=null;au.pause();URL.revokeObjectURL(au.src);au=null;q('Try').textContent='들어 보기'};tries.push(stopTry);
     async function bgShow(note=''){const f=await B.getFile(),on=!!f&&B.isOn();
       q('Msg').textContent=(f?`${on?'켜져 있어요':'꺼져 있어요'} · ${f.name}`:bgCl?`내 계정에 보관된 노래: ${bgCl.name}. 켜기를 누르면 이 컴퓨터에서도 나와요.`:'아직 고른 노래가 없어요.')+note;
       q('On').hidden=!f&&!bgCl;q('On').textContent=on?'끄기':'켜기';q('Pick').textContent=f||bgCl?'다른 노래로 바꾸기':'노래 고르기';q('Pick').classList.toggle('main',!f&&!bgCl);
-      q('Del').hidden=!f;q('VolL').style.display=f?'flex':'none';q('Vol').value=B.vol();
+      q('Del').hidden=q('Try').hidden=!f;if(!f)stopTry();q('VolL').style.display=f?'flex':'none';q('Vol').value=B.vol();
       q('Up').hidden=!bgOk||!f||bgCl?.name===f.name;q('CDel').hidden=!bgCl}
     const bgCMsg=()=>{q('CMsg').textContent=bgCl?`내 계정에 보관됨: ${bgCl.name}. 다른 컴퓨터에서는 로그인만 하면 저절로 나와요.`:'내 계정에 노래를 보관해 두면, 다른 컴퓨터에서는 로그인만 해도 나와요. 나만 들을 수 있어요.'};
     // ok: 비공개 보관함이 준비됐는지, up: 보관함이 비었으면 이 컴퓨터의 노래를 바로 올림
     async function bgCloud(ok,msg,up){bgOk=ok;bgCl=null;
       if(!ok)q('CMsg').textContent=msg;
-      else try{bgCl=await B.cloud(sb);bgCMsg();if(bgCl){if(!await B.getFile()&&B.isOn())q('Msg').textContent='내 계정에서 받는 중…';await B.pull(sb,bgCl)}else if(up)return bgUpload()}catch(e){q('CMsg').textContent='확인하지 못했어요: '+e.message}
+      else try{bgCl=await B.cloud(sb);bgCMsg();if(bgCl){if(!await B.getFile()&&B.isOn())q('Msg').textContent='내 계정에서 받는 중…';await B.pull(sb,bgCl)}else if(up||localStorage.getItem(NOUP)!=='1')return bgUpload()}catch(e){q('CMsg').textContent='확인하지 못했어요: '+e.message}
       return bgShow()}
     async function bgUpload(){if(!bgOk||!await B.getFile())return;q('CMsg').textContent='내 계정에 올리는 중…';q('Up').disabled=true;
-      try{bgCl=await B.push(sb);bgCMsg()}catch(e){q('CMsg').textContent='올리지 못했어요: '+(/size|exceed/i.test(e.message)?'파일이 50MB보다 커요.':e.message)}
+      try{bgCl=await B.push(sb);localStorage.removeItem(NOUP);bgCMsg()}catch(e){q('CMsg').textContent='올리지 못했어요: '+(/size|exceed/i.test(e.message)?'파일이 50MB보다 커요.':e.message)}
       q('Up').disabled=false;return bgShow()}
     q('On').onclick=async()=>{const b=q('On');if(await B.getFile()){B.setOn(!B.isOn());return bgShow()}
       b.disabled=true;q('Msg').textContent='내 계정에서 받는 중…';
       B.setOn(true);try{await B.pull(sb,bgCl);await bgShow()}catch(x){q('Msg').textContent='노래를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'}b.disabled=false};
     q('Pick').onclick=()=>q('File').click();
-    q('File').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;q('Msg').textContent='저장하는 중…';
-      try{const r=await B.setFile(f);B.setOn(true);await bgShow(r.known?' · 자연스럽게 이어지는 자리에서 반복돼요.':' · 끝까지 나온 뒤 처음부터 반복돼요.')}catch(x){q('Msg').textContent=x.big?'파일이 너무 커요. 40MB(20분쯤)보다 작은 파일로 골라 주세요.':'이 파일은 쓸 수 없어요. mp3 파일인지 확인해 주세요.';return}bgUpload()};
+    async function bgPut(f){stopTry();q('Msg').textContent='저장하는 중…';
+      try{const r=await B.setFile(f);B.setOn(true);await bgShow(r.known?' · 자연스럽게 이어지는 자리에서 반복돼요.':' · 끝까지 나온 뒤 처음부터 반복돼요.')}catch(x){q('Msg').textContent=x.big?'파일이 너무 커요. 40MB(20분쯤)보다 작은 파일로 골라 주세요.':'이 파일은 쓸 수 없어요. mp3 파일인지 확인해 주세요.';return false}await bgUpload();return true}
+    q('File').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bgPut(f)};
     q('Del').onclick=async()=>{await B.clear();B.setOn(false);bgShow()};
     q('Up').onclick=bgUpload;
     q('CDel').onclick=async()=>{const b=q('CDel');if(!b.dataset.c){b.dataset.c=1;b.textContent='정말 뺄까요?';setTimeout(()=>{delete b.dataset.c;b.textContent='계정에서 빼기'},3000);return}
-      const {error}=await sb.storage.from('bgm').remove([bgCl.path]);if(error){q('CMsg').textContent='빼지 못했어요: '+error.message;return}bgCl=null;bgCMsg();bgShow()};
-    q('Vol').oninput=e=>B.setVol(e.target.value);
-    bgShow();
+      const {error}=await sb.storage.from('bgm').remove([bgCl.path]);if(error){q('CMsg').textContent='빼지 못했어요: '+error.message;return}bgCl=null;localStorage.setItem(NOUP,'1');bgCMsg();bgShow()};
+    q('Vol').oninput=e=>{B.setVol(e.target.value);if(au)au.volume=B.amp()};
+    q('Try').onclick=async()=>{if(au)return stopTry();const f=await B.getFile();if(!f)return;stopAll();au=new Audio(URL.createObjectURL(f.blob));au.volume=B.amp();au.onended=stopTry;q('Try').textContent='멈추기';
+      au.play().catch(e=>{if(e.name!=='AbortError'){stopTry();q('Msg').textContent='소리를 내지 못했어요: '+e.message}})};
+    bgShow();bgCloud.put=bgPut;
     return bgCloud}
   const bgCards=[bgCard(Bgm,$('#bgLib'),'라이브러리','게임 화면에서 LIBRARY에 마우스를 올릴 때부터 아주 작게 깔려요. 방문자에게는 안 나와요.'),
     bgCard(BgmT,$('#bgTier'),'TIER LIST','게임 화면에서 파란 인물(TIER LIST)에 마우스를 올릴 때와 티어리스트를 보는 동안 깔려요. 방문자에게는 안 나와요.'),
@@ -237,6 +250,13 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
   async function bgCloud(up){
     const {error}=await sb.rpc('bgm_ready'),miss=error&&/PGRST202|42883|could not find/i.test((error.code||'')+' '+(error.message||''));
     $('#bgSetup').hidden=!miss;for(const c of bgCards)await c(!error,miss?'위의 준비를 마치면 다른 컴퓨터에서도 나와요.':error?'확인하지 못했어요: '+error.message:'',up)}
+  // 한꺼번에 고르기: 파일 이름으로 칸을 정함. 'Reaching Out Stars'도 있어 달 노래를 먼저 봄
+  const SLOT=[[/moon|tier/i,1],[/beneath|recap/i,2],[/reach ?out|library/i,0]],BGN=['라이브러리','TIER LIST','RECAP'];
+  $('#bgAll').onclick=()=>$('#bgFiles').click();
+  $('#bgFiles').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+    const m=$('#bgAllMsg'),ok=[],no=[];m.hidden=false;$('#bgAll').disabled=true;
+    for(const f of fs){const i=SLOT.find(([r])=>r.test(f.name.replace(/[_-]+/g,' ')))?.[1];if(i==null){no.push(f.name);continue}m.textContent=BGN[i]+' 노래 넣는 중…';(await bgCards[i].put(f)?ok:no).push(BGN[i])}
+    m.textContent=[ok.length?ok.join(', ')+'에 넣었어요.':'',no.length?'넣지 못한 것: '+no.join(', ')+'. 아래 칸에서 직접 골라 주세요.':''].filter(Boolean).join(' ');$('#bgAll').disabled=false};
   $('#bgRe').onclick=()=>bgCloud(true);
   $('#bgCopy').onclick=()=>copyFile('#bgCopy','../supabase/music.sql');
 
