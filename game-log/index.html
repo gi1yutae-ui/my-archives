@@ -7,7 +7,7 @@
 <script src="../lib/supabase.js?v=41"></script>
 <script src="../lib/site.js?v=41"></script>
 <script src="../autofill/autofill.js?v=41"></script>
-<script src="../lib/bgm.js?v=6"></script>
+<script src="../lib/bgm.js?v=7"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['gamelog.v1.ui'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -1466,7 +1466,10 @@ function bgmTick(){const tv=document.querySelector('.tvo'),on=ui.view==='list'?$
     const p=!tv&&(ui.view===k||on===k);B.to(p?1:0,p?(B.level?1.2:3):.9)}}
 /* 주인으로 로그인돼 있으면 비공개 보관함의 노래를 저절로 받음(다른 컴퓨터에서 로그인만 하면 나오게). 이미 틀 노래가 있으면 새 노래는 다음에 들어올 때부터 */
 if(window.Bgm){const go=ok=>{if(ok&&!go.on){go.on=1;setInterval(bgmTick,150);document.addEventListener('visibilitychange',bgmTick)}};
-  (async()=>{await calm;for(const B of [Bgm,BgmT,BgmR])try{const ok=await B.load();go(ok);if(window.Site&&await Site.ready&&await B.pull(Site.client)&&!ok)go(await B.load())}catch(e){console.warn('[bgm]',e)}})()}
+  (async()=>{await calm;const no=[],bad=[];for(const [B,n] of [[Bgm,'라이브러리','lib'],[BgmT,'TIER LIST','tier'],[BgmR,'RECAP','recap']].sort((a,b)=>(b[2]===ui.view)-(a[2]===ui.view))){let me=null;try{const ok=await B.load();go(ok);me=window.Site&&await Site.ready;if(me&&await B.pull(Site.client)&&!ok)go(await B.load())}catch(e){bad.push(n);console.warn('[bgm]',e);continue}
+    if(me&&B.isOn()&&!B.ready)no.push(n)}
+    // 주인에게만: 왜 조용한지 한 번 알려 줌
+    if(bad.length)toast(bad.join(', ')+' 노래를 받지 못했어요. ⚙ 화면에서 확인해 주세요');else if(no.length)toast(no.join(', ')+' 노래가 아직 없어요. ⚙ 화면에서 골라 주세요')})()}
 /* 라이브러리 안에서 한 화면씩 넘기기: 카드(1) → 전체 카드(2). 전체 카드부터는 보통 스크롤. 카드에서 더 올려도 메인은 안 나옴 */
 const PG={on:0,last:0,dy:0,rest:1};
 const pageTop=i=>{const e=[null,$('#lib'),$('#grd')][i];return e?Math.round(e.getBoundingClientRect().top+scrollY):0};
