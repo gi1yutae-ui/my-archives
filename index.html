@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <script>window.SITE_APP='hub'</script>
-<script src="lib/config.js?v=40"></script>
-<script src="lib/supabase.js?v=40"></script>
-<script src="lib/site.js?v=40"></script>
+<script src="lib/config.js?v=41"></script>
+<script src="lib/supabase.js?v=41"></script>
+<script src="lib/site.js?v=41"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Archives</title>
 <meta name="description" content="게임·영화·음악, 한 해 동안 즐긴 것들의 기록">
@@ -113,7 +113,7 @@ header p{margin:0;color:#8d8d95;font-weight:600}
 .p:has(.ch) .bg{background:linear-gradient(to top,rgba(0,0,0,.75),transparent 40%)}
 .p:has(.ch) .big{z-index:0}
 .p:has(.ch) .ln{display:none}
-@media(prefers-reduced-motion:reduce){.ch img,.ch video{transition:none}}
+html.calm{.ch img,.ch video{transition:none}}
 
 /* 휴대폰: 세로로 쌓인 가로 띠 */
 @media(max-width:640px){
@@ -135,7 +135,7 @@ header p{margin:0;color:#8d8d95;font-weight:600}
   .p:is(:hover,:focus-visible) .ic{transform:translateY(-50%) skewY(4deg) scale(1.1)}
   .p:is(:hover,:focus-visible) .ln,.p:is(:hover,:focus-visible) .big{transform:skewY(4deg)}
 }
-@media(prefers-reduced-motion:reduce){.p,.ln,.big,.ic,.tx span{transition:none}}
+html.calm{.p,.ln,.big,.ic,.tx span{transition:none}}
 .acct{position:fixed;right:10px;bottom:8px;z-index:50;color:#fff;opacity:.28;font:16px/1 system-ui,sans-serif;text-decoration:none;padding:6px}
 .acct:hover,.acct:focus-visible{opacity:.9}
 </style>
@@ -181,7 +181,7 @@ header p{margin:0;color:#8d8d95;font-weight:600}
 </script>
 <script>
 {
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce=document.documentElement.classList.contains('calm');
   // 영상(합쳐서 26MB)은 첫 화면이 다 뜬 뒤에, 마우스를 올릴 수 있는 기기에서만 미리 받음(폰은 안 받음, 2026-12-22)
   if(matchMedia('(hover:hover)').matches)addEventListener('load',()=>setTimeout(()=>document.querySelectorAll('.ch video').forEach(v=>{v.preload='auto';v.load()}),300));
   for(const p of document.querySelectorAll('.p')){

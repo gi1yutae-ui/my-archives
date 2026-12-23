@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <script>window.SITE_APP='movie'</script>
-<script src="../lib/config.js?v=40"></script>
-<script src="../lib/supabase.js?v=40"></script>
-<script src="../lib/site.js?v=40"></script>
-<script src="../autofill/autofill.js?v=40"></script>
+<script src="../lib/config.js?v=41"></script>
+<script src="../lib/supabase.js?v=41"></script>
+<script src="../lib/site.js?v=41"></script>
+<script src="../autofill/autofill.js?v=41"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['movielog.v1.ui'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -127,7 +127,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 .gc .ft{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 .gc .crit{display:flex;align-items:center;gap:8px}.gc .crit .ms,.gc .crit .us{width:36px;height:36px;font-size:15px}
 @media(max-width:640px){.gc{grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px}.gc .thumb{width:72px;font-size:28px}.gc .h .t{font-size:16px}.gc .h .t .en{font-size:13px}.gc .ol{font-size:14px}.gc .mine small{display:none}.gc .mine .my{min-width:44px;height:42px;font-size:19px}.gc .tier{width:42px;height:42px;font-size:24px}.gc .crit .ms,.gc .crit .us{width:32px;height:32px;font-size:14px}.gc .crit .mw svg{width:18px;height:18px}.gc .ft .vbs{margin-left:auto}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.gc:hover{transform:none}}
+html.calm{*{transition:none!important}.gc:hover{transform:none}}
 /* tier board */
 .board{display:grid;gap:6px;margin-top:8px}
 .trow{display:grid;grid-template-columns:72px minmax(0,1fr);min-height:136px;background:var(--card)}
@@ -282,7 +282,7 @@ input.dpk{padding-right:44px}
 .wprev,.wnext{position:absolute;z-index:2;top:0;bottom:0;border:0;background:none;padding:0}.wprev{left:0;width:calc(50vw - min(440px,100vw)*.15)}.wnext{right:0;left:calc(50vw - min(440px,100vw)*.15)}
 .wprev:focus,.wnext:focus{outline:none}
 @keyframes wIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.wst{animation:none}}
+html.calm{.wst{animation:none}}
 
 /* ===== 리뉴얼(2026-12-20): 위 고정 내비 + 첫 화면 회전 띠 + 라이브러리 ===== */
 :root{--bg:#000;--card:#141416;--line:#26262a;--mute:#8e8e95}
@@ -372,7 +372,7 @@ main#app{padding-top:76px}main#app.lst{padding-top:0}
   .rail{--cw:min(56vw,44vh)}.fh{padding-top:76px}.cap{min-height:84px}.qk{gap:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.qk button{flex:none;max-width:none;height:44px;padding:0 14px;font-size:13px}.sha{display:none}.shf h3{font-size:19px}
   .lh{flex-wrap:nowrap;gap:10px}.lh .io,.lh select,.lh .cnt{padding-bottom:0}.flt{flex-wrap:wrap}.srch{flex:1 1 100%}.chs{flex:1 1 100%;order:3}.cha{display:none}
   .pg{grid-template-columns:repeat(3,1fr);gap:22px 12px}.pc .tt{font-size:13px}.pc .gn{font-size:12px;margin-top:8px}}
-@media(prefers-reduced-motion:reduce){.hc,.cap{transition:none}}
+html.calm{.hc,.cap{transition:none}}
 .lk{display:grid;gap:8px}
 .vlg{display:block;width:auto;max-width:none}
 .vb.lgo{background:none;padding:0 4px;box-shadow:none}
@@ -418,7 +418,7 @@ main#app{padding-top:76px}main#app.lst{padding-top:0}
 .hin .ac{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .hin .ac button,.hin .ac a{height:38px;padding:0 16px;border-radius:4px;border:0;background:#1f1f22;color:#e8e8ec;font-size:14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:0}
 .hin .ac button:hover,.hin .ac a:hover{background:#2a2a2e}
-@media(prefers-reduced-motion:reduce){.hin{transition:none}}
+html.calm{.hin{transition:none}}
 
 /* 라이브러리 포스터 펼치기(사용자 요청 2026-12-20): 누른 포스터가 그 자리에서 왼쪽으로 날아가고 정보가 차례로 떠오름 */
 .lvw{position:fixed;inset:0;z-index:60}
@@ -433,7 +433,7 @@ main#app{padding-top:76px}main#app.lst{padding-top:0}
 .lvw.on .hin>.m{transition-delay:.76s}.lvw.on .hin>.tb{transition-delay:.82s}.lvw.on .hin>.bd2{transition-delay:.88s}.lvw.on .hin>.ac{transition-delay:.94s}
 .lvw.sw .hin>*{opacity:0!important;transition:opacity .15s!important}
 .pc.lvh .im{visibility:hidden}
-@media(prefers-reduced-motion:reduce){.lvp,.lvbg{transition:none}}
+html.calm{.lvp,.lvbg{transition:none}}
 .lgw,.pc .bd span.lgw,.vb span.lgw{display:inline-block;vertical-align:middle;line-height:0;overflow:visible;padding:0;background:none;box-shadow:none;border-radius:0}.lgw>.vlg{display:block}
 #rrBox[hidden]{display:none}
 .hin .ac a.nvb{background:#03c75a;color:#fff}.hin .ac a.nvb:hover{background:#02b351}.hin .ac a.nvb i{font-style:normal;font-weight:900;width:18px;height:18px;border-radius:3px;background:#fff;color:#03c75a;display:grid;place-items:center;font-size:12px}
@@ -738,7 +738,7 @@ function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.mi
   const h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;return [h/6,s2,l]}
 function carGlow(){const c=document.querySelector('#rail .hc:not(.side)'),f=$('#hero');if(!c||!f)return;glowOf(c).then(v=>{if(c.classList.contains('side'))return;f.style.setProperty('--gl',v)})}
 function carGo(d){if(!car.items.length)return;car.i=(car.i+d+car.items.length)%car.items.length;carLayout()}
-function carRun(){clearInterval(car.t);car.t=null;if(!$('#rail')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+function carRun(){clearInterval(car.t);car.t=null;if(!$('#rail')||document.documentElement.classList.contains('calm'))return;
   car.t=setInterval(()=>{if(car.hold||car.open||document.hidden||scrollY>innerHeight*.8)return;carGo(1)},3200)}
 function libInner(){
   const base=inYear(ui.year);const q=ui.q.trim().toLowerCase();
@@ -878,7 +878,7 @@ function openWrap(y){
   let i=0;const ov=document.createElement('div');ov.className='wrap-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',y+' 되감기');
   ov.innerHTML=`<div class="wbar">${SL.map(()=>'<i><b></b></i>').join('')}</div><button type="button" class="wx" aria-label="닫기">✕</button><div class="wst"></div><button type="button" class="wprev" aria-label="이전"></button><button type="button" class="wnext" aria-label="다음"></button>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce=document.documentElement.classList.contains('calm');
   const show=()=>{const st=ov.querySelector('.wst');st.className='wst '+SL[i].c;st.innerHTML=SL[i].h;
     ov.querySelectorAll('.wbar b').forEach((b,j)=>b.style.width=j<=i?'100%':'0');
     st.querySelectorAll('.wn').forEach(el=>{const n=+el.dataset.n;if(reduce){el.textContent=n;return}const t0=performance.now();const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/900));el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};

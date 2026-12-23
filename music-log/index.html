@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <script>window.SITE_APP='music'</script>
-<script src="../lib/config.js?v=40"></script>
-<script src="../lib/supabase.js?v=40"></script>
-<script src="../lib/site.js?v=40"></script>
-<script src="../lib/genres.js?v=40"></script>
-<script src="../autofill/autofill.js?v=40"></script>
+<script src="../lib/config.js?v=41"></script>
+<script src="../lib/supabase.js?v=41"></script>
+<script src="../lib/site.js?v=41"></script>
+<script src="../lib/genres.js?v=41"></script>
+<script src="../autofill/autofill.js?v=41"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['musiclog.v1.ui','musiclog.mode','musiclog.sort'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 /* 직접 새로고침하면 보던 앨범·싱글 탭 그대로(사용자 요청 2026-12-22). 허브에서 들어오거나 아래에서 스스로 새로 시작할 땐(freshReload) 기본 화면 */
@@ -130,7 +130,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 .gc .ft{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 .gc .crit{display:flex;align-items:center;gap:8px}.gc .crit .ms,.gc .crit .us{width:36px;height:36px;font-size:15px}
 @media(max-width:640px){.gc{grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px}.gc .thumb{width:72px;font-size:28px}.gc .h .t{font-size:16px}.gc .h .t .en{font-size:13px}.gc .ol{font-size:14px}.gc .mine small{display:none}.gc .mine .my{min-width:44px;height:42px;font-size:19px}.gc .tier{width:42px;height:42px;font-size:24px}.gc .crit .ms,.gc .crit .us{width:32px;height:32px;font-size:14px}.gc .crit .mw svg{width:18px;height:18px}.gc .ft .vbs{margin-left:auto}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.gc:hover{transform:none}}
+html.calm{*{transition:none!important}.gc:hover{transform:none}}
 /* recap */
 .hero{background:var(--acc);color:#fff;margin-top:16px;padding:32px 28px;display:grid;gap:18px;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%);position:relative;overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;z-index:-1;top:-20%;bottom:-20%;right:8%;width:22%;background:var(--blk);transform:skewX(-22deg)}
@@ -277,7 +277,7 @@ input.dpk{padding-right:44px}
 .wprev,.wnext{position:absolute;z-index:2;top:0;bottom:0;border:0;background:none;padding:0}.wprev{left:0;width:calc(50vw - min(440px,100vw)*.15)}.wnext{right:0;left:calc(50vw - min(440px,100vw)*.15)}
 .wprev:focus,.wnext:focus{outline:none}
 @keyframes wIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.wst{animation:none}}
+html.calm{.wst{animation:none}}
 .ft2{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}.ft2 i{font-style:normal;color:var(--acc);font-weight:900}
 .vb.ty{background:var(--ink);color:var(--bg)}
 .goty2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:16px}.goty2 .panel{margin:0}
@@ -417,7 +417,7 @@ body:not(.stk-on) .gf,body.picking .gf,.gf.none{opacity:0;pointer-events:none}
 .gsr .gsk.on{opacity:1}
 @media(max-width:999px){.gsr{margin:0 0 0 -12px;padding-bottom:12px;flex:none;overflow-x:auto;scrollbar-width:none;max-width:100%}.gsr::-webkit-scrollbar{display:none}.gsr .gs{height:32px;font-size:14px;padding:0 12px}.gsr .gsk{height:32px;bottom:12px}.gsr::before{left:12px}}
 @media(max-width:999px){.gf{gap:16px;left:0;right:0;top:0;padding:14px 12px 26px;background:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,0));justify-content:flex-start}.gfin{overflow-x:auto;scrollbar-width:none;padding:12px;margin:-12px}.gfr{flex-wrap:nowrap;justify-content:flex-start}.gfb{inset:-18px}}
-@media(prefers-reduced-motion:reduce){.gfb i,.gfr button.mv,.gn2 b{transition:none}}
+html.calm{.gfb i,.gfr button.mv,.gn2 b{transition:none}}
 
 /* 넓은 화면 오른쪽 미리보기: 마우스 올린 CD(없으면 가운데 CD)의 커버·정보 */
 .pv{position:fixed;z-index:2;left:calc(var(--cx) + var(--w,0px)/2 + clamp(80px,9vw,150px));right:48px;top:var(--pvt,260px);bottom:48px;pointer-events:none;transition:opacity .3s}
@@ -508,7 +508,7 @@ body.picking .ctl.add{opacity:0;pointer-events:none}.ctl.add{transition:opacity 
 body:not(.wide) .pick .pk-in,body:not(.wide) .pick .pk-tr{width:auto}
 body.wide .stage.picked .cd:not(.sel){opacity:.05}
 body.wide .emp{inset:0 auto 0 calc(var(--cx) - 200px);width:400px}
-@media(prefers-reduced-motion:reduce){.stage.anim .cd{transition:none}.pick{transition:none}}
+html.calm{.stage.anim .cd{transition:none}.pick{transition:none}}
 </style>
 </head>
 <body>
@@ -842,7 +842,7 @@ function openWrap(y){
   let i=0;const ov=document.createElement('div');ov.className='wrap-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',y+' 되감기');
   ov.innerHTML=`<div class="wbar">${SL.map(()=>'<i><b></b></i>').join('')}</div><button type="button" class="wx" aria-label="닫기">✕</button><div class="wst"></div><button type="button" class="wprev" aria-label="이전"></button><button type="button" class="wnext" aria-label="다음"></button>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce=document.documentElement.classList.contains('calm');
   const show=()=>{const st=ov.querySelector('.wst');st.className='wst '+SL[i].c;st.innerHTML=SL[i].h;
     ov.querySelectorAll('.wbar b').forEach((b,j)=>b.style.width=j<=i?'100%':'0');
     st.querySelectorAll('.wn').forEach(el=>{const n=+el.dataset.n;if(reduce){el.textContent=n;return}const t0=performance.now();const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/900));el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
@@ -1720,7 +1720,7 @@ function wobPath(w,h,amp,t,px,py,pin){const r=h/2,L=2*(w-h)+Math.PI*h,pts=[];
 function wobDraw(b,amp,t){const w=b.offsetWidth,h=b.offsetHeight,sv=b.querySelector('svg.ol');if(!sv||!w)return;const P=8;
   sv.setAttribute('viewBox',`${-P} ${-P} ${w+2*P} ${h+2*P}`);sv.style.cssText=`left:${-P}px;top:${-P}px;width:${w+2*P}px;height:${h+2*P}px`;
   const W=b._w;sv.firstChild.setAttribute('d',wobPath(w,h,amp,t,W?W.px:0,W?W.py:0,W&&W.in))}
-const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const RM={get matches(){return document.documentElement.classList.contains('calm')}};
 function wobOn(b,e){if(RM.matches)return;const r=b.getBoundingClientRect();
   if(!b._w){b._w={a:0,tgt:1,t0:performance.now(),in:true,px:e.clientX-r.left,py:e.clientY-r.top};
     const step=now=>{const W=b._w;if(!W||!b.isConnected){b._w=null;return}W.a+=(W.tgt-W.a)*.12;

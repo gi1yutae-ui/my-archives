@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <script>window.SITE_APP='backup'</script>
-<script src="../lib/config.js?v=40"></script>
-<script src="../lib/supabase.js?v=40"></script>
-<script src="../lib/site.js?v=40"></script>
+<script src="../lib/config.js?v=41"></script>
+<script src="../lib/supabase.js?v=41"></script>
+<script src="../lib/site.js?v=41"></script>
 <script src="../lib/bgm.js?v=6"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계정·백업 · My Archives</title>
@@ -174,6 +174,13 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
         <button data-exp="game">게임</button><button data-exp="movie">영화</button><button data-exp="music">음악</button>
       </div>
     </div>
+  </div>
+
+  <h2 id="move">화면 움직임</h2>
+  <div class="box">
+    <label class="row"><input type="checkbox" id="calm" style="width:20px;height:20px;padding:0"> <span>움직임 줄이기</span></label>
+    <p style="margin-bottom:0">켜면 TV 화면이나 소환 모션 없이 바로 넘어가요. 이 브라우저에만 적용돼요.</p>
+    <p id="gpu" style="margin-bottom:0" hidden>이 컴퓨터에서는 브라우저의 그래픽 가속이 꺼져 있어 TV 화면이 나오지 않아요. 크롬 설정 → 시스템 → '가능한 경우 그래픽 가속 사용'을 켜고 다시 시작해 보세요.</p>
   </div>
 </main>
 <script>
@@ -420,6 +427,12 @@ input:focus{outline:2px solid #e10c04;outline-offset:1px}
   $('#file').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importFiles(fs)};
   document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>exportApp(b.dataset.exp));
 })();
+
+{ // 화면 움직임: 윈도의 '애니메이션 효과' 설정은 따르지 않고 이 스위치만 따름
+  const c=document.getElementById('calm');c.checked=document.documentElement.classList.contains('calm');
+  c.onchange=()=>{try{c.checked?localStorage.setItem('site.calm','1'):localStorage.removeItem('site.calm')}catch(e){}document.documentElement.classList.toggle('calm',c.checked)};
+  document.getElementById('gpu').hidden=!!document.createElement('canvas').getContext('webgl');
+}
 </script>
 </body>
 </html>
