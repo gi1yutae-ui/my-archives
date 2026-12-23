@@ -1951,12 +1951,12 @@ let editing=null;
 function tierPick(g){return `<div class="tpick" role="group" aria-label="티어">${TIERS.map(t=>`<button type="button" class="t${t}" data-settier="${t}" aria-pressed="${g.tier===t}">${t}</button>`).join('')}<button type="button" class="x" data-settier="" aria-pressed="${!g.tier}">미분류</button></div>`}
 function blogUrl(u){u=String(u||'').trim();if(!u)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch{return ''}}
 /* ---------- 라이브러리 게임 상세(2026-12-23 사용자) ----------
-   첫 화면에서 가운데 표지를 누르면 summon(): 영상(art/summon.webm, 43장·30fps, 화면 글자는 지운 것) 위에서 노란 카드 자리에 그 게임 표지를 맞춰 그리고(SMQ: 장면마다 카드 네 귀퉁이, 1920x1080),
+   첫 화면에서 가운데 표지를 누르면 summon(): 영상(art/summon.webm, 2560x1440·43장·30fps, 화면 글자는 지운 것) 위에서 노란 카드 자리에 그 게임 표지를 맞춰 그리고(SMQ: 장면마다 카드 네 귀퉁이, 1920x1080),
    주먹을 쥐면 노란 조각도 표지 조각으로(art/summon-m.webp: 35~43장의 조각 자리 3x3) → 노란 고리가 퍼지며 상세 화면, 오른쪽에 표지가 찡 하고 다시 생김. 누르거나 아무 키면 건너뜀 */
 const SMQ={19:[1275,-1462,1963,-128,1374,1887,686,554],20:[1502,-1167,2337,-107,1532,1614,697,554],21:[1481,-920,2284,-97,1506,1358,703,535],22:[1294,-717,2118,-527,1782,801,894,593],23:[1072,-344,1679,-478,1704,622,1092,756],24:[1123,-174,1548,-267,1592,632,1195,723],25:[1170,-219,1387,-274,1508,618,1293,673],26:[1186,-240,1319,-270,1465,618,1336,647],27:[1183,-258,1218,-267,1402,614,1374,622],28:[1132,-275,1238,-295,1449,580,1344,600],29:[984,-266,1293,-339,1532,529,1247,595],30:[853,-270,1370,-371,1621,493,1134,585],31:[811,-290,1403,-372,1646,495,1080,569],32:[802,-341,1424,-356,1635,519,1034,529],33:[822,-371,1409,-344,1605,534,1034,504],34:[815,-390,1411,-364,1609,528,1030,498]};
 const SMV={};
-function smLoad(){return SMV.p||=(async()=>{const m=new Image();m.src='art/summon-m.webp';const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';
-  const b=await (await fetch('art/summon.webm')).blob();v.src=URL.createObjectURL(b);await Promise.all([m.decode(),new Promise((y,n)=>{v.oncanplaythrough=y;v.onerror=n})]);SMV.v=v;SMV.m=m})().catch(e=>{SMV.p=null;console.warn('[summon]',e)})}
+function smLoad(){return SMV.p||=(async()=>{const m=new Image();m.src='art/summon-m.webp?v=2';const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';
+  const b=await (await fetch('art/summon.webm?v=2')).blob();v.src=URL.createObjectURL(b);await Promise.all([m.decode(),new Promise((y,n)=>{v.oncanplaythrough=y;v.onerror=n})]);SMV.v=v;SMV.m=m})().catch(e=>{SMV.p=null;console.warn('[summon]',e)})}
 /* 표지를 480x720 그림판에(표지가 없으면 글자) */
 async function smCover(g){const c=document.createElement('canvas');c.width=480;c.height=720;const x=c.getContext('2d');let ok=0;
   if(hasImg(g.thumb))try{const m=new Image();if(/^data:|\/storage\/v1\//.test(g.thumb))m.crossOrigin='anonymous';m.src=g.thumb;await m.decode();const k=Math.max(480/m.naturalWidth,720/m.naturalHeight),w=m.naturalWidth*k,h=m.naturalHeight*k;x.drawImage(m,(480-w)/2,(720-h)/2,w,h);ok=1}catch{}
@@ -1967,17 +1967,17 @@ function quad3d(q,k,ox,oy){const [x0,y0,x1,y1,x2,y2,x3,y3]=q.map((v,i)=>v*k+(i%2
   return `matrix3d(${[(x1-x0+g*x1)/W,(y1-y0+g*y1)/W,0,g/W,(x3-x0+h*x3)/H,(y3-y0+h*y3)/H,0,h/H,0,0,1,0,x0,y0,0,1].map(v=>+v.toFixed(9)).join()})`}
 async function summon(id){const g=S.games[id];if(!g||document.querySelector('.sm'))return;
   if(still())return openView(id);if(!SMV.v){smLoad();return openView(id)}
-  const {v,m}=SMV,o=document.createElement('div');o.className='sm wp';o.style.pointerEvents='auto';o.innerHTML='<canvas class="v" width="1600" height="900"></canvas>';document.body.append(o);
-  const cv=o.firstChild,x=cv.getContext('2d'),t=document.createElement('canvas');t.width=800;t.height=450;const tx=t.getContext('2d');x.fillStyle='#0c080a';x.fillRect(0,0,1600,900);
+  const {v,m}=SMV,o=document.createElement('div');o.className='sm wp';o.style.pointerEvents='auto';o.innerHTML='<canvas class="v" width="2560" height="1440"></canvas>';document.body.append(o);
+  const cv=o.firstChild,x=cv.getContext('2d'),t=document.createElement('canvas');t.width=1280;t.height=720;const tx=t.getContext('2d');x.fillStyle='#0c080a';x.fillRect(0,0,2560,1440);
   let over=0,last=0,cd,raf=0;
   const end=(go)=>{if(over)return;over=1;cancelAnimationFrame(raf);removeEventListener('keydown',skip,true);openView(id,go?'go':'');setTimeout(()=>{o.remove();if(!document.querySelector('.sm'))v.pause()},go?700:0)};
   const skip=e=>{if(/^(Control|Shift|Alt|Meta)$/.test(e.key))return;e.preventDefault();e.stopPropagation();end(0)};
   addEventListener('keydown',skip,true);o.onclick=()=>end(0);o.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
   try{v.currentTime=0;[cd]=await Promise.all([smCover(g),new Promise(y=>{v.onseeked=y;setTimeout(y,250)})]);if(over)return;cd.className='c';o.append(cd);await v.play()}catch(e){console.warn('[summon]',e);return end(0)}
   const pat=x.createPattern(cd.raw,'repeat');
-  const draw=n=>{x.drawImage(v,0,0,1600,900);const q=SMQ[n];cd.style.visibility=q?'visible':'hidden';
+  const draw=n=>{x.drawImage(v,0,0,2560,1440);const q=SMQ[n];cd.style.visibility=q?'visible':'hidden';
     if(q){const k=Math.max(innerWidth/1920,innerHeight/1080);cd.style.transform=quad3d(q,k,(innerWidth-1920*k)/2,(innerHeight-1080*k)/2)}
-    if(n>=35){const i=n-35,z=.42+i*.035;tx.globalCompositeOperation='copy';tx.drawImage(m,i%3*800,(i/3|0)*450,800,450,0,0,800,450);tx.globalCompositeOperation='source-in';pat.setTransform(new DOMMatrix().translate(590-240*z+i*5,150-360*z).scale(z));tx.fillStyle=pat;tx.fillRect(0,0,800,450);x.drawImage(t,0,0,1600,900)}};
+    if(n>=35){const i=n-35,z=.42+i*.035;tx.globalCompositeOperation='copy';tx.drawImage(m,i%3*1280,(i/3|0)*720,1280,720,0,0,1280,720);tx.globalCompositeOperation='source-in';pat.setTransform(new DOMMatrix().scale(1.6).translate(590-240*z+i*5,150-360*z).scale(z));tx.fillStyle=pat;tx.fillRect(0,0,1280,720);x.drawImage(t,0,0,2560,1440)}};
   const tick=()=>{if(over)return;const n=Math.min(43,Math.floor(v.currentTime*30+.01)+1);if(n!==last){last=n;draw(n)}if(n>=42||v.ended){end(1);return}raf=requestAnimationFrame(tick)};
   if(v.requestVideoFrameCallback){const f=(_,i)=>{if(over)return;const n=Math.min(43,Math.round(i.mediaTime*30)+1);last=n;draw(n);if(n>=42)return end(1);v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f);v.onended=()=>end(1);setTimeout(()=>end(1),4000)}else raf=requestAnimationFrame(tick)}
 function pvHtml(g,how){const t=g.titleKo||g.titleEn,num=(l,v,c)=>v===''||v==null?'':`<span${c?' class="me"':''}>${l}<b>${v}</b></span>`,row=(l,v,w)=>v?`<div${w?' class="w"':''}><dt>${l}</dt><dd>${v}</dd></div>`:'',rk=tierL(g),st=stWord(g),n=g.myScore==null?0:Math.round(g.myScore/10);
