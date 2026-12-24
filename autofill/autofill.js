@@ -335,6 +335,44 @@
       out.cover = out.covers[0] || '';
       return out;
     },
+    // 게임 소개(2026-12-24): 만든 곳·장르·시리즈·기기·사람 + 위키백과 첫머리. 이름이 같은 게임일 때만, 못 찾으면 null
+    async about({ titleKo, titleEn, releaseDate }) {
+      const names = [titleKo, titleEn].filter(Boolean), want = names.map(nk), y = yearOf(releaseDate), seen = {};
+      const name = e => ['ko', 'en', 'mul', 'ja'].map(l => nk(label(e, [l], true))).filter(Boolean);
+      const dates = e => claims(e, 'P577').map(c => String((dv(c) || {}).time || '').slice(1, 11));
+      const rank = e => (name(e).some(n => want.includes(n)) ? 2 : name(e).some(n => want.some(w => Math.min(n.length, w.length) > 3 && (n.includes(w) || w.includes(n)))) && releaseDate && dates(e).includes(releaseDate) ? 1 : 0)
+        && (name(e).some(n => want.includes(n)) ? 2 : 1) + (y && dates(e).some(d => d.slice(0, 4) === y) ? 4 : 0);
+      let e = null;
+      for (const q of [titleEn, titleKo].filter(Boolean)) {
+        for (const x of await wdCandidates(q, 'game')) seen[x.id] = x;
+        e = Object.values(seen).sort((a, b) => rank(b) - rank(a))[0];
+        if (e && rank(e) >= 5) break;   // 이름과 나온 해가 다 맞음
+      }
+      if (!e || !rank(e) || (y && dates(e).length && rank(e) < 5)) return null;   // 해가 다르면 같은 이름의 다른 판
+      const P = { dev: ['P178', 2], pub: ['P123', 2], genres: ['P136', 3], series: ['P179', 1], directors: ['P57', 2], composers: ['P86', 3], plats: ['P400', 8] };
+      const ids = Object.fromEntries(Object.entries(P).map(([k, [p, n]]) => [k, qids(e, p).slice(0, n)]));
+      const lb = await wdLabels([...new Set(Object.values(ids).flat())], ['ko', 'en', 'mul']);
+      const out = Object.fromEntries(Object.entries(ids).map(([k, v]) => [k, [...new Set(v.map(q => lb[q]).filter(Boolean))]]));
+      out.genres = [...new Set(out.genres.filter(hasKo).map(t => t.replace(/\s*(비디오)?\s*게임$/, '').trim()).filter(Boolean))];
+      out.plats = [...new Set(out.plats.map(t => t.replace('마이크로소프트 윈도우', 'Windows').replace('플레이스테이션', 'PlayStation').replace(/^닌텐도 스위치/, 'Switch').replace('엑스박스', 'Xbox').replace(/(PlayStation|Xbox) ?(?=\S)/, '$1 ').replace('Xbox 원', 'Xbox One').replace(/^Xbox (시리즈|Series) X.*/, 'Xbox Series X|S')))];
+      out.wd = e.id; out.intro = ''; out.src = '';
+      const site = e.sitelinks || {}, lead = async lang => {
+        const t = (site[lang + 'wiki'] || {}).title; if (!t) return '';
+        const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
+        Object.entries({ action: 'query', prop: 'extracts', exintro: '1', explaintext: '1', redirects: '1', titles: t, format: 'json', formatversion: '2', origin: '*' }).forEach(([k, v]) => u.searchParams.set(k, v));
+        const r = await getJSON(u), x = String((((r.query || {}).pages || [])[0] || {}).extract || '').replace(/\s*\([^()]*[\u3040-\u30ff\u4e00-\u9fff][^()]*\)/g, '').replace(/\(\s*[,;]?\s*\)/g, '').replace(/[ \t]+/g, ' ').trim();
+        let s = ''; for (const p of x.split(/(?<=[다요.!?]\.|[^\d\s.][.!?])\s+/)) { if (s && s.length + p.length > (lang === 'ko' ? 520 : 1000)) break; s += (s ? ' ' : '') + p; }
+        out.src = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}`; return s;
+      };
+      try {
+        const ko = await lead('ko'), kos = out.src; out.intro = ko;
+        if (ko.length < 90) {   // 한국어 문서가 없거나 너무 짧으면 영어 문서를 번역
+          const en = await lead('en'), ps = en.split(/(?<=[^\d\s.][.!?])\s+/).filter(Boolean), tr = en ? await translateKo(ps, 'en') : [];
+          if (tr.length && tr.every(t => hasKo(t))) { out.intro = tr.join(' '); out.tr = 1; } else out.src = kos;
+        }
+      } catch (er) { console.warn('[AutoFill] 위키백과', er); out.part = 1; if (!out.intro) out.src = ''; }
+      return out;
+    },
     coverFile
   };
 
