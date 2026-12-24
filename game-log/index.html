@@ -620,23 +620,40 @@ html.calm{.rgs i{animation-play-state:paused}.crt i{display:none}}
 .finf i{display:block;font:700 calc(12*var(--v))/.8 var(--sf);margin-bottom:calc(1.8*var(--v))}
 .finf i.w{font:900 calc(3*var(--v))/1 var(--sf);letter-spacing:-.04em;color:#e0201b}
 .fdn{position:absolute;z-index:5;right:calc(2.4*var(--v));bottom:calc(1.2*var(--v));border:0;background:none;color:var(--ink4);font:900 calc(3*var(--v))/1 Pretendard,sans-serif;cursor:pointer;padding:.2em .4em}.fdn.fbk{right:auto;bottom:auto;left:0;top:calc(.6*var(--v));font-size:calc(3.4*var(--v));text-shadow:0 0 .12em #fff,0 0 .3em #fff;transition:translate .2s}.fdn.fbk:is(:hover,:focus-visible){translate:-.12em 0}
-/* 라이브러리 2: 전체 카드(가볍게, 구도만 — 나중에 다시 꾸밀 화면) */
-.grd{position:relative;min-height:100svh;padding:34px clamp(20px,3.2vw,64px) 90px;background:linear-gradient(116deg,var(--y4) 0 34%,#ffc400 34.1% 67%,#ff9f0a 67.1%);--ink:#17101c;--line:#17101c55;--mute:#5b2532}
-.grd .lib-h{align-items:center;margin-bottom:10px}
-.grd .lib-h h2{font:700 clamp(44px,5vw,84px)/1.1 var(--sf);letter-spacing:-.03em;transform:none;text-shadow:3px 2px 0 #ff2f7d,-3px -2px 0 #25c4ff}
-.grd .lib-h h2+span{font:700 34px/1 var(--sf);color:var(--ink4)}
-.grd .lib-f{background:var(--ink4);color:#fff;padding:6px 18px;border-bottom:5px solid #19d3a2;gap:6px 18px;margin-bottom:34px;--mute:#b9b9c0;--line:#3a3a40;--ink:#fff}
-.grd .btn.pri{background:var(--ink4);color:var(--y4)}.grd .lib-h select{color:var(--ink4)}
-.grd .empty{color:var(--ink4)}
-.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:34px 26px}
-.gk{cursor:pointer;outline-offset:6px;transform:rotate(-2deg);content-visibility:auto;contain-intrinsic-size:200px 390px;overflow-clip-margin:24px;transition:transform .16s}
-.gk:hover,.gk:focus-visible{transform:rotate(-2deg) scale(1.045);z-index:1}
-.gk .im{position:relative;aspect-ratio:2/3;background:#161618;border:4px solid #fff}
-.gk .thumb{width:100%;height:100%;border-radius:0;object-fit:cover;font-size:64px;aspect-ratio:auto}
-.gk .t4{position:absolute;right:-6px;top:-14px;font:700 46px/1 var(--sf);color:var(--f3);-webkit-text-stroke:7px var(--ink4);paint-order:stroke fill}
-.gk .pl{position:relative;margin:-14px -8px 0 -4px;background:var(--ink4);color:#b9adc0;border-bottom:4px solid var(--f3);display:flex;justify-content:space-between;align-items:baseline;gap:4px;padding:3px 10px 5px;font-size:13px;font-weight:700;white-space:nowrap}
-.gk .pl b{font:700 23px/1.2 var(--sf);color:#fff;margin-left:3px}.gk .pl b.my{font-size:38px;line-height:1;color:var(--y4);margin:0}.gk .pl em{font-style:normal;font-weight:900;font-size:15px;line-height:38px;color:var(--y4)}
-.gk .tt{display:block;margin-top:9px;font-weight:800;font-size:15px;line-height:1.3;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+/* 라이브러리 2: 전체 게임(2026-12-24 사용자: 오른쪽에 치에, 왼쪽에 게임들을 깔끔하게). 캐릭터는 화면에 붙어 있고(sticky) 왼쪽 목록만 흘러감 */
+.grd{--v:min(1svh,.5625vw);--cw:calc(79.5*var(--v));--fs:max(13px,calc(1.4*var(--v)));--rf:NSR,Pretendard,sans-serif;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) var(--cw);min-height:100svh;background:#ffe900;--ink:#17101c;--line:#17101c40;--mute:#6a5a12}
+.gs{position:sticky;top:0;height:100svh;overflow:clip;overflow-clip-margin:0;z-index:0;pointer-events:none;margin-left:calc(-30*var(--v))}
+.gs i{position:absolute;right:calc(-18*var(--v));top:50%;width:calc(100*var(--v));height:calc(100*var(--v));margin-top:calc(-50*var(--v));border-radius:50%;background:#ffdb00}
+.gs img{position:absolute;left:calc(28.6*var(--v));top:0;height:100svh;width:auto;max-width:none;transition:transform .6s cubic-bezier(.16,.84,.24,1)}
+.grd.pre .gs img{transform:translateX(14%);transition:none}
+.gm{container-type:inline-size;position:relative;z-index:1;padding:calc(5.4*var(--v)) calc(2.6*var(--v)) calc(9*var(--v)) calc(5*var(--v))}
+.gm .lib-h{align-items:baseline;gap:calc(1.6*var(--v));margin-bottom:calc(1.6*var(--v))}
+.gm .lib-h h2{font:700 calc(8.4*var(--v))/1 var(--sf);letter-spacing:-.04em;transform:none}
+.gm .lib-h h2+span{font:500 calc(3.4*var(--v))/1 var(--hf);opacity:.55}
+.gm .lib-h .r{gap:18px;align-self:center}
+.gm input[type=search]{width:min(calc(20*var(--v)),30cqw);min-height:2.8em;padding:4px 2px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;color:var(--ink);font:700 var(--fs)/1.2 var(--rf)}
+.gm input::placeholder{color:#17101c99}.gm input[type=search]:focus{outline:0;border-bottom-width:3px;padding-bottom:3px}
+.gm .btn.pri{min-height:2.8em;padding:0 1.2em;background:var(--ink);color:#ffe900;border:0;font:700 var(--fs)/1 var(--rf);white-space:nowrap}.gm .btn.pri::before{display:none}
+.gm .lib-f{gap:4px 1vw;margin-bottom:calc(3.4*var(--v));padding:7px 0;border-block:1px solid var(--ink)}
+.gm .years{gap:2px;padding:0;overflow:visible}
+.gm .years button{min-height:2.5em;padding:.3em .9em;font:700 var(--fs)/1 var(--rf);font-style:normal;color:var(--ink)}.gm .years button::before{border:0;transform:skewX(-10deg)}
+.gm .years button:hover::before{background:#17101c14}.gm .years button[aria-pressed=true]{color:#ffe900}.gm .years button[aria-pressed=true]::before{background:var(--ink)}
+.gm .pfs{gap:2px;margin-right:auto}.gm .pfs button{padding:0 .65em;gap:.45em}.gm .pfs button :is(.sti,svg){width:1.25em;height:1.25em}.gm .pfs button{min-height:2.5em;background:none;color:var(--ink);font:700 var(--fs)/1 var(--rf)}.gm .pfs button:hover{background:#17101c14;color:var(--ink)}.gm .pfs button[aria-pressed=true],.gm .pfs button[aria-pressed=true]:hover{background:var(--ink);color:#ffe900}
+.lib .gm select{color:var(--ink);font:700 var(--fs)/1 var(--rf);min-height:2.5em;padding-block:0;max-width:9.5em}
+.gm :is(button,select):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.gm .empty{color:var(--ink);background:none;border:0;font-family:var(--rf)}.gm .empty :is(h2,p){color:inherit}.gm .empty h2{font:800 calc(2.6*var(--v))/1.4 var(--rf)}
+/* 표지 아래엔 제목과 내 점수만. 테두리는 첫 화면 카드와 같은 티어 색 얇은 금속(--m1~4) */
+.gl{--n:5;--gp:calc(2.5*var(--v));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:calc(3.6*var(--v)) var(--gp)}
+.gk{--w:calc((100cqw - (var(--n) - 1)*var(--gp))/var(--n));--u:calc(var(--w)/100);cursor:pointer;outline:0;min-width:0}
+.gk .cd{--ga:395deg;transition:translate .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s;box-shadow:0 0 0 calc(var(--u)*.3) #2a1a1a66,0 calc(var(--u)*2) calc(var(--u)*5) #3a140040}
+.gk:is(:hover,:focus-visible) .cd{translate:0 calc(var(--u)*-3.5);box-shadow:0 0 0 calc(var(--u)*.3) #2a1a1a66,0 calc(var(--u)*6) calc(var(--u)*11) #3a140066}
+.gk:focus-visible .cd{outline:3px solid var(--ink);outline-offset:3px}
+.gk .cp{display:flex;align-items:flex-start;gap:10px;margin-top:calc(1.3*var(--v))}
+.gk .tt{flex:1;min-width:0;padding-top:.12em;font:700 max(14px,calc(1.5*var(--v)))/1.4 var(--rf);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.gk .cp b{flex:none;font:700 max(22px,calc(2.9*var(--v)))/1 var(--sf);letter-spacing:-.03em}.gk .cp em{flex:none;font:700 max(12px,calc(1.1*var(--v)))/1.9 var(--rf);opacity:.6}
+@media(max-width:1500px){.gl{--n:4}}
+@media(max-width:1099px){.grd{display:block}.gs{display:none}.gm{padding-right:calc(5*var(--v))}}
+html.calm{.gs img,.gk .cd{transition:none}.grd.pre .gs img{transform:none}}
 .lib-h{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px}
 .lib-h .r{margin-left:auto;display:flex;gap:8px;align-items:center}
 .lib select{width:auto;border:0;background:transparent;color:#b9b9c0;font-weight:700;font-size:15px;min-height:44px;cursor:pointer}.lib select option{background:#161618;color:#fff}
@@ -1250,7 +1267,7 @@ function heroGo(h){
   if(h._go)return;h._go=1;const load=u=>{const i=new Image();i.src=u;return i.decode().catch(()=>{})},T=ms=>new Promise(r=>setTimeout(r,ms));
   Promise.race([Promise.all([...[...h.querySelectorAll('.gp img')].map(i=>i.decode().catch(()=>{})),load('art/bg.webp'),load('art/wear.webp')]),T(2500)]).then(()=>T(60)).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
     h.classList.replace('pre','go');   // 들어오는 움직임은 한 번만
-    setTimeout(()=>{h.classList.remove('go');calmOk();for(const u of ['y-sh.webp?v=2','b-sh.webp?v=2','r-sh.webp?v=2','splat0.webp','splat1.webp','splat2.webp','p4-yukiko.webp'])load('art/'+u)},1500)})))}   // 올렸을 때·TV 속에서 바로 보이게 미리 받음
+    setTimeout(()=>{h.classList.remove('go');calmOk();for(const u of ['y-sh.webp?v=2','b-sh.webp?v=2','r-sh.webp?v=2','splat0.webp','splat1.webp','splat2.webp','p4-yukiko.webp','p4-chie.webp'])load('art/'+u)},1500)})))}   // 올렸을 때·TV 속에서 바로 보이게 미리 받음
 /* 셰이더를 다 만들 때까지 화면을 멈추지 않고 기다렸다가 fn(됐는지). x는 만들기 전에 불러 둔 확장 */
 function glDone(g,P,x,fn){if(x&&!g.isContextLost()&&!g.getProgramParameter(P,x.COMPLETION_STATUS_KHR))return void setTimeout(glDone,30,g,P,x,fn);fn(g.getProgramParameter(P,g.LINK_STATUS))}
 function bgPaint(){
@@ -1420,10 +1437,9 @@ const TF={S:['#e2b21c','#8e6a06','#ffd400'],A:['#8c86c4','#4d4690','#ff5a36'],B:
 const TM={S:['#8f6d2b','#d0a94f','#f5e2ab','#fffbee'],A:['#74291f','#bd4d3a','#eba898','#fff3ee'],B:['#27486a','#578cbb','#b3d4ee','#f8fcff'],C:['#33573a','#659a6d','#b9ddb7','#f9fff6'],N:['#5d6066','#9b9ea5','#d8dade','#ffffff']};
 const tfOf=g=>TF[g.tier]||TF.N,tfCss=g=>tfOf(g).map((c,i)=>`--f${i+1}:${c}`).join(';'),tierL=g=>g.tier&&g.tier!=='P'?g.tier:'';
 const stWord=g=>g.ending==='진행중'?'진행중':g.ending==='드랍'?'드랍':'';
-function gCard(g){
-  return `<div class="gk" data-id="${g.id}" tabindex="0" role="button" aria-label="${TT(g)} 상세" style="${tfCss(g)}"><div class="im">${thumb(g).replace('<img ','<img loading="lazy" ')}${tierL(g)?`<span class="t4">${tierL(g)}</span>`:''}</div>
-    <div class="pl">${g.myScore!=null?`<b class="my">${Math.round(g.myScore)}</b>`:`<em>${stWord(g)||'–'}</em>`}<span>메타<b>${g.score==null?'–':Math.round(g.score)}</b></span><span>${g.playtime?`<b>${hShort(g.playtime).replace('h','')}</b>h`:''}</span></div>
-    <span class="tt">${TT(g)}</span></div>`}
+function gCard(g){const st=stWord(g);
+  return `<div class="gk" data-id="${g.id}" tabindex="0" role="button" aria-label="${TT(g)} 상세" style="${(TM[g.tier]||TM.N).map((c,i)=>`--m${i+1}:${c}`).join(';')}">${fanCard(g).replace('<img ','<img loading="lazy" ')}
+    <div class="cp"><span class="tt">${TT(g)}</span>${g.myScore!=null?`<b title="내 점수">${Math.round(g.myScore)}</b>`:st?`<em>${st}</em>`:''}</div></div>`}
 /* 시계처럼 도는 카드: 모든 게임을 무작위 순서로(들어올 때마다 새로), 3.6초마다 한 장씩. i=가운데 게임, u=그 안에서의 시각(REST에서 딱 가운데) */
 const REST=.27,FAN={i:0,u:REST,off:0,t0:0,last:0,raf:0,ord:[],el:new Map(),hold:0,see:0,zz:3};
 /* 페르소나 4 메뉴처럼 숫자 앞 빈자리를 흐린 0으로 */
@@ -1481,7 +1497,9 @@ let nzUrl='';function nzImg(){if(nzUrl)return nzUrl;const c=document.createEleme
 function fanZz(){const f=$('#fan');if(!f||still()||document.querySelector('.wp'))return;f.classList.remove('zz');f.offsetWidth;f.classList.add('zz');clearTimeout(fanZz.t);fanZz.t=setTimeout(()=>f.classList.remove('zz'),540)}
 /* 화면에 들어오면 그림과 시계판이 자리를 잡음. TV·화면 넘김이 덮고 있는 동안은 기다림(TV는 확 빨려드는 순간 tvLib가 부름) */
 function fanMeet(f=$('#fan')){if(!f?.isConnected||!f.classList.contains('pre')||!FAN.see)return;if(document.querySelector('.wp'))return setTimeout(fanMeet,120,f);f.classList.remove('pre')}
-function fanInit(){const f=$('#fan');if(!f||f===FAN.f)return fanDraw();FAN.f=f;FAN.hold=FAN.t0=FAN.off=0;FAN.u=REST;fanDraw();
+/* 전체 게임 화면이 보이기 시작하면 캐릭터가 오른쪽에서 미끄러져 들어옴 */
+function grdInit(){const d=$('#grd');if(!d||d===grdInit.d)return;grdInit.d=d;grdInit.io?.disconnect();grdInit.io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)d.classList.add('pre');else if(innerHeight-e.boundingClientRect.top>innerHeight*.45)d.classList.remove('pre')},{threshold:[0,.05,.1,.2,.3,.4,.5]});grdInit.io.observe(d)}
+function fanInit(){grdInit();const f=$('#fan');if(!f||f===FAN.f)return fanDraw();FAN.f=f;FAN.hold=FAN.t0=FAN.off=0;FAN.u=REST;fanDraw();
   FAN.io?.disconnect();FAN.io=new IntersectionObserver(([e])=>{FAN.see=e.intersectionRatio>.5;fanRun();if(!e.isIntersecting)f.classList.add('pre');else fanMeet(f)},{threshold:[0,.5,1]});FAN.io.observe(f);
   if(!still())setTimeout(smLoad,1200);
   $('#fdeck').addEventListener('mouseenter',e=>{FAN.hold=1;const c=e.target.closest?.('.fc.on');if(c&&SMV.v)smCover(fanAt(c._k))},true);$('#fdeck').addEventListener('mouseleave',()=>FAN.hold=0,true);
@@ -1516,17 +1534,17 @@ addEventListener('keydown',e=>{if(dlg.open||ui.view!=='lib'||document.querySelec
 function vLib(){
   const plats=Object.keys(KINDS).filter(k=>list().some(g=>g.plays.some(p=>kindOf(p.label)===k)));
   const arr=sorted(filtered());
-  return `<div class="lib-h"><h2>Library</h2><span>${arr.length}</span><div class="r"><select id="sort" aria-label="정렬">${[['recent','최근 시작순'],['date','오래된 시작순'],['my','내 점수순'],['score','메타 점수순'],['user','유저 점수순'],['tier','티어순'],['title','제목순']].map(([v,l])=>`<option value="${v}" ${v===ui.sort?'selected':''}>${l}</option>`).join('')}</select><button class="btn pri" id="add">+ 게임 추가</button></div></div>
+  return `<div class="lib-h"><h2>Library</h2><span>${arr.length}</span><div class="r"><input autocomplete="off" type="search" id="q" placeholder="제목·리뷰 검색" value="${esc(ui.q)}" aria-label="검색"><button class="btn pri" id="add">+ 게임 추가</button></div></div>
   <div class="lib-f">${yearBar(true)}
     <div class="pfs" role="group" aria-label="플랫폼">${plats.map(k=>`<button type="button" data-plat="${k}" aria-pressed="${k===ui.plat}" title="${KINDS[k]}">${ICON[k]}${list().filter(g=>g.plays.some(p=>kindOf(p.label)===k)).length}</button>`).join('')}</div>
     <select id="fend" aria-label="엔딩"><option value="">엔딩 전체</option>${ENDINGS.map(p=>`<option value="${p}" ${p===ui.end?'selected':''}>${p==='O'?'엔딩 봄':p}</option>`).join('')}</select>
-    <input autocomplete="off" type="search" id="q" placeholder="제목·리뷰 검색" value="${esc(ui.q)}" aria-label="검색"></div>
+    <select id="sort" aria-label="정렬">${[['recent','최근 시작순'],['date','오래된 시작순'],['my','내 점수순'],['score','메타 점수순'],['user','유저 점수순'],['tier','티어순'],['title','제목순']].map(([v,l])=>`<option value="${v}" ${v===ui.sort?'selected':''}>${l}</option>`).join('')}</select></div>
   ${(n=>n?`<button type="button" class="mgb" id="mgAsk">같은 게임으로 보이는 기록 ${n}쌍 <b>합치기</b></button>`:'')(window.SITE_RO||!synced?0:dupPairs().length)}
   ${!list().length?`<div class="empty"><h2>첫 게임을 기록해 보세요</h2><div class="bar" style="justify-content:center"><button class="btn pri" id="add2">+ 게임 추가</button><button class="btn ghost" id="sample">예시 데이터 보기</button></div></div>`
   :!arr.length?`<div class="empty"><h2>이 조건에 맞는 기록이 없어요</h2><p class="note">다른 연도나 필터를 골라 보세요.</p></div>`
   :`<div class="gl">${arr.map(gCard).join('')}</div>`}`}
 const vList=()=>vHero();
-const vLibs=()=>`<section class="lib" id="lib">${vFan()}<div class="grd" id="grd">${vLib()}</div></section>`;
+const vLibs=()=>`<section class="lib" id="lib">${vFan()}<div class="grd pre" id="grd"><div class="gm" id="gm">${vLib()}</div><div class="gs" aria-hidden="true"><i></i><img src="art/p4-chie.webp" alt=""></div></div></section>`;
 
 function vTier(){
   const arr=inYear(ui.year);
@@ -2364,7 +2382,7 @@ function render(){
   document.body.dataset.view=v==='lib'?'list':v;   // 메인과 라이브러리는 둘 다 머리글 없는 화면
   // 거르기·검색·기록만 바뀌면 카드 화면은 그대로 두고 전체 카드만 다시 그림. 메인 그림도 그대로
   if(v==='list'&&$('#gh'));
-  else if(v==='lib'&&$('#lib')&&!!$('#fan')===!!list().length)$('#grd').innerHTML=vLib();
+  else if(v==='lib'&&$('#lib')&&!!$('#fan')===!!list().length)$('#gm').innerHTML=vLib();
   else app.innerHTML=v==='tier'?vTier():v==='recap'?vRecap():v==='data'?vData():v==='platforms'?vPlatforms():v==='lib'?vLibs():vList();
   if(keep){$('#pjson').value=keep.j;if($('#stKey')){$('#stKey').value=keep.k;$('#stId').value=keep.i}}
   if(f==='q'){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
