@@ -714,7 +714,6 @@ html.calm{.fan.pre .pp{transform:none;opacity:1}.fan.pre .ln{clip-path:none}.gh,
 /* 커서 따라 기울고(.tl) 누르면 도는 카드. 뒷면 그림 art/card-back.webp */
 .pcv{cursor:pointer}.pcv *{pointer-events:none}.pcv .tl{position:absolute;inset:0;transform-style:preserve-3d}.pcv :is(.cd,.bk){backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .pcv .bk{position:absolute;inset:0;transform:rotateY(180deg);border-radius:calc(.8*var(--u));background:url(art/card-back.webp) center/100% 100%;box-shadow:0 0 calc(5*var(--u)) #ffcf3d80,0 calc(2*var(--u)) calc(5*var(--u)) #1a0c0180;overflow:hidden}
-.pcv :is(.cd,.bk)::before{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#fff6d0,#fff6d000 62%);opacity:var(--gl,0)}
 .pcv .ch{position:absolute;inset:0;perspective:calc(150*var(--u));animation:pvC .5s var(--d) cubic-bezier(.12,.85,.25,1) both}.pv.go .ch{animation:pvC2 .4s var(--d) ease-out both}@keyframes pvC2{from{opacity:0;filter:brightness(2.2) saturate(.5)}1%{opacity:1}to{filter:none}}
 /* 부서진 표지 조각들이 주먹 자리에서 날아와 다시 한 장으로 맞춰짐 */
 .pcv .pcs{position:absolute;inset:0;animation:pvG calc(var(--d) - .06s) .1s cubic-bezier(.55,0,.2,1) both}@keyframes pvG{0%{opacity:1;transform:translate(calc(var(--x)*var(--u)),calc(var(--y)*var(--u))) rotate(var(--r)) scale(.6)}99.9%{opacity:1}100%{opacity:0;transform:none}}
@@ -2193,12 +2192,11 @@ function pvHtml(g,how){const t=g.titleKo||g.titleEn,go=how==='go',rk=tierL(g),st
     <div class="pft"><button type="button" class="ed" id="mEdit">편집</button><button type="button" class="ed" id="mMerge">다른 기록과 합치기</button><button type="button" class="danger" id="mDel">삭제</button></div>
     <button type="button" class="xbtn" id="mClose" aria-label="닫기">✕</button></div></div>`}
 /* 골드 화면의 표지 카드: 커서 쪽으로 기울며 출렁이고(용수철), 누르면 누른 쪽으로 세 바퀴. 가만히 있으면 멈춤 */
-function cdTilt(p){const c=p?.querySelector('.tl');if(!c||still())return;const sh=p.querySelector('.sh'),X={},Y={},R={v:0},G={};let tx=0,ty=0,on=0,sp=0,run=0,t0=0;new Image().src='art/card-back.webp';
+function cdTilt(p){const c=p?.querySelector('.tl');if(!c||still())return;const sh=p.querySelector('.sh'),X={},Y={},R={v:0};let tx=0,ty=0,on=0,sp=0,run=0,t0=0;new Image().src='art/card-back.webp';
   const f=t=>{if(!c.isConnected||!dlg.open){run=0;return}let dt=Math.min(.05,Math.max(.004,(t-t0)/1000));t0=t;
-    for(const h=dt/3;dt>1e-4;dt-=h){mlSp(X,-ty*13,85,6.5,h);mlSp(Y,tx*17,85,6.5,h);mlSp(R,sp,10,5.2,h);mlSp(G,on*.34,60,14,h)}
+    for(const h=dt/3;dt>1e-4;dt-=h){mlSp(X,-ty*13,85,6.5,h);mlSp(Y,tx*17,85,6.5,h);mlSp(R,sp,30,9,h)}
     const a=Y.v+R.v,k=Math.abs(Math.cos(a*Math.PI/180));c.style.transform=`rotateX(${X.v.toFixed(3)}deg) rotateY(${a.toFixed(3)}deg)`;sh.style.scale=Math.max(.05,k).toFixed(4)+' 1';
-    c.style.setProperty('--gx',50+tx*42+'%');c.style.setProperty('--gy',50+ty*42+'%');c.style.setProperty('--gl',Math.max(0,G.v).toFixed(3));
-    if(!on&&[X,Y,G].every(s=>Math.abs(s.v)+Math.abs(s.w)<.02)&&Math.abs(R.v-sp)+Math.abs(R.w)<.05){R.v=sp=R.w=0;c.style.transform='';sh.style.scale='';run=0;return}requestAnimationFrame(f)};
+    if(!on&&[X,Y].every(s=>Math.abs(s.v)+Math.abs(s.w)<.02)&&Math.abs(R.v-sp)+Math.abs(R.w)<.05){R.v=sp=R.w=0;c.style.transform='';sh.style.scale='';run=0;return}requestAnimationFrame(f)};
   const go=()=>{if(!run){run=1;t0=performance.now();requestAnimationFrame(f)}},at=e=>{const b=p.getBoundingClientRect(),q=v=>Math.max(-1,Math.min(1,v));tx=q((e.clientX-b.left)/b.width*2-1);ty=q((e.clientY-b.top)/b.height*2-1)};
   p.addEventListener('pointermove',e=>{on=1;at(e);go()},{passive:true});p.addEventListener('pointerleave',()=>{on=tx=ty=0;go()});
   p.addEventListener('click',e=>{at(e);if(Math.abs(sp-R.v)<540)sp+=(tx<0?-1:1)*1080;go()})}
