@@ -556,6 +556,7 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 @keyframes gbR{to{transform:translate(-50%,-50%) rotate(360deg)}}
 /* 화면 넘기기: 색·하양·검정 조각이 지나가며 가림 */
 .wp{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.rj{pointer-events:auto;width:100%;height:100%;transition:opacity .2s}.rj.out{opacity:0;pointer-events:none}
 /* 티어리스트: 물속(art/sea.webm) 위에. --sv = 영상 폭의 1% (화면을 덮는 크기, 왼쪽 맞춤) */
 .wv{pointer-events:auto;background:#fff;animation:wvIn .5s cubic-bezier(.4,0,.6,1) both}.wv.out{pointer-events:none;animation:wvOut var(--wo,.55s) ease-out both}@keyframes wvIn{from{opacity:0}}@keyframes wvOut{to{opacity:0}}
 #sea{position:fixed;inset:0;z-index:0;overflow:hidden;background:#fff url(art/sea.webp?v=2) 0 50%/cover}#sea[hidden]{display:none}#sea video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 50%}#sea video[hidden]{display:none}
@@ -1217,7 +1218,7 @@ function psnPlay(names,id){const L=LINKS.psn,all=L.played||[],ks=names.map(linkK
   if(!ps.length){const ls=names.filter(Boolean).map(looseKey),own=new Set((L.titles||[]).flatMap(t=>t.names.map(linkKey)));
     ps=all.filter(p=>!p.ids?.length&&p.names.some(n=>ls.includes(looseKey(n)))&&!p.names.some(n=>own.has(linkKey(n))))}
   const ds=k=>ps.map(p=>p[k]).filter(Boolean).sort();return {ps,min:ps.reduce((s,p)=>s+p.min,0),first:ds('first')[0]||'',last:ds('last').pop()||'',img:ps.map(p=>p.img).find(Boolean)||''}}
-for(const [k,L] of Object.entries(LINKS))Object.assign(L,{key:k,list:null,cov:new Set(),busy:false,bad:'',tried:new Set(),pick:null,at:'gamelog.'+k+'.at'});
+for(const [k,L] of Object.entries(LINKS))Object.assign(L,{key:k,list:null,busy:false,bad:'',tried:new Set(),pick:null,at:'gamelog.'+k+'.at'});
 const linkMsg=(L,e)=>L.err[e?.link]||(e?.link==='NOT_LINKED'?`⚙ 화면에서 ${L.name} 연결을 먼저 해 주세요`:`${L.name} 정보를 가져오지 못했어요. 나중에 다시 해 볼게요`);
 const hasLink=(L,g)=>g.plays.some(p=>kindOf(p.label)===L.kind);
 const linkKey0=t=>keyTitle(String(t||'').replace(/[™®©]/g,'').replace(/\s*(trophy set|trophies|트로피( 세트)?)\s*$/i,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').replace(/\bIII\b/gi,'3').replace(/\bII\b/gi,'2').replace(/\bIV\b/gi,'4').replace(/\bVI\b/gi,'6').replace(/\bV\b/gi,'5').replace(/\bI\b/gi,'1')).replace(/[&+/|~`]/g,'');
@@ -1249,11 +1250,9 @@ async function linkSync(L,force,only){
   L.busy=true;L.bad='';let n=0;
   try{
     L.list=await L.load();
-    if(L.key==='psn')for(const {id} of mine){if(editing?.id===id||!S.games[id])continue;   // 빈 시작일·커버를 계정 것으로
+    if(L.key==='psn')for(const {id} of mine){if(editing?.id===id||!S.games[id])continue;   // 빈 시작일을 계정 것으로(표지는 안 건드림 — 2026-12-24 사용자)
       const h=linkFind(L,S.games[id]),p=psnPlay([...(h?.names||[]),...gNames(S.games[id])],h?.id),day=psnDay(p.first);
-      let u='';if(!hasImg(S.games[id].thumb)&&!L.cov.has(id)){L.cov.add(id);u=psImg(p.img)||await findCover(S.games[id])||psImg(h?.icon)}
-      const g=S.games[id];if(!g||editing?.id===id)continue;const o={...g};if(u&&!hasImg(g.thumb))o.thumb=u;if(day&&!g.startDate)o.startDate=day;
-      if(o.thumb!==g.thumb||o.startDate!==g.startDate){await put(o,true);n++}}
+      const g=S.games[id];if(day&&!g.startDate){await put({...g,startDate:day},true);n++}}
     const todo=mine.map(g=>[g.id,linkFind(L,S.games[g.id]||g)]).filter(x=>x[1]&&editing?.id!==x[0]);
     const work=async()=>{for(let x;(x=todo.shift());)if(await linkOne(L,x[0],x[1],!!only))n++};
     await Promise.all([work(),work(),work()]);   // 셋씩 나눠 받음
@@ -1284,7 +1283,6 @@ function linkPaint(id){const b=$('#stBox'),g=S.games[id];if(!b||!g||b.dataset.id
 /* ---------- 플스 기록을 계정에 맞추기 (2026-12-22 사용자 요청) ----------
    ⚙ 화면 '기록 맞추기'(game-log/?align=psn)에서 열림. 바뀔 내용을 먼저 보여 주고, 고른 것만 바꿈.
    시간·시작일만 계정 값으로 바꾸고(점수·티어·리뷰·엔딩은 그대로), 계정에만 있는 게임은 새 기록으로. 끝난 뒤 되돌리기 가능 */
-const psImg=u=>{u=safeUrl(String(u||'').replace(/^http:/,'https:'));return u&&!u.includes('?')?u+'?w=440':u};
 // 플스에 그림이 없는 게임: 판 이름을 뗀 제목으로 자동 채우기 커버를 찾음(이름이 맞을 때만)
 async function findCover(g){if(!LK)return '';const q=(g.titleEn||g.titleKo).replace(/[™®©]/g,'').replace(/\s*[-:]?\s*(remastered|리마스터드?|director['’]?s cut|디렉터스 컷)\s*$/i,'').trim();
   try{const d=await LK.details({title:q,titleEn:g.titleEn?q:''}),ks=gNames(g).filter(Boolean).map(looseKey);if(!d||![d.titleKo,d.titleEn].some(t=>t&&ks.includes(looseKey(t))))return '';
@@ -1344,7 +1342,7 @@ async function openAlign(){
       const g=norm({year:(first||psnDay(x.t?.at)||today()).slice(0,4),titleKo:x.ko,titleEn:x.en,plays:[{label:'PlayStation',hours:h||null}],startDate:first,ending:x.t?.total>0&&x.t.done>=x.t.total?'O':'-',tier:'P'});
       try{const d=LK?await LK.details({title:x.ko,titleEn:x.en}):null,ks=x.names.map(linkKey),ok=d&&[d.titleKo,d.titleEn].some(t=>t&&ks.includes(linkKey(t)));   // 이름이 같은 게임일 때만 정보를 채움
         if(ok){if(/^\d{4}-\d{2}-\d{2}$/.test(d.releaseDate||''))g.releaseDate=d.releaseDate;if(d.metascore!=null)g.score=+d.metascore;if(d.userscore!=null)g.userScore=+d.userscore;if(!g.titleEn&&d.titleEn&&linkKey(d.titleEn)!==linkKey(g.titleKo))g.titleEn=d.titleEn}
-        const f=LK?await LK.coverFile([...(ok?d.covers||[]:[]),psImg(x.img)].filter(Boolean)):null;g.thumb=f?await shrink(f):psImg(x.img)||await findCover(g)||psImg(x.t?.icon)}catch(e){console.warn('[align]',e?.message)}
+        const f=ok&&d.covers?.length?await LK.coverFile(d.covers):null;g.thumb=f?await shrink(f):await findCover(g)}catch(e){console.warn('[align]',e?.message)}
       await put(g,true);made.push(g.id)}
     render();try{localStorage.removeItem(L.at)}catch(e){}
     if($('.al')){shell(`<p>${before.length?`기록 ${before.length}개를 맞췄어요. `:''}${made.length?`게임 ${made.length}개를 추가했어요.`:''}</p><p class="note">창을 닫으면 되돌릴 수 없어요.</p><div class="vfoot"><button type="button" class="lnk" id="alUndo">되돌리기</button><button type="button" class="btn pri" id="alOk">확인</button></div>`);
@@ -1491,7 +1489,7 @@ function vHero(){return `<section class="gh pre" id="gh" aria-label="게임 메�
 function menuPick(k){const h=$('#gh');if(!h||(h.dataset.on||'')===(k||''))return;if(k)h.dataset.on=k;else delete h.dataset.on;if(k)h.classList.remove('go');h.querySelectorAll('.mi').forEach(a=>a.classList.toggle('on',a.dataset.menu===k));h.querySelectorAll('[data-who]').forEach(a=>a.classList.toggle('on',a.dataset.who===k))}
 /* 라이브러리(#lib)는 메인과 이어지지 않는 다른 화면(TV 속 세계). 나가기 = 뒤로가기·Esc·왼쪽 위 화살표 */
 function libExit(){if(document.querySelector('.wp'))return;if(history.state?.lib)history.back();else{history.replaceState(null,'','#list');tvOut(()=>{route();scrollTo({top:0,behavior:'instant'})})}}
-function menuGo(k){menuPick(k);const c=MENU.find(m=>m[0]===k)[4];if(k==='lib')tvGo(()=>{history.scrollRestoration='manual';history.pushState({lib:1},'','#lib');history.scrollRestoration='manual';route();scrollTo({top:0,behavior:'instant'})},c);else if(k==='tier')whiten(()=>{history.pushState({tier:1},'','#tier');route();scrollTo(0,0)},1);else wipe(()=>{history.replaceState(history.state,'','#'+k);route();scrollTo(0,0)},c)}
+function menuGo(k){menuPick(k);const c=MENU.find(m=>m[0]===k)[4];if(k==='lib')tvGo(()=>{history.scrollRestoration='manual';history.pushState({lib:1},'','#lib');history.scrollRestoration='manual';route();scrollTo({top:0,behavior:'instant'})},c);else if(k==='tier')whiten(()=>{history.pushState({tier:1},'','#tier');route();scrollTo(0,0)},1);else recapGo(()=>{history.replaceState(history.state,'','#'+k);route();scrollTo(0,0)})}
 /* 기본 배경: 물감 그림(art/bg.webp)이 천천히 흐르고 노랑·파랑·빨강 기운이 떠다님(WebGL).
    안 보이거나 메뉴를 고른 동안엔 멈춤. WebGL이 없거나 느리면 멈춘 그림 그대로 */
 const PAINT=`precision highp float;uniform sampler2D T;uniform vec2 R;uniform float t;uniform vec2 M;
@@ -1531,7 +1529,7 @@ function heroGo(h){
 /* 셰이더를 다 만들 때까지 화면을 멈추지 않고 기다렸다가 fn(됐는지). x는 만들기 전에 불러 둔 확장 */
 function glDone(g,P,x,fn){if(x&&!g.isContextLost()&&!g.getProgramParameter(P,x.COMPLETION_STATUS_KHR))return void setTimeout(glDone,30,g,P,x,fn);fn(g.getProgramParameter(P,g.LINK_STATUS))}
 function bgPaint(){
-  const h=$('#gh');if(h){heroGo(h);calm.then(()=>{if($('#gh')===h){tvInit();bgStart(h);if(!still())setTimeout(seaLoad,800)}})}else calmOk()}
+  const h=$('#gh');if(h){heroGo(h);calm.then(()=>{if($('#gh')===h){tvInit();bgStart(h);if(!still()){setTimeout(rjLoad,400);setTimeout(seaLoad,800)}}})}else calmOk()}
 function bgStart(h){
   if(still()||BG.bad)return;
   if(!BG.c&&!bgInit()){BG.bad=1;return}
@@ -1691,6 +1689,46 @@ function tvOut(go){
     if(!moved){const x=T*30,i=Math.floor(x);if(i>=XTK.length-1)move();else if(T){const s=XTK[i]*Math.pow(XTK[i+1]/XTK[i],x-i);v.style.clipPath=`polygon(${XTS.map(([a,b])=>`${((969.5+a*s)*K).toFixed(1)}px ${((511+b*s)*K).toFixed(1)}px`).join()})`}}
     if(v.ended||T>1.9)return fin();
     requestAnimationFrame(step)};requestAnimationFrame(step)}
+/* 메인 → RECAP: 버건디가 위에서 아래로 쓸고 내려오고 → 조커가 위에서 떨어져 웅크렸다가 → 화면을 차고 달아나며 유리처럼 깨지면 그 뒤가 진짜 결산 화면.
+   조커는 사용자가 준 영상의 장면을 글자처럼 선으로 딴 것이라 어느 크기에서도 또렷함(art/joker.json = [장면 번호, 몸, 얼굴], 자리는 1920x1080).
+   RJD = 다음 장면까지 움직이는 거리: 크게 움직이는 곳은 그만큼 밀어 가며 이어서 60장/초 넘게도 부드럽게. RJC = 발이 닿아 깨지는 자리. 만든 코드 /mnt/project-files/site/redesign/recap/joker/ */
+const RJ={},RJC=[785,445],RJT={sweep:.4,joker:.36,end:.52},RJD={42:[-420,60],43:[-130,150],44:[-60,160],45:[-40,115],45.5:[-40,115],46:[-230,55],58:[-60,-220],59:[-110,-170],60:[-175,-250],61:[-190,-430]};
+function rjLoad(){return RJ.p||=Promise.all([fetch('art/joker.json').then(r=>r.ok?r.json():Promise.reject()),new Promise((ok,no)=>{const i=new Image;i.onload=()=>i.decode().then(()=>ok(i),no);i.onerror=no;i.src='art/burg.webp'})]).then(([k,i])=>{RJ.k=k.map(([t,b,f])=>[t,new Path2D(b),f&&new Path2D(f)]);RJ.i=i;return 1}).catch(()=>{RJ.p=null})}
+/* 깨진 조각: 발이 닿은 자리에서 뻗는 금(살)과 고리로 나눔 */
+function rjShards(){const R=Math.random,n=15,rs=[0,60,150,300,520,860,1500,2600],a=Array.from({length:n},(_,i)=>(i+(R()-.5)*.6)/n*6.283),
+  P=rs.map((r,j)=>a.map(b=>{const q=r*(1+(R()-.5)*(j>5?.1:.42)),c=b+(R()-.5)*(j>5?0:.16);return [RJC[0]+Math.cos(c)*q,RJC[1]+Math.sin(c)*q]})),out=[];
+  const cut=(p,k,m,z)=>p.flatMap((a,i)=>{const b=p[(i+1)%p.length],A=(a[k]-m)*z>=0,B=(b[k]-m)*z>=0,t=(m-a[k])/(b[k]-a[k]);return [...(A?[a]:[]),...(A!==B?[[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]]:[])]});   // 화면 밖은 잘라 냄(위가 먼저 열리게)
+  const add=p=>{for(const [k,m,z] of [[0,-4,1],[0,1924,-1],[1,-4,1],[1,1084,-1]])p=cut(p,k,m,z);if(p.length<3)return;const x=p.reduce((s,v)=>s+v[0],0)/p.length,y=p.reduce((s,v)=>s+v[1],0)/p.length,h=new Path2D;p.forEach((v,i)=>h[i?'lineTo':'moveTo'](v[0]-x,v[1]-y));h.closePath();
+    const dx=x-RJC[0],dy=y-RJC[1],r=Math.hypot(dx,dy)||1,k=520/(1+r/260);out.push({h,x,y,vx:dx/r*k,vy:dy/r*k*.5+R()*160,w:(R()-.5)*(r<500?5:1.6),f:(R()-.5)*(r<500?9:3),s:R(),d:R()*.04+Math.max(0,y/1080)*.05})};
+  for(let j=0;j<rs.length-1;j++)for(let i=0;i<n;i++){const e=(i+1)%n,A=P[j][i],B=P[j][e],C=P[j+1][e],D=P[j+1][i];if(!j)add([A,C,D]);else if(R()<.4)R()<.5?(add([A,B,C]),add([A,C,D])):(add([A,B,D]),add([B,C,D]));else add([A,B,C,D])}
+  return out}
+const RJE=[[0,60],[90,0],[210,95],[330,30],[520,150],[640,70],[830,185],[960,90],[1180,200],[1290,110],[1500,170],[1620,60],[1790,120],[1920,20]];   // 쓸고 내려오는 아래쪽 찢긴 가장자리
+/* T초의 한 장면. c = 캔버스 */
+function rjDraw(c,T){const g=c.getContext('2d'),W=c.width,H=c.height,K=Math.max(W/1920,H/1080),ox=(W-1920*K)/2,oy=(H-1080*K)/2,base=()=>g.setTransform(K,0,0,K,ox,oy),fr=42+(T-RJT.joker)*30,s=(fr-61)/30;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);base();
+  if(!c._p){const m=new OffscreenCanvas(1920,1080);m.getContext('2d').drawImage(RJ.i,0,0,1920,1080);c._p=g.createPattern(m,'repeat');c._s=rjShards()}
+  if(T<RJT.sweep){const t0=-oy/K-40,h=1080+2*oy/-K+80,e=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};   // 앞서가는 두 띠와 본 배경
+    for(const [f,dl,fl] of [['#a01532',0,0],['#1c0207',.045,1],[c._p,.085,0]]){const y=t0-240+(h+260)*e((T-dl)/(RJT.sweep-.1));g.beginPath();g.moveTo(fl?1929:-9,t0-300);RJE.forEach(([x,d],i)=>g.lineTo(fl?1920-x:x,y+d*(1-i%3*.12)));g.lineTo(fl?-9:1929,t0-300);g.closePath();g.fillStyle=f;g.fill()}}
+  else if(s<0){g.fillStyle=c._p;g.fillRect(-ox/K,-oy/K,W/K,H/K)}
+  else for(const p of c._s){const t=Math.max(0,s-.045-p.d),q=Math.min(1,s/.03),dx=p.x-RJC[0],dy=p.y-RJC[1],r=Math.hypot(dx,dy)||1,o=q*(2+7/(1+r/300));   // 금이 가고 → 떨어짐
+      const x=p.x+dx/r*o+p.vx*t,y=p.y+dy/r*o+(850+p.vy)*t+5200*t*t;if(y-900>1080-oy/K)continue;
+      const a=p.w*t,z=1-.012*q+t*.35,cx=Math.cos(p.f*t);
+      g.setTransform(K,0,0,K,ox+x*K,oy+y*K);g.rotate(a);g.scale(z,z*cx);
+      g.save();g.translate(-p.x,-p.y);const m=new Path2D;m.addPath(p.h,new DOMMatrix([1,0,0,1,p.x,p.y]));g.fillStyle=c._p;g.fill(m);g.restore();
+      const l=q*(p.s*.34+Math.min(.2,t));g.fillStyle=p.s>.82?`rgba(190,30,60,${.22*q})`:`rgba(12,0,4,${l})`;g.fill(p.h)}
+  base();if(fr<42)return;
+  const L=RJ.k;let i=0;while(i<L.length-1&&L[i+1][0]<=fr)i++;
+  const d=RJD[L[i][0]]||[0,0],n=L[i+1],u=n?(fr-L[i][0])/(n[0]-L[i][0]):fr-61;if(!n&&u>3)return;
+  const b=n&&(d[0]||d[1])&&u>.5?n:L[i],v=b===n?u-1:u;g.translate(d[0]*v,d[1]*v);g.fillStyle='#060103';g.fill(b[1]);if(b[2]){g.fillStyle='#efe9ea';g.fill(b[2])}}
+function recapGo(go){if(still()||document.querySelector('.wp'))return go();
+  const c=document.createElement('canvas');c.className='wp rj';const z=Math.min(devicePixelRatio||1,2560/innerWidth);c.width=innerWidth*z;c.height=innerHeight*z;document.body.append(c);
+  let T=0,last=0,moved=0,end=0;const t0=performance.now(),move=()=>{if(!moved){moved=1;go()}},
+  fin=()=>{if(end)return;end=1;move();removeEventListener('keydown',skip,true);c.classList.add('out');setTimeout(()=>c.remove(),220)},skip=e=>{e.preventDefault();e.stopPropagation();if(performance.now()-t0>150)fin()};
+  c.addEventListener('pointerdown',skip);addEventListener('keydown',skip,true);
+  Promise.race([rjLoad(),new Promise(r=>setTimeout(r,1500))]).then(ok=>{if(end)return;
+    if(!ok){end=1;removeEventListener('keydown',skip,true);c.remove();return wipe(go,'#7a0a22')}
+    const step=now=>{if(end)return;if(last)T+=Math.min(.034,(now-last)/1000);last=now;   // 잠깐 멈칫해도 장면을 건너뛰지 않음
+      rjDraw(c,T);if(T>=RJT.sweep)move();if(T>RJT.joker+19/30+RJT.end||performance.now()-t0>9000)return fin();requestAnimationFrame(step)};requestAnimationFrame(step)})}
 /* 라이브러리를 TV 화면 크기로 줄여 놓고(끝나면 제자리·제 크기) 가로줄마다 밀어 지지직거리게 하고 흐렸다가 또렷하게(보이는 만큼만 필터) */
 const TVF='<svg width="0" height="0"><filter id="tvj" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.0002 0.07" numOctaves="2"/><feColorMatrix values="1 0 0 0 0 0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur/></filter></svg>';
 function tvLib(w,T,fx){const l=$('#lib');if(!l)return;
