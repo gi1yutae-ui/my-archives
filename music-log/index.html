@@ -5,9 +5,9 @@
 <script>window.SITE_APP='music'</script>
 <script src="../lib/config.js?v=41"></script>
 <script src="../lib/supabase.js?v=41"></script>
-<script src="../lib/site.js?v=41"></script>
+<script src="../lib/site.js?v=42"></script>
 <script src="../lib/genres.js?v=41"></script>
-<script src="../autofill/autofill.js?v=41"></script>
+<script src="../autofill/autofill.js?v=42"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['musiclog.v1.ui','musiclog.mode','musiclog.sort'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 /* 직접 새로고침하면 보던 앨범·싱글 탭 그대로(사용자 요청 2026-12-22). 허브에서 들어오거나 아래에서 스스로 새로 시작할 땐(freshReload) 기본 화면 */
@@ -1815,7 +1815,7 @@ app.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;rende
 app.addEventListener('change',e=>{const id=e.target.id;
   if(id==='fty'){ui.ty=e.target.value;render()}
   if(id==='sort'){ui.sort=e.target.value;render()}});
-dlg.addEventListener('close',()=>{editing=null});
+dlg.addEventListener('close',()=>{if(!dlg.open)editing=null});
 // 상세 창 바깥 클릭 = 닫기, 편집 중이면 저장 후 상세로
 let downOut=false;
 dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg});

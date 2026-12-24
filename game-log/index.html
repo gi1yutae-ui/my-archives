@@ -5,8 +5,8 @@
 <script>window.SITE_APP='game'</script>
 <script src="../lib/config.js?v=41"></script>
 <script src="../lib/supabase.js?v=41"></script>
-<script src="../lib/site.js?v=41"></script>
-<script src="../autofill/autofill.js?v=41"></script>
+<script src="../lib/site.js?v=42"></script>
+<script src="../autofill/autofill.js?v=42"></script>
 <script src="../lib/bgm.js?v=7"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['gamelog.v1.ui'].forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -751,6 +751,40 @@ html.calm{.fan.pre .pp{transform:none;opacity:1}.fan.pre .ln{clip-path:none}.gh,
 .pv .sta{position:absolute;right:0;top:0;margin:0;opacity:0;transition:opacity .15s}.pv .stx:is(:hover,:focus-within) .sta{opacity:1}.pv .stn{margin:0;font-size:calc(1.5*var(--u));white-space:nowrap}
 .pft{position:absolute;right:calc(3*var(--u) + 58px);top:calc(3*var(--u) + 5px);z-index:3;display:flex;gap:6px;align-items:center;animation:smIn .3s calc(var(--d) + .2s) both}.pft button,.pv .stx .lnk{min-height:34px;padding:3px 14px;border:0;border-radius:20px;background:#00000059;color:#f1deb4;font:700 max(13px,calc(1.4*var(--u)))/1.2 var(--hf);text-decoration:none}.pv .stx .lnk{min-height:0;padding:.35em .8em;font-size:calc(1.5*var(--u))}.pft button:hover{background:#000000a0;color:#fff}.pft #mEdit{background:var(--gd);color:#241503}.pft .danger{background:none;color:#e0cda0}
 .pv .xbtn{clip-path:none;position:absolute;right:calc(3*var(--u));top:calc(3*var(--u));z-index:3;background:#0000004d;color:#fff6d8;border:0;border-radius:50%}
+/* 게임 문서(2026-12-24 사용자): 전체 게임 화면에서 누르면 왼쪽에 캐릭터, 오른쪽에 정보가 문서처럼 좌라락. 첫 화면의 소환·골드 상세와는 따로.
+   글자는 전체 화면과 같이 NSR 700 한 굵기, 제목만 800 */
+.pv.dc{--ink:#17101c;--line:#17101c30;--mute:#17101c;--card:#17101c12;--bg:#fffdf3;--red:#17101c;--d:.1s;color:var(--ink)}
+.dc .in{background:#ffe900}
+.dc .dci{left:calc(-19*var(--u));top:calc(7*var(--u));width:calc(84*var(--u));height:calc(84*var(--u));border-radius:50%;background:#ffdb00;pointer-events:none}
+.dc .dcw{left:calc(21*var(--u));top:calc(2.5*var(--u));height:calc(95*var(--u));width:auto;max-width:none;pointer-events:none;animation:dcW .5s cubic-bezier(.16,.84,.24,1) both}@keyframes dcW{from{opacity:0;transform:translateX(-30%)}}
+/* 상자·표 없이 노란 바탕 위에 글로(2026-12-24 사용자: 문서 UI는 딱딱함, 정보 위주로 꼼꼼히). 표지는 기울여 두고 글이 옆으로 흘러감 */
+.dcs{left:calc(68*var(--u));top:calc(50% - 50vh);width:calc(98*var(--u));height:100vh;box-sizing:border-box;padding:calc(9*var(--u)) calc(3*var(--u)) calc(9*var(--u)) calc(2*var(--u));display:flex;overflow:hidden auto;overscroll-behavior:contain;outline:0;font:700 calc(2.12*var(--u))/1.86 var(--hf);letter-spacing:-.012em;-webkit-mask:linear-gradient(#0000 calc(2*var(--u)),#000 calc(8*var(--u)) calc(100% - 13*var(--u)),#0000 calc(100% - 6*var(--u)));mask:linear-gradient(#0000 calc(2*var(--u)),#000 calc(8*var(--u)) calc(100% - 13*var(--u)),#0000 calc(100% - 6*var(--u)))}
+.dcs>div{margin:auto 0;width:100%;display:flow-root}
+.dcs h2{margin:0;font:800 calc(var(--f)*var(--u))/1.2 var(--hf);letter-spacing:-.05em;color:inherit;word-break:keep-all;text-wrap:balance}
+.dcs .en{margin:calc(.5*var(--u)) 0 0;line-height:1.4}.dcs .on{margin:calc(2.2*var(--u)) 0 0;font-size:calc(2.9*var(--u));line-height:1.45;letter-spacing:-.03em;text-wrap:balance}
+.dcs .cv{position:relative;float:right;width:calc(25*var(--u));aspect-ratio:2/3;margin:calc(1*var(--u)) calc(1.5*var(--u)) calc(3*var(--u)) calc(5.5*var(--u));rotate:4deg;border-radius:calc(1.2*var(--u));overflow:hidden;box-shadow:calc(-1*var(--u)) calc(1*var(--u)) 0 #17101c}.dcs .cv .thumb{width:100%;height:100%;border-radius:0;object-fit:cover;display:grid;place-items:center;font-size:calc(12*var(--u))}
+.dcs p{margin:calc(2.4*var(--u)) 0 0;color:inherit;font-size:inherit}.dcs p b{font-weight:inherit;white-space:nowrap}
+.dcs a{color:inherit;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:max(1px,.07em)}.dcs a:hover{background:var(--ink);color:#ffe900}
+.dcs .rt{margin-top:calc(3.4*var(--u));font-size:calc(2.6*var(--u));line-height:1.45;letter-spacing:-.03em}
+.dcs .art{margin:calc(1*var(--u)) 0 0;font:inherit;color:inherit}.dcs .art p{margin-top:calc(1.4*var(--u))}.dcs .art :is(h4,strong){font:inherit;color:inherit}.dcs .art blockquote{background:none;border-left-color:var(--ink);border-radius:0;font-weight:inherit}
+.dcs #stBox{position:static;width:auto;display:block}.dcs #stBox[hidden]{display:none}.pv.dc .stx{display:block;max-width:none;font-size:inherit}
+.pv.dc .sta{position:static;display:inline;opacity:1;margin-left:.7em}.pv.dc .stx .lnk{padding:0;margin-right:.8em;border-radius:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:.25em}.pv.dc .stp{margin-top:calc(1*var(--u))}.pv.dc .stp select{color:var(--ink);background:#fff6}.pv.dc .stn{font-size:calc(1.8*var(--u));color:inherit;white-space:normal}
+/* 재미 요소(2026-12-24 사용자): 마리가 파란 펜으로 남긴 한마디(.say)·점수 동그라미(.ink), 표지에 찍는 도장(.stp2). 마리를 누르면 폴짝 뛰고 딴소리를 함 */
+@font-face{font-family:'NPen';src:url(../lib/fonts/NanumPen.woff2) format('woff2');font-display:block}
+.dc .mkz{left:calc(21*var(--u));top:calc(3*var(--u));width:calc(33*var(--u));height:calc(93*var(--u));padding:0;border:0;background:none;cursor:pointer;outline-offset:-4px;-webkit-tap-highlight-color:transparent}
+.dc .dcw.hop{animation:dcHop .46s cubic-bezier(.3,.7,.3,1)}@keyframes dcHop{0%{transform:none}14%{transform:translateY(1%) scale(1.012,.985)}46%{transform:translateY(-2.2%) rotate(-1.1deg)}78%{transform:translateY(0) scale(1.01,.988)}100%{transform:none}}.dc .dcw{transform-origin:50% 100%}
+.dc .say{left:calc(1.5*var(--u));top:calc(9*var(--u));width:calc(31*var(--u));margin:0;color:#1746b0;font:400 calc(5.7*var(--u))/1.05 'NPen',var(--hf);letter-spacing:-.01em;text-align:center;word-break:keep-all;text-wrap:balance;rotate:-7deg;pointer-events:none}
+.dc .say span{white-space:nowrap}.dc .say i{font-style:normal;animation:dcPen .09s calc(var(--w,.45s) + var(--n)*.032s) both}@keyframes dcPen{from{opacity:0}}
+.dcs .ink{position:relative;display:inline-block}.dcs .ink{margin:0 .12em}.dcs .ink svg{position:absolute;left:-13%;top:-7%;width:126%;height:112%;overflow:visible;fill:none;stroke:#1746b0;stroke-width:2.6;stroke-linecap:round;pointer-events:none}.dcs .ink path{stroke-dasharray:1.01;animation:dcInk .5s .95s cubic-bezier(.5,.1,.3,1) both}@keyframes dcInk{from{stroke-dashoffset:1.01;opacity:0}8%{opacity:1}to{stroke-dashoffset:0}}
+.dcs .cv{overflow:visible}.dcs .cv .thumb{border-radius:calc(1.2*var(--u))}
+.dcs .stp2{position:absolute;left:calc(-2.8*var(--u));bottom:calc(-3*var(--u));width:calc(12.4*var(--u));height:calc(12.4*var(--u));border-radius:50%;display:grid;place-items:center;text-align:center;background:#c8202c;color:#ffe900;font:800 calc(2.5*var(--u))/1.12 var(--hf);letter-spacing:-.03em;rotate:-17deg;animation:dcStp .26s .62s cubic-bezier(.5,0,.9,.6) both}.dcs .stp2:before{content:"";position:absolute;inset:7%;border-radius:50%;border:max(1px,calc(.24*var(--u))) solid #ffe900}
+@keyframes dcStp{from{opacity:0;transform:scale(2.1)}60%{opacity:1}to{transform:none}}
+/* 한 덩이씩 좌라락. 늦게 도착한 소개(.late)는 기다리지 않고 바로 */
+.dcs p{text-wrap:pretty}#dcA.late .r{animation-delay:0s!important}
+.dcs .r{animation:dcR .36s calc(.1s + var(--k,0)*.05s) cubic-bezier(.15,.85,.25,1) both}@keyframes dcR{from{opacity:0;transform:translateY(calc(2.4*var(--u)))}}
+.pv.dc .pft{right:calc(3*var(--u));top:auto;bottom:calc(1.6*var(--u))}.pv.dc .pft button{min-height:0;padding:calc(.7*var(--u)) calc(1.6*var(--u));background:none;color:var(--ink);font:700 max(12px,calc(1.7*var(--u)))/1.2 var(--hf)}
+.pv.dc .pft #mEdit{background:none;color:var(--ink)}.pv.dc .pft button:hover,.pv.dc .pft #mEdit:hover{background:var(--ink);color:#ffe900}
+.pv.dc .xbtn{background:none;color:var(--ink);font:700 calc(2.6*var(--u))/1 var(--hf)}.pv.dc .xbtn:hover{background:var(--ink);color:#ffe900}
 html.ro .pft{display:none}
 html.calm{.pv,.pv *,.pv *::after{animation:none!important;transition:none!important}.pcv .fl{transform:rotateZ(-7deg) rotateY(11deg)}}
 </style>
@@ -1013,15 +1047,16 @@ async function linkSync(L,force,only){
 const linkSyncAll=()=>{for(const L of Object.values(LINKS))linkSync(L)};
 const linkDay=t=>{const d=new Date(t*1000);return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
 const TRO={p:'플래티넘',g:'골드',s:'실버',b:'브론즈'};
-function linkHtml(L,g){const st=g.ext[L.key],ro=window.SITE_RO||!window.Site;if(!hasLink(L,g)||(ro&&!(st?.total>0)))return '';
+function linkHtml(L,g,doc){const st=g.ext[L.key],ro=window.SITE_RO||!window.Site;if(!hasLink(L,g)||(ro&&!(st?.total>0)))return '';
   const pc=st?.total?Math.floor(st.done/st.total*100):0,done=st?.total>0&&st.done>=st.total;
   const pick=!ro&&L.list&&(!st||L.pick===g.id)?`<label class="stp">${st?'':`${L.name}에서 같은 게임을 못 찾았어요. `}<select class="stSel" aria-label="${L.name} 게임 고르기"><option value="">${L.name} 게임 고르기</option>${[...L.list].sort((a,b)=>a.names[0].localeCompare(b.names[0])).map(x=>`<option value="${esc(x.id)}" ${st?.id===x.id?'selected':''}>${esc(x.names[0]+(x.plat?` (${x.plat})`:''))}</option>`).join('')}</select></label>`:'';
   const bad=!ro&&L.bad?`<p class="stn">${esc(L.bad)}</p>`:'';if(!st&&!pick&&!bad)return '';
+  if(doc)return `<section class="stx" data-p="${L.key}">${st?`<p>${dcTro(L,st)}${ro?'':'<span class="sta"><button type="button" class="lnk stNow">새로 맞추기</button><button type="button" class="lnk stPick">다른 게임</button></span>'}</p>`:''}${pick}${bad}</section>`;
   return `<section class="stx" data-p="${L.key}"><div class="sth"><h4>${ICON[L.kind]}${L.what}</h4>${st?.total>0?`<b>${+st.done}<i> / ${+st.total}</i></b><span class="stc${done?' full':''}">${done?'모두 달성':pc+'%'}</span>${st.kinds?`<span class="tks">${Object.entries(TRO).filter(([k])=>st.kinds[k]>0).map(([k,n])=>`<span class="tk k${k}" title="${n}">${+st.kinds[k]}</span>`).join('')}</span>`:''}`:st?`<span class="stn">${L.what}가 없는 게임이에요</span>`:''}
     ${!ro&&st?`<span class="sta"><button type="button" class="lnk stNow">새로 맞추기</button><button type="button" class="lnk stPick">다른 게임</button></span>`:''}</div>
     ${st?.total>0?`<div class="stb"><i style="width:${pc}%"></i></div>`:''}
     ${st?.last?.length?`<ul class="stl">${st.last.map(a=>`<li>${safeUrl(a.i)?`<img src="${esc(a.i)}" alt="" loading="lazy" width="40" height="40" onerror="this.outerHTML='<span class=ph></span>'">`:'<span class="ph"></span>'}<div><b>${TRO[a.k]?`<span class="tk k${a.k}" title="${TRO[a.k]}"></span>`:''}${esc(a.n)}</b>${a.d?`<p>${esc(a.d)}</p>`:''}</div>${+a.t>0?`<time>${linkDay(+a.t)}</time>`:''}</li>`).join('')}</ul>`:''}${pick}${bad}</section>`}
-function linkPaint(id){const b=$('#stBox'),g=S.games[id];if(!b||!g||b.dataset.id!==id)return;b.innerHTML=Object.values(LINKS).map(L=>linkHtml(L,g)).join('');b.hidden=!b.innerHTML;pvFit();
+function linkPaint(id){const b=$('#stBox'),g=S.games[id];if(!b||!g||b.dataset.id!==id)return;b.innerHTML=Object.values(LINKS).map(L=>linkHtml(L,g,!!b.closest('.dc'))).join('');b.hidden=!b.innerHTML;pvFit();
   b.querySelectorAll('.stx').forEach(x=>{const L=LINKS[x.dataset.p],q=s=>x.querySelector(s);
     if(q('.stNow'))q('.stNow').onclick=async e=>{e.target.textContent='맞추는 중…';e.target.disabled=true;const n=await linkSync(L,true,id);if(n)toast(L.name+'과 맞췄어요'.replace('과',L.key==='psn'?'와':'과'));linkPaint(id)};
     if(q('.stPick'))q('.stPick').onclick=async()=>{if(!L.list)await linkSync(L,true,id);L.pick=L.pick===id?null:id;linkPaint(id)};
@@ -1499,7 +1534,7 @@ function fanZz(){const f=$('#fan');if(!f||still()||document.querySelector('.wp')
 /* 화면에 들어오면 그림과 시계판이 자리를 잡음. TV·화면 넘김이 덮고 있는 동안은 기다림(TV는 확 빨려드는 순간 tvLib가 부름) */
 function fanMeet(f=$('#fan')){if(!f?.isConnected||!f.classList.contains('pre')||!FAN.see)return;if(document.querySelector('.wp'))return setTimeout(fanMeet,120,f);f.classList.remove('pre')}
 /* 전체 게임 화면이 보이기 시작하면 캐릭터가 오른쪽에서 미끄러져 들어옴 */
-function grdInit(){const d=$('#grd');if(!d||d===grdInit.d)return;grdInit.d=d;grdInit.io?.disconnect();grdInit.io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)d.classList.add('pre');else if(innerHeight-e.boundingClientRect.top>innerHeight*.45)d.classList.remove('pre')},{threshold:[0,.05,.1,.2,.3,.4,.5]});grdInit.io.observe(d)}
+function grdInit(){const d=$('#grd');if(!d||d===grdInit.d)return;grdInit.d=d;new Image().src='art/p4-marie.webp';setTimeout(aboutFill,8000);grdInit.io?.disconnect();grdInit.io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)d.classList.add('pre');else if(innerHeight-e.boundingClientRect.top>innerHeight*.45)d.classList.remove('pre')},{threshold:[0,.05,.1,.2,.3,.4,.5]});grdInit.io.observe(d)}
 function fanInit(){grdInit();const f=$('#fan');if(!f||f===FAN.f)return fanDraw();FAN.f=f;FAN.hold=FAN.t0=FAN.off=0;FAN.u=REST;fanDraw();
   FAN.io?.disconnect();FAN.io=new IntersectionObserver(([e])=>{FAN.see=e.intersectionRatio>.5;fanRun();if(!e.isIntersecting)f.classList.add('pre');else fanMeet(f)},{threshold:[0,.5,1]});FAN.io.observe(f);
   if(!still())setTimeout(smLoad,1200);
@@ -2092,9 +2127,9 @@ function sfxLoad(){if(SFX.p)return;SFX.p=1;for(const k of ['start','break'])fetc
 function sfx(k){if(!SFX[k])return;try{const ac=SFX.ac||=new AudioContext();ac.resume();const n=ac.createBufferSource(),v=ac.createGain();n.buffer=SFX[k];v.gain.value=SFX.g[k];n.connect(v).connect(ac.destination);n.start();
   return()=>{try{v.gain.setTargetAtTime(0,ac.currentTime,.04);n.stop(ac.currentTime+.25)}catch{}}}catch{}}   // 돌려주는 함수 = 건너뛸 때 스르르 끄기
 async function summon(id){const g=S.games[id];if(!g||document.querySelector('.sm'))return;
-  if(still())return openView(id);if(!SMV.v){smLoad();return openView(id)}
+  if(still())return openView(id,'card');if(!SMV.v){smLoad();return openView(id,'card')}
   const {v,cv}=SMV,o=document.createElement('div');let hush,over=0,op=0,on=0,last=0,x=0,rung=0;o.className='sm wp';o.style.pointerEvents='auto';
-  const end=()=>{if(over)return;over=1;SMV.on=0;removeEventListener('keydown',skip,true);o.remove();cv.remove();if(!op)openView(id);SMV.clear?.()};
+  const end=()=>{if(over)return;over=1;SMV.on=0;removeEventListener('keydown',skip,true);o.remove();cv.remove();if(!op)openView(id,'card');SMV.clear?.()};
   const quit=()=>{if(!over)hush?.();end()};   // 사람이 건너뜀
   const skip=e=>{if(/^(Control|Shift|Alt|Meta)$/.test(e.key))return;e.preventDefault();e.stopPropagation();quit()};
   // 시계 하나로 끝까지: 화면이 새로 그려질 때마다 한 칸(60Hz면 딱 한 장). 잠깐 멈칫해도 건너뛰지 않게 한 번에 최대 .04초, 아직 못 푼 장면은 기다림
@@ -2136,16 +2171,82 @@ function pvHtml(g,how){const t=g.titleKo||g.titleEn,go=how==='go',rk=tierL(g),st
     </div>
     <div class="pft"><button type="button" class="ed" id="mEdit">편집</button><button type="button" class="ed" id="mMerge">다른 기록과 합치기</button><button type="button" class="danger" id="mDel">삭제</button></div>
     <button type="button" class="xbtn" id="mClose" aria-label="닫기">✕</button></div></div>`}
+/* 전체 게임 화면에서 연 게임 정보: 왼쪽 캐릭터(art/p4-marie.webp), 오른쪽은 상자·표 없이 글로 설명. 아는 것만 문장으로 만들고 모르는 건 안 적음 */
+const dayKo=d=>{const m=/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(d||'');return m?m[1]+'년'+(m[2]?` ${+m[2]}월`:'')+(m[3]?` ${+m[3]}일`:''):''};
+const hl=t=>`<b>${esc(t)}</b>`,ls=a=>(a||[]).map(esc).join(', ');
+const ink=t=>`<b class="ink">${esc(t)}<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M62 5C36 1 7 8 5 25c-2 17 26 21 48 20 24-1 43-8 42-22C94 8 66 3 40 8"/></svg></b>`;
+const trAll=g=>['psn','steam'].some(k=>{const t=g.ext[k];return t?.total>0&&t.done>=t.total});
+/* 마리의 한마디: 그 게임 기록에 맞는 말만 고름. 줄바꿈은 | */
+function marieSays(g){const o=[],h=g.playtime,my=g.myScore,mt=g.score,ge=(g.ext.about?.genres||[]).join(' '),n=Math.floor(h||0),soon=g.releaseDate>today();
+  if(trAll(g))o.push('트로피를 다 모았어?|…좀 멋지네.');
+  if(h>=100)o.push(`${n}시간?|잠은 잔 거야?`);else if(h>=40)o.push(`${n}시간이나 했네.|재밌었구나.`);else if(h>0&&h<=12&&g.ending==='O')o.push('금방 끝났네.|좀 아쉽겠다.');
+  if(my>=95)o.push(`${Math.round(my)}점이래.|엄청 좋아했잖아.`);else if(my>=85)o.push('꽤 좋아했네.|…나도 해 볼까.');else if(my!=null&&my<=60)o.push(`${Math.round(my)}점이라니.|너무하네.`);
+  if(my!=null&&mt!=null){if(my-mt>=8)o.push('남들보다|후하게 줬네?');else if(mt-my>=8)o.push('너, 은근히|깐깐하구나.')}
+  if(g.ending==='O')o.push('끝까지 봤네.|칭찬은 안 해.');else if(g.ending==='진행중')o.push(soon?'아직 안 나왔잖아.|기다려.':'아직 안 끝났잖아.|얼른 해.');else if(g.ending==='드랍')o.push('그만뒀어?|뭐, 그럴 수도 있지.');
+  if(/호러|공포/.test(ge))o.push('안 무서워.|안 무섭다니까!');if(/롤플레잉/.test(ge))o.push('모험 이야기는|싫지 않아.');if(/액션|격투/.test(ge))o.push('치고받는 거?|단순하긴.');
+  if(!g.review.trim()&&!g.blog&&g.ending==='O')o.push('감상은 안 적었네.|…궁금한데.');
+  if(o.length<3)o.push('이거, 재밌어?','다음엔|나도 시켜 줘.');return o}
+const SAY={id:'',last:'',n:0};
+function marieSay(g,hop){const b=dlg.querySelector('.say');if(!b)return;if(SAY.id!==g.id){SAY.id=g.id;SAY.n=0;SAY.bag=[]}
+  let t;if(hop&&++SAY.n%6===0)t=['그만 눌러.|간지러워.','왜 자꾸 눌러?|할 말 없어.'][SAY.n/6%2|0];
+  else{if(!SAY.bag?.length)SAY.bag=marieSays(g).sort(()=>Math.random()-.5);t=SAY.bag.pop();if(t===SAY.last&&SAY.bag.length)t=SAY.bag.pop();if(t===SAY.last&&hop)t='…뭘 봐.'}
+  SAY.last=t;let n=0;b.setAttribute('aria-label',t.replace('|',' '));b.style.setProperty('--w',hop?'.08s':'.45s');b.innerHTML=t.split('|').map(l=>`<span>${[...l].map(c=>c===' '?' ':`<i style="--n:${n++}">${esc(c)}</i>`).join('')}</span>`).join('<br>');
+  if(hop&&!still()){const m=dlg.querySelector('.dcw');m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')}}
+const dcStamp=g=>{const t=trAll(g)?'완전<br>정복':g.ending==='O'?'엔딩<br>봤음':g.ending==='진행중'&&!(g.releaseDate>today())?'하는<br>중':g.ending==='드랍'?'그만<br>둠':'';return t?`<span class="stp2" aria-hidden="true">${t}</span>`:''};
+function dcAbout(g){const a=g.ext.about&&g.ext.about.k===aboutKey(g)?g.ext.about:{},o=[],day=dayKo(g.releaseDate),soon=g.releaseDate>today(),se=(a.series?.[0]||'').replace(/ ?시리즈$/,'');
+  if(day)o.push(`${hl(day)}에 ${soon?'나올':'나온'} ${se?`‘${esc(se)}’ 시리즈 `:''}게임이에요.`);else if(se)o.push(`‘${esc(se)}’ 시리즈 게임이에요.`);
+  const dv=ls(a.dev),pb=ls(a.pub);if(dv&&a.pub?.includes(a.dev[0]))o.push(`${dv}에서 만들고 직접 ${soon?'내요':'냈어요'}.`);else if(dv||pb)o.push(dv&&pb?`${dv}에서 만들고 ${pb}에서 ${soon?'내요':'냈어요'}.`:dv?`${dv}에서 만들었어요.`:`${pb}에서 ${soon?'내요':'냈어요'}.`);
+  if(a.genres?.length)o.push(`장르는 ${hl(a.genres.join(', '))} 쪽이에요.`);
+  if(a.plats?.length)o.push(`${ls(a.plats)}에서 할 수 있어요.`);
+  const who=[a.directors?.length?'감독 '+ls(a.directors):'',a.composers?.length?'작곡가 '+ls(a.composers):''].filter(Boolean);if(who.length)o.push(`만든 사람으로는 ${who.join(', ')} 등이 있어요.`);
+  return `${a.intro?`<p class="r" style="--k:2">${esc(a.intro)} ${safeUrl(a.src)?`<a href="${esc(a.src)}" target="_blank" rel="noopener noreferrer">${a.tr?'영어 위키백과 번역':'위키백과'}</a>`:''}</p>`:''}${o.length?`<p class="r" style="--k:3">${o.join(' ')}</p>`:''}`}
+function dcMine(g){const hr=h=>h<1?'1시간 미만':Math.floor(h)+'시간',has=h=>h!=null&&h!=='',ps=g.plays.filter(p=>p.label),on=g.ending==='진행중',o=[],day=dayKo(g.startDate),hs=ps.filter(p=>has(p.hours)),tot=g.playtime;
+  const where=ps.map(p=>esc(p.label)).join(', '),st=day?`${hl(day)}에 시작해 `:'';
+  if(has(tot))o.push(hs.length>1?`${st}${hs.map(p=>`${esc(p.label)}에서 ${hr(+p.hours)}`).join(', ')}, 모두 ${hl(hr(tot))} 했어요.`:`${st}${where?where+'에서 ':''}${hl(hr(tot))} 했어요.`);
+  else if(day||where)o.push(`${day?hl(day)+'에 ':''}${where?where+'에서 ':''}${day?'시작했어요':'했어요'}.`);
+  const e={O:'엔딩까지 봤어요.',진행중:'지금도 하는 중이에요.',드랍:'중간에 멈췄어요.',X:'엔딩은 아직 못 봤어요.'}[g.ending];if(e)o.push(e);
+  const rk=tierL(g),my=g.myScore!=null?Math.round(g.myScore):null,mt=g.score!=null?Math.round(g.score):null;
+  if(my!=null)o.push(rk&&rk.length===1?`내 점수는 ${ink(my+'점')}, <b>티어는 ${esc(rk)}예요.</b>`:`내 점수는 ${ink(my+'점')}이에요.`);else if(rk&&rk.length===1)o.push(`티어는 ${hl(rk)}예요.`);
+  const sc=[mt!=null?`평론가 점수 ${hl(mt+'점')}`:'',g.userScore!=null?`유저 점수 ${hl(fmtUser(g.userScore)+'점')}`:''].filter(Boolean);
+  if(sc.length)o.push(`메타크리틱에서는 ${sc.join(', ')}을 받았어요.`);
+  if(my!=null&&mt!=null)o.push(my===mt?'평론가들과 똑같이 준 셈이에요.':`평론가들보다 ${Math.abs(my-mt)}점 ${my>mt?'높게':'낮게'} 준 셈이에요.`);
+  return o.length?`<p class="r" style="--k:4">${o.join(' ')}</p>`:''}
+function dcTro(L,st){if(!(st?.total>0))return st?`${L.what}가 없는 게임이에요.`:'';const all=st.done>=st.total,k=Object.entries(TRO).filter(([k])=>st.kinds?.[k]>0).map(([k,n])=>`${n} ${+st.kinds[k]}개`);
+  return `${L.what}는 ${hl(all?`${+st.total}개를 모두`:`${+st.total}개 가운데 ${+st.done}개`)} 모았어요${all?'':`(${Math.floor(st.done/st.total*100)}%)`}.${k.length?` 종류별로는 ${k.join(', ')}예요.`:''}${st.last?.length?` 최근에 얻은 건 ${st.last.map(a=>`‘${esc(a.n)}’${+a.t>0?`(${linkDay(+a.t)})`:''}`).join(', ')} 순이에요.`:''}`}
+function dcHtml(g){const t=g.titleKo||g.titleEn,rev=g.review.trim();
+  return `<div class="pv dc"><div class="in"><div class="stg" tabindex="-1"><div class="dci"></div><img class="dcw" src="art/p4-marie.webp" alt=""><p class="say" role="img"></p><button type="button" class="mkz" aria-label="마리에게 말 걸기"></button>
+    <article class="dcs" tabindex="0" aria-label="${esc(t)}"><div>
+      <div class="cv r" style="--k:1">${thumb(g)}${dcStamp(g)}</div>
+      <h2 class="r" style="--f:${Math.min(6.2,Math.max(4.4,58/wEm(t))).toFixed(2)}">${esc(t)}</h2>${g.titleKo&&g.titleEn&&g.titleEn!==t?`<p class="en r">${esc(g.titleEn)}</p>`:''}
+      ${g.oneLiner?`<p class="on r" style="--k:1">${esc(g.oneLiner)}</p>`:''}
+      <div id="dcA">${dcAbout(g)}</div>${dcMine(g)}
+      <div id="stBox" class="r" style="--k:5" data-id="${esc(g.id)}" hidden></div>
+      ${g.reviewTitle?`<p class="rt r" style="--k:6">${esc(g.reviewTitle)}</p>`:''}${rev?`<div class="art r" style="--k:6">${reviewHtml(g.review)}</div>`:''}
+      ${g.blog?`<p class="r" style="--k:7"><a href="${esc(g.blog)}" target="_blank" rel="noopener noreferrer">${/naver\.com/i.test(g.blog)?'네이버 블로그':'블로그'}에서 긴 리뷰 읽기 ↗</a></p>`:''}
+    </div></article></div>
+    <div class="pft"><button type="button" class="ed" id="mEdit">편집</button><button type="button" class="ed" id="mMerge">다른 기록과 합치기</button><button type="button" class="danger" id="mDel">삭제</button></div>
+    <button type="button" class="xbtn" id="mClose" aria-label="닫기">✕</button></div></div>`}
+/* 게임 소개(ext.about): 처음 열 때 AutoFill.game.about으로 찾아 기록에 남김. 제목·출시일을 고치면(k) 다시 찾음. 방문자는 저장 없이 보기만 */
+const aboutKey=g=>[g.titleKo,g.titleEn,g.releaseDate].join('|'),aboutRun=new Map();
+function aboutGet(id){const g=S.games[id];if(!g||!LK?.about||g.ext.about?.k===aboutKey(g)&&!g.ext.about.part)return Promise.resolve(false);if(aboutRun.has(id))return aboutRun.get(id);
+  const k=aboutKey(g),p=LK.about(g).then(async a=>{const x=S.games[id];if(!x||aboutKey(x)!==k)return false;const n={...x,ext:{...x.ext,about:{...(a||{}),k,at:Date.now()}}};
+    if(window.SITE_RO)S.games[id]=n;else await put(n,true);return !!a}).finally(()=>aboutRun.delete(id));aboutRun.set(id,p);return p}
+function aboutShow(id){aboutGet(id).then(ok=>{const b=$('#dcA');if(ok&&b&&$('#stBox')?.dataset.id===id){b.classList.add('late');b.innerHTML=dcAbout(S.games[id]);pvFit()}}).catch(e=>console.warn('[게임 소개]',e))}
+/* 주인이 라이브러리를 보는 동안 아직 없는 소개를 하나씩 천천히 채움. 한 번이라도 막히면 그날은 그만 */
+async function aboutFill(){if(aboutFill.on||window.SITE_RO||!window.Site?.client||!LK?.about)return;aboutFill.on=1;
+  for(const {id} of list()){while(document.hidden||ui.view!=='lib'||dlg.open)await new Promise(r=>setTimeout(r,3000));const g=S.games[id];if(!g||g.ext.about?.k===aboutKey(g))continue;
+    try{await aboutGet(id)}catch(e){return}await new Promise(r=>setTimeout(r,6000))}}
+let pvDoc=false;   // 전체 게임 화면에서 열었는지(편집·합치기에서 돌아올 때도 그대로)
 /* 리뷰는 '리뷰 읽기'를 눌렀을 때만 펼침(pvRead). 넘치면 아래를 흐리게 하고 휠로 봄 */
-function pvFit(){const p=dlg.querySelector('.pv .pin');if(!p)return;p.classList.remove('m');p.classList.toggle('m',p.scrollHeight>p.clientHeight+1)}
-function pvRead(on){const p=dlg.querySelector(':scope>.pv');if(!p||p.classList.contains('rd')===on)return false;p.classList.toggle('rd',on);if(on){pvFit();const n=p.querySelector('.pin');n.scrollTop=0;n.focus({preventScroll:true})}return true}
+function pvFit(){const p=dlg.querySelector('.pv :is(.pin,.dcs)');if(!p)return;if(p.matches('.dcs'))return;p.classList.remove('m');p.classList.toggle('m',p.scrollHeight>p.clientHeight+1)}
+function pvRead(on){const p=dlg.querySelector(':scope>.pv');if(!p||p.matches('.dc')||p.classList.contains('rd')===on)return false;p.classList.toggle('rd',on);if(on){pvFit();const n=p.querySelector('.pin');n.scrollTop=0;n.focus({preventScroll:true})}return true}
 function pvClose(){const p=dlg.querySelector(':scope>.pv');if(!p||still())return dlg.close();if(p.classList.contains('out'))return;p.classList.add('out');setTimeout(()=>{if(p.isConnected)dlg.close()},200)}
 function openView(id,how){
   const g=S.games[id];if(!g)return;
   editing=null;
   const facts=[g.year===OLD||!YEARS.includes(g.year)?`<span>${esc(g.year)}</span>`:`<span><b>${esc(g.year)}</b></span>`,g.releaseDate?`<span>출시 <b>${esc(g.releaseDate)}</b></span>`:'',g.startDate?`<span>시작 <b>${esc(g.startDate)}</b></span>`:'',`<span>엔딩 <b>${esc(g.ending)}</b></span>`].join('');
-  const lib=ui.view==='lib';dlg.toggleAttribute('data-lib',lib);
-  dlg.innerHTML=lib?pvHtml(g,how):`<div class="vw">
+  const lib=ui.view==='lib';dlg.toggleAttribute('data-lib',lib);if(how)pvDoc=how==='doc';const doc=lib&&pvDoc;
+  dlg.innerHTML=doc?dcHtml(g):lib?pvHtml(g,how):`<div class="vw">
     <button type="button" class="xbtn" id="mClose" aria-label="닫기">✕</button>
     <div class="vtop">${thumb(g)}<div>
       <h2>${esc(g.titleKo||g.titleEn)}</h2>${g.titleKo&&g.titleEn?`<div class="en">${esc(g.titleEn)}</div>`:''}
@@ -2158,7 +2259,7 @@ function openView(id,how){
     <div id="stBox" data-id="${esc(id)}" hidden></div>
     <div class="vfoot"><span style="display:flex;gap:4px"><button type="button" class="lnk danger" id="mDel">삭제</button><button type="button" class="lnk ed" id="mMerge">다른 기록과 합치기</button></span><button type="button" class="btn pri" id="mEdit">편집</button></div>
   </div>`;
-  if(!dlg.open)dlg.showModal();if(lib){dlg.querySelector('.stg').focus({preventScroll:true});$('#mRevX').onclick=()=>pvRead(false);if($('#mRev'))$('#mRev').onclick=()=>pvRead(true)}
+  if(!dlg.open)dlg.showModal();if(doc){dlg.querySelector('.dcs').focus({preventScroll:true});marieSay(g);dlg.querySelector('.mkz').onclick=()=>marieSay(S.games[id]||g,1);aboutShow(id)}else if(lib){dlg.querySelector('.stg').focus({preventScroll:true});$('#mRevX').onclick=()=>pvRead(false);if($('#mRev'))$('#mRev').onclick=()=>pvRead(true)}
   $('#mClose').onclick=()=>pvClose();
   linkPaint(id);pvFit();document.fonts.ready.then(pvFit);
   $('#mEdit').onclick=()=>openEdit(id);$('#mMerge').onclick=()=>openMerge(id);
@@ -2425,9 +2526,9 @@ app.addEventListener('click',e=>{
   if(t.closest('#cApply')){applyCands();return}
   if(t.closest('#wrapGo')){openWrap(t.closest('#wrapGo').dataset.y);return}
   if(t.closest('a,input,select,label,textarea'))return;
-  const r=t.closest('[data-id]');if(r)openView(r.dataset.id);
+  const r=t.closest('[data-id]');if(r)openView(r.dataset.id,r.matches('.gk')?'doc':'card');
 });
-app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.row,.gk'))openView(e.target.dataset.id)});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.row,.gk'))openView(e.target.dataset.id,e.target.matches('.gk')?'doc':'card')});
 app.addEventListener('input',e=>{const id=e.target.id;
   if(id==='q'){ui.q=e.target.value;render()}
   if(id==='stKey'||id==='stId')stLink();
@@ -2498,9 +2599,10 @@ addEventListener('touchmove',e=>{if(drag){if(drag.on)e.preventDefault();else if(
 app.addEventListener('touchmove',e=>{if(drag?.on){const t=e.touches[0];queueMove(t.clientX,t.clientY)}},{passive:true});
 app.addEventListener('click',e=>{if(dragJustEnded&&e.target.closest('.tc')){e.stopImmediatePropagation();e.preventDefault()}},true);
 app.addEventListener('contextmenu',e=>{if(e.target.closest('.tc'))e.preventDefault()});
-dlg.addEventListener('close',()=>{editing=null;if(dlg.querySelector(':scope>.pv'))dlg.innerHTML='';dlg.removeAttribute('data-lib')});
+dlg.addEventListener('close',()=>{if(dlg.open)return;   // 닫자마자 다시 열면 닫힘 신호가 늦게 와서 새 내용을 지우던 것 막음
+  editing=null;if(dlg.querySelector(':scope>.pv'))dlg.innerHTML='';dlg.removeAttribute('data-lib')});
 dlg.addEventListener('cancel',e=>{if(e.target===dlg&&dlg.querySelector(':scope>.pv')){e.preventDefault();pvRead(false)||pvClose()}});
-dlg.addEventListener('click',e=>{if(e.target.matches('.pv .in,.pv .stg,.pv .pl'))pvRead(false)||pvClose()});
+dlg.addEventListener('click',e=>{if(e.target.matches('.pv .in,.pv .stg,.pv .pl,.dci,.dcs,.dcs>div'))pvRead(false)||pvClose()});
 dlg.addEventListener('wheel',e=>{const p=dlg.querySelector(':scope>.pv .pin');if(!p||e.ctrlKey)return;if(p.contains(e.target)&&p.scrollHeight>p.clientHeight)return;e.preventDefault();p.scrollTop+=e.deltaY*(e.deltaMode?40:1)},{passive:false});   // 어디서 굴려도 왼쪽 정보가 움직이고 뒤의 라이브러리는 그대로
 // 상세 창: 바깥(어두운 부분)을 누르면 닫힘. 편집 중에는 입력이 사라지지 않게 닫지 않음
 let downOut=false;

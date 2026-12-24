@@ -1,3 +1,4 @@
+나눔손글씨 펜(NanumPen.woff2, 자주 쓰는 한글만 담음)도 같은 SIL OFL 1.1: Copyright (c) 2010, NAVER Corporation, with Reserved Font Name Nanum.
 나눔스퀘어라운드 (NanumSquareRound) © NAVER Corp.
 SIL Open Font License 1.1 — https://openfontlicense.org
 출처: npm @kfonts/nanum-square-round 0.2.0
