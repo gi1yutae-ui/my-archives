@@ -448,22 +448,21 @@ body[data-view=recap]{background:#fb0000;overflow:hidden;min-height:100vh}body[d
 #aoa .n5 span:nth-child(2n){background:#e60012;color:#fff;rotate:-4deg;translate:0 -6px}#aoa .n5 span:nth-child(3n){rotate:5deg}#aoa .n5 span:nth-child(4n+1){rotate:3deg}#aoa .n5 em{font-style:normal;font-size:46px;margin:0 0 6px 8px}
 /* 나오는 차례: 마무리 컷이 뜨고(.on) 표지 → 띠 → 숫자 */
 #aoa .sc5 :is(.cv5,.st5,.n5 span){animation-play-state:paused}#aoa .sc5.on :is(.cv5,.st5,.n5 span){animation-play-state:running}
-#aoa .sc5 .cv5{animation:a5cv .38s cubic-bezier(.16,.9,.3,1) calc(.55s + var(--i,0)*var(--g,.15s)) both}@keyframes a5cv{from{opacity:0;scale:2.2}1%{opacity:1}to{opacity:1;scale:1}}
-#aoa .sc5 .st5{animation:a5st .6s cubic-bezier(.12,.9,.25,1) 1.15s both}@keyframes a5st{from{transform:translateX(-1700px)}}
-#aoa .sc5 .n5 span{animation:a5n .26s cubic-bezier(.16,.9,.3,1) calc(1.65s + var(--i,0)*.16s) both}@keyframes a5n{from{opacity:0;scale:1.8}1%{opacity:1}to{opacity:1;scale:1}}
-#aoa .sc5.on video{animation:a5z 9s linear both}@keyframes a5z{to{scale:1.022}}
+#aoa .sc5 .cv5{animation:a5cv .2s cubic-bezier(.16,.9,.3,1) calc(var(--i,0)*var(--g,.06s)) both}@keyframes a5cv{from{opacity:0;scale:2.2}1%{opacity:1}to{opacity:1;scale:1}}
+#aoa .sc5 .st5{animation:a5st .26s cubic-bezier(.12,.9,.25,1) .16s both}@keyframes a5st{from{transform:translateX(-1700px)}}
+#aoa .sc5 .n5 span{animation:a5n .14s cubic-bezier(.16,.9,.3,1) calc(.34s + var(--i,0)*.05s) both}@keyframes a5n{from{opacity:0;scale:1.8}1%{opacity:1}to{opacity:1;scale:1}}
 #aoa .sc5.end *,html.calm #aoa *{animation-duration:0s!important;animation-delay:0s!important}
 #aoa .sc5.play{cursor:pointer}#aoa .pg5{position:absolute;z-index:5;right:26px;bottom:20px;display:flex;align-items:center;gap:7px;padding:8px 12px;background:#000a;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 #aoa .pg5 button{width:9px;height:16px;background:#fff5;transform:skewX(-14deg);position:relative}#aoa .pg5 button::before{content:"";position:absolute;inset:-9px -4px}#aoa .pg5 button[aria-current]{background:#ff2036;width:20px}#aoa .pg5 button:hover{background:#fff}
 #aoa .pg5 .nx{width:auto;height:auto;background:none!important;transform:none;font-size:19px;margin-left:8px;opacity:0;transition:opacity .4s}#aoa .sc5.ok .pg5 .nx{opacity:1}
 /* 입구 */
-#aoa .hm5 .aa img.bg{opacity:0;transition:opacity .22s}#aoa .hm5.on .aa img.bg{opacity:1}#aoa .hm5 .cv5{--g:.05s;animation-delay:calc(.05s + var(--i,0)*var(--g))}#aoa .hm5 .st5{--b:60px;--r:-3deg;--c:#ff2a3c;--f:92px;animation-delay:.7s}#aoa .hm5 .n5 span{animation-delay:calc(1.15s + var(--i,0)*.1s)}
+#aoa .hm5 .aa img.bg{opacity:0;transition:opacity .22s}#aoa .hm5.on .aa img.bg{opacity:1}#aoa .hm5 .cv5{--g:.03s}#aoa .hm5 .st5{--b:60px;--r:-3deg;--c:#ff2a3c;--f:92px}
 #aoa .hm5 .st5{pointer-events:auto}#aoa .yr5{display:flex;flex-direction:column;gap:8px}#aoa .yr5 button{width:44px;height:50px;font:30px/1 Pretendard,sans-serif;background:#2b2b2e;clip-path:polygon(12% 0,100% 6%,88% 100%,0 94%)}#aoa .yr5 button:hover{background:#e60012}
 #aoa .mn5{position:absolute;right:70px;bottom:22px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;transform:scale(var(--mz,1));transform-origin:100% 100%}
 #aoa .m5{position:relative;display:block;font-size:var(--fs,70px);line-height:1.1;padding:.06em .42em .1em;white-space:nowrap;rotate:var(--r,0deg);transition:translate .14s}
 #aoa .m5::before,#aoa .m5::after{content:"";position:absolute;z-index:-1;inset:0;scale:0 1;transform-origin:100% 50%;transition:scale .16s cubic-bezier(.2,.9,.3,1)}#aoa .m5::before{background:#e60012;transform:translate(10px,9px);clip-path:polygon(3% 8%,100% 0,96% 100%,0 90%)}#aoa .m5::after{background:#fff;clip-path:polygon(0 12%,98% 0,100% 88%,4% 100%)}
 #aoa .m5{isolation:isolate}#aoa .m5:is(:hover,:focus-visible){color:#000!important;translate:-16px 0;outline:none!important}#aoa .m5:is(:hover,:focus-visible)::before,#aoa .m5:is(:hover,:focus-visible)::after{scale:1}
-#aoa .hm5 .m5{animation:a5m .45s cubic-bezier(.12,.9,.25,1) calc(1.1s + var(--i)*.09s) both paused}#aoa .hm5.on .m5{animation-play-state:running}@keyframes a5m{from{transform:translateX(760px)}}
+#aoa .hm5 .m5{animation:a5m .26s cubic-bezier(.12,.9,.25,1) calc(.45s + var(--i)*.05s) both paused}#aoa .hm5.on .m5{animation-play-state:running}@keyframes a5m{from{transform:translateX(760px)}}
 /* 결과 · 통계 */
 #aoa :is(.rs5,.sa5){position:absolute;inset:0;background:#e60012}
 #aoa .cr5{position:absolute;inset:0;width:1920px;height:1080px;fill:none;stroke:#000;stroke-width:7}
@@ -477,9 +476,9 @@ body[data-view=recap]{background:#fb0000;overflow:hidden;min-height:100vh}body[d
 #aoa .rk5.a{height:182px;width:1110px;margin-left:50px;background:#fff!important;color:#000}#aoa .rk5.a u{font-size:126px;width:80px}#aoa .rk5.a b{font-size:var(--f,84px)}#aoa .rk5.a em{font-size:116px;color:#e60012}
 #aoa .kp5{position:absolute;left:62px;bottom:24px;display:flex;gap:48px;rotate:-2deg;white-space:nowrap;font-size:28px}#aoa .kp5 b{display:block;font:84px/1.05 Anton}
 #aoa .go5{position:absolute;left:740px;bottom:34px;display:flex;gap:6px;rotate:-2deg}#aoa .go5 .m5{--fs:46px}#aoa .go5 .m5:hover{translate:0 -4px}
-#aoa .rs5 .jk5{animation:a5r .6s cubic-bezier(.12,.9,.25,1) both}@keyframes a5r{from{transform:translateX(900px)}}#aoa :is(.rs5,.sa5) .tt5{animation:a5t .6s cubic-bezier(.12,.9,.25,1) .2s both}@keyframes a5t{from{transform:translateY(-320px)}}
-#aoa .rs5 :is(.gr5,.kp5,.go5){animation:a5u .6s cubic-bezier(.12,.9,.25,1) .3s both}#aoa .rs5 .kp5{animation-delay:2.6s}#aoa .rs5 .go5{animation-delay:2.9s}@keyframes a5u{from{transform:translateY(320px)}}
-#aoa .rs5 .rk5{animation:a5st .55s cubic-bezier(.12,.9,.25,1) calc(.8s + (var(--n) - var(--i))*.32s) both}
+#aoa .rs5 .jk5{animation:a5r .28s cubic-bezier(.12,.9,.25,1) both}@keyframes a5r{from{transform:translateX(900px)}}#aoa :is(.rs5,.sa5) .tt5{animation:a5t .28s cubic-bezier(.12,.9,.25,1) .1s both}@keyframes a5t{from{transform:translateY(-320px)}}
+#aoa .rs5 :is(.gr5,.kp5,.go5){animation:a5u .28s cubic-bezier(.12,.9,.25,1) .15s both}#aoa .rs5 .kp5{animation-delay:.75s}#aoa .rs5 .go5{animation-delay:.85s}@keyframes a5u{from{transform:translateY(320px)}}
+#aoa .rs5 .rk5{animation:a5st .28s cubic-bezier(.12,.9,.25,1) calc(.3s + var(--i)*.08s) both}
 #aoa .pl5{position:absolute;background:#000;padding:26px 60px 26px 78px}#aoa .pl5 h3{margin:0 0 12px;font:400 36px/1.1 "Black Han Sans",sans-serif;color:#ff2a3c;letter-spacing:0}
 #aoa .sa5 .pl5{animation:a5st .55s cubic-bezier(.12,.9,.25,1) calc(.3s + var(--i)*.1s) both}#aoa .sa5 .pl5.r{animation-name:a5sr}@keyframes a5sr{from{transform:translateX(1200px)}}
 #aoa .av5{position:absolute;right:78px;top:52px;display:flex;gap:52px;rotate:-2deg;font-size:28px;white-space:nowrap}#aoa .av5 b{display:block;font:84px/1.05 Anton}
@@ -2007,8 +2006,8 @@ addEventListener('keydown',e=>{const L=document.activeElement;if(ui.view==='tier
   if(k==='Escape')tkClose();else if(k==='ArrowLeft'||k==='ArrowRight')tkGo(k==='ArrowLeft'?-1:1);else if((k==='ArrowUp'||k==='ArrowDown')&&r.length){const n=r[(i+(k==='ArrowUp'?-1:1)+r.length)%r.length];tkPick(n.dataset.id);n.scrollIntoView({block:'nearest'})}else if(k==='Enter'&&TK.id&&!e.target.closest?.('button'))openView(TK.id);else return;e.preventDefault()});
 
 /* ---------- 결산(RECAP) = 페르소나 5 총공격 ---------- 입구(조커가 내려앉음)에서 돌아보기 · 결과 · 통계로. 자리 숫자는 1920x1080 그림의 px(.aa .ab .an은 CSS 참고).
-   돌아보기 = 괴도단 한 명의 마무리 컷 하나에 올해 기록 하나(A5S). 영상 art/aoa/*.mp4는 A5T초에 컷이 뜨고 마지막 장면에서 멈춤 — 만든 코드 /mnt/project-files/site/redesign/recap/allout/build/ */
-const A5={s:'home',i:0,b:new Map(),t:0},A5T=1.1,A5K=['mona','futaba','kasumi','yusuke','crow','makoto','ryuji','haru','ann','joker'];
+   돌아보기 = 괴도단 한 명의 마무리 컷 하나에 올해 기록 하나(A5S). 영상 art/aoa/*.mp4는 A5T초에 컷이 뜨고(그 A5P초 앞부터 틂) 마지막 장면에서 멈춤 — 만든 코드 /mnt/project-files/site/redesign/recap/allout/build/ */
+const A5={s:'home',i:0,b:new Map(),t:0},A5T=1.1,A5P=.43,A5K=['mona','futaba','kasumi','yusuke','crow','makoto','ryuji','haru','ann','joker'];
 function vRecap(){return '<section id="aoa" aria-label="연말 결산"></section>'}
 const a5Fit=()=>{const e=$('#aoa');if(!e)return;const W=innerWidth,H=innerHeight,c=Math.max(W/1920,H/1080);for(const [k,v] of [['--kc',c],['--kn',Math.min(W/1920,H/1080)],['--ax',(W-1920*c)/2+'px'],['--ay',(H-1080*c)*.7+'px']])e.style.setProperty(k,v)};
 addEventListener('resize',a5Fit);
@@ -2039,7 +2038,7 @@ const A5S={
 };
 /* 영상: 파일을 한 번 받아 두고(Map) 볼 때마다 새 <video>에. 다음 장면은 미리 준비 */
 const a5Blob=k=>{let p=A5.b.get(k);if(!p){p=fetch(`art/aoa/${k}.mp4?v=1`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b));p.catch(()=>A5.b.delete(k));A5.b.set(k,p)}return p};
-const a5Vid=k=>a5Blob(k).then(u=>new Promise((ok,no)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.onloadeddata=()=>ok(v);v.onerror=no;v.src=u;v.load()}));
+const a5Vid=k=>a5Blob(k).then(u=>new Promise((ok,no)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.onloadeddata=()=>{v.onloadeddata=null;if(k==='stage')return ok(v);v.onseeked=()=>{v.onseeked=null;ok(v)};v.currentTime=A5T-A5P};v.onerror=no;v.src=u;v.load()}));
 function a5Load(){if(A5.ld)return;A5.ld=1;(async()=>{for(const k of ['stage',...A5K])await a5Blob(k).catch(()=>{});A5.ld=0})()}
 const a5Yr=(c,d)=>YEARS.length>1?`<button type="button" data-a5y="${d}" aria-label="${d>0?'다음':'이전'} 연도">${c}</button>`:'';
 const A5B='<button type="button" class="bk5" data-a5="back" aria-label="뒤로">←</button>',a5M=(k,l,i=0,r=0)=>`<button type="button" class="m5" data-a5="${k}" style="--i:${i};--r:${r}deg">${l}</button>`;
@@ -2061,7 +2060,7 @@ async function a5Go(s,i=0,quick){const R=$('#aoa');if(!R)return;const t=++A5.t,D
   if(t!==A5.t||!e||$('#aoa')!==R)return;
   if(v){v.setAttribute('aria-hidden','true');e.querySelector('.aa').prepend(v)}
   [...R.children].forEach(c=>{c.querySelector('video')?.pause();c.remove()});R.append(e);a5Fit();if(s!=='result'&&s!=='stats')a5Trim(e,s==='home'?1100:1130);if(s==='stats')a5Pick(e.querySelector('.on5'));
-  const on=()=>{if(e.classList.contains('on'))return;e.classList.add('on');A5.ot=setTimeout(()=>e.classList.add('ok'),calm?0:2600)};
+  const on=()=>{if(e.classList.contains('on'))return;e.classList.add('on');A5.ot=setTimeout(()=>e.classList.add('ok'),calm?0:700)};
   if(!v||calm){if(v)v.currentTime=Math.max(0,v.duration-.02);if(quick&&s==='home')e.classList.add('end');on()}
   else{if(s==='home'&&document.querySelector('.rj:not(.out)'))await new Promise(r=>{RJ.go=r;setTimeout(r,4000)});if(t!==A5.t)return;   // 들어올 때는 화면이 깨지는 순간부터(내려앉는 모습이 보이게)
     v.play().catch(on);const at=s==='home'?0:A5T,w=()=>{if(t!==A5.t)return;(s==='home'?v.ended:v.currentTime>=at)?on():requestAnimationFrame(w)};w()}
