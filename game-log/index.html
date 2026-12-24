@@ -556,6 +556,23 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 @keyframes gbR{to{transform:translate(-50%,-50%) rotate(360deg)}}
 /* 화면 넘기기: 색·하양·검정 조각이 지나가며 가림 */
 .wp{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+/* 티어리스트: 물속(art/sea.webm) 위에. --sv = 영상 폭의 1% (화면을 덮는 크기, 왼쪽 맞춤) */
+.wv{pointer-events:auto;background:#fff;animation:wvIn .5s cubic-bezier(.4,0,.6,1) both}.wv.out{pointer-events:none;animation:wvOut var(--wo,.55s) ease-out both}@keyframes wvIn{from{opacity:0}}@keyframes wvOut{to{opacity:0}}
+#sea{position:fixed;inset:0;z-index:0;overflow:hidden;background:#fff url(art/sea.webp) 0 50%/cover}#sea[hidden]{display:none}#sea video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 50%}#sea video[hidden]{display:none}
+body[data-view=tier]{background:#fff;overflow:hidden;min-height:100vh}body[data-view=tier] header{display:none}
+.tq{--sv:max(1vw,1.7778vh);position:fixed;z-index:1;top:0;bottom:0;right:0;left:calc(41*var(--sv));padding:calc(2.2*var(--sv)) calc(2.6*var(--sv)) calc(1.4*var(--sv)) 0;display:flex;flex-direction:column;color:#fff}
+.tqb{position:fixed;left:0;top:calc(.6*var(--sv));border:0;background:none;color:#1026c0;font:900 calc(3*var(--sv))/1 Pretendard,sans-serif;padding:.2em .4em;cursor:pointer;opacity:.4;transition:opacity .2s,translate .2s}.tqb:is(:hover,:focus-visible){opacity:1;translate:-.12em 0;outline:none}
+.tqh{display:flex;align-items:flex-end;gap:calc(2.4*var(--sv));padding-left:calc(5.6*var(--sv));margin-bottom:calc(1.2*var(--sv))}
+.tqh h2{margin:0;font:italic 400 calc(4.6*var(--sv))/.95 Anton,Pretendard,sans-serif;letter-spacing:.01em;color:#0a1cae}
+.tq .years{padding:0;gap:calc(.3*var(--sv));overflow:visible}.tq .years button{min-height:0;padding:calc(.45*var(--sv)) calc(1.1*var(--sv));font:italic 800 calc(1.15*var(--sv))/1.1 Pretendard,sans-serif;color:#0a1cae}.tq .years button::before{border:0;background:none;box-shadow:none}.tq .years button:hover{color:#000d6b}.tq .years button[aria-pressed=true]{color:#fff}.tq .years button[aria-pressed=true]::before{background:#0a1cae}
+.tqs{flex:1;min-height:0;overflow:auto;margin-left:calc(-1*var(--sv));padding-left:var(--sv);scrollbar-width:none;display:flex;flex-direction:column;gap:0}.tqs::-webkit-scrollbar{display:none}
+.tq .trow{flex:none;display:grid;grid-template-columns:calc(5.6*var(--sv)) minmax(0,1fr);min-height:0;background:none;border-radius:0;overflow:visible;position:relative}
+.tq .trow+.trow::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,rgba(190,245,255,.6),rgba(190,245,255,.12) 75%,transparent)}
+.tq .trow>.lab{background:none;clip-path:none;color:#fff;font:400 calc(4.2*var(--sv))/1 Anton,Pretendard,sans-serif;padding:0;place-items:center start}.tq .trow>.lab.tP,.tq .trow:last-child>.lab{font:800 calc(1.45*var(--sv))/1 Pretendard,sans-serif;font-style:normal}
+.tq .lab.tA{color:#d3fbff}.tq .lab.tB{color:#9df1ff}.tq .lab.tC{color:#63dcff}.tq .lab:is(.tD,.tF){color:#4fb8ff}.tq .lab:is(.tP,.tN){color:#bfeaff}
+.tq .drop{gap:calc(var(--cw,88px)*.1);padding:calc(var(--cw,88px)*.1) 0;min-height:calc(var(--cw,88px)*.9);transition:background .2s}.tq .drop.over{outline:0;background:linear-gradient(90deg,rgba(140,238,255,.3),rgba(140,238,255,0))}
+body[data-view=tier] .tc{width:var(--cw,88px);border-radius:3px;transition:translate .18s}body[data-view=tier] .tc .thumb{width:100%;border-radius:3px;font-size:calc(var(--cw,88px)*.36);box-shadow:0 .15em .5em rgba(0,6,80,.35)}.tq .tc:is(:hover,:focus-visible){translate:0 -4px;outline:none}.tq .tc:focus-visible .thumb{outline:2px solid #fff}.tq .tc.ph{outline-color:#bff5ff;translate:none}
+.tq.in :is(.tqh,.trow){animation:tqIn .7s cubic-bezier(.2,.75,.25,1) calc(var(--d0,0s) + var(--i,0)*.06s) both}@keyframes tqIn{from{opacity:0;translate:calc(5*var(--sv)) 0}}html.calm .tq.in :is(.tqh,.trow){animation:none}
 .tvx{pointer-events:auto}.tvx video{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:none}.tvx.out{background:#fff;pointer-events:none;animation:tvxOut .6s .02s ease-out both}.tvx.out video{display:none}@keyframes tvxOut{to{opacity:0}}
 .tvo{pointer-events:auto;cursor:default}.tvo.wait{background:#000;animation:tvoIn .2s both}@keyframes tvoIn{from{background:transparent}}.tvo canvas{position:absolute;inset:0;width:100%;height:100%}
 .wp>i{position:absolute;inset:-6% -30%;transform:translateX(-130%);animation:wpGo .74s cubic-bezier(.7,.05,.25,.95) both;clip-path:polygon(9% 0,100% 0,95% 21%,98% 26%,91% 55%,95% 61%,88% 100%,0 100%,5% 66%,2% 60%,7% 33%,4% 27%)}
@@ -1313,7 +1330,7 @@ function vHero(){return `<section class="gh pre" id="gh" aria-label="게임 메�
 function menuPick(k){const h=$('#gh');if(!h||(h.dataset.on||'')===(k||''))return;if(k)h.dataset.on=k;else delete h.dataset.on;if(k)h.classList.remove('go');h.querySelectorAll('.mi').forEach(a=>a.classList.toggle('on',a.dataset.menu===k));h.querySelectorAll('[data-who]').forEach(a=>a.classList.toggle('on',a.dataset.who===k))}
 /* 라이브러리(#lib)는 메인과 이어지지 않는 다른 화면(TV 속 세계). 나가기 = 뒤로가기·Esc·왼쪽 위 화살표 */
 function libExit(){if(document.querySelector('.wp'))return;if(history.state?.lib)history.back();else{history.replaceState(null,'','#list');tvOut(()=>{route();scrollTo({top:0,behavior:'instant'})})}}
-function menuGo(k){menuPick(k);const c=MENU.find(m=>m[0]===k)[4];if(k==='lib')tvGo(()=>{history.scrollRestoration='manual';history.pushState({lib:1},'','#lib');history.scrollRestoration='manual';route();scrollTo({top:0,behavior:'instant'})},c);else wipe(()=>{history.replaceState(history.state,'','#'+k);route();scrollTo(0,0)},c)}
+function menuGo(k){menuPick(k);const c=MENU.find(m=>m[0]===k)[4];if(k==='lib')tvGo(()=>{history.scrollRestoration='manual';history.pushState({lib:1},'','#lib');history.scrollRestoration='manual';route();scrollTo({top:0,behavior:'instant'})},c);else if(k==='tier')whiten(()=>{history.pushState({tier:1},'','#tier');route();scrollTo(0,0)},1);else wipe(()=>{history.replaceState(history.state,'','#'+k);route();scrollTo(0,0)},c)}
 /* 기본 배경: 물감 그림(art/bg.webp)이 천천히 흐르고 노랑·파랑·빨강 기운이 떠다님(WebGL).
    안 보이거나 메뉴를 고른 동안엔 멈춤. WebGL이 없거나 느리면 멈춘 그림 그대로 */
 const PAINT=`precision highp float;uniform sampler2D T;uniform vec2 R;uniform float t;uniform vec2 M;
@@ -1353,7 +1370,7 @@ function heroGo(h){
 /* 셰이더를 다 만들 때까지 화면을 멈추지 않고 기다렸다가 fn(됐는지). x는 만들기 전에 불러 둔 확장 */
 function glDone(g,P,x,fn){if(x&&!g.isContextLost()&&!g.getProgramParameter(P,x.COMPLETION_STATUS_KHR))return void setTimeout(glDone,30,g,P,x,fn);fn(g.getProgramParameter(P,g.LINK_STATUS))}
 function bgPaint(){
-  const h=$('#gh');if(h){heroGo(h);calm.then(()=>{if($('#gh')===h){tvInit();bgStart(h)}})}else calmOk()}
+  const h=$('#gh');if(h){heroGo(h);calm.then(()=>{if($('#gh')===h){tvInit();bgStart(h);if(!still())setTimeout(seaLoad,800)}})}else calmOk()}
 function bgStart(h){
   if(still()||BG.bad)return;
   if(!BG.c&&!bgInit()){BG.bad=1;return}
@@ -1654,10 +1671,31 @@ function vTier(){
   const arr=inYear(ui.year);
   const card=g=>`<button class="tc" data-id="${g.id}" aria-label="${esc(g.titleKo||g.titleEn)}" title="${esc(g.titleKo||g.titleEn)}">${thumb(g)}</button>`;
   const row=(t,lab,sub)=>`<div class="trow"><div class="lab t${t||'N'}"><div>${lab}${sub?`<small>${sub}</small>`:''}</div></div><div class="drop" data-tier="${t}">${tierSorted(arr.filter(g=>g.tier===t)).map(card).join('')}</div></div>`;
-  return yearBar(true)+`
-  <p class="note" style="margin:10px 0">카드를 끌어 티어와 순서를 바꿔요.</p>
-  <div class="board">${TIERS.filter(t=>!LEGACY.includes(t)||arr.some(g=>g.tier===t)).map(t=>row(t,TLAB(t),'')).join('')}${row('','드랍','')}</div>`;
+  let n=1;const st=SEA.fresh;SEA.fresh='';
+  return `<section class="tq${st?' in':''}" id="tq" aria-label="티어리스트" style="--d0:${st==='in'?.8:.1}s"><button type="button" class="tqb" id="tqb" aria-label="메인으로 나가기" title="메인으로">←</button>
+  <div class="tqh"><h2>TIER LIST</h2>${yearBar(true)}</div>
+  <div class="tqs" id="tqs">${TIERS.filter(t=>!LEGACY.includes(t)||arr.some(g=>g.tier===t)).map(t=>row(t,TLAB(t),'')).join('')}${row('','드랍','')}</div></section>`.replace(/<div class="trow"/g,()=>`<div style="--i:${n++}" class="trow"`);
 }
+/* 물속 배경: 들어올 때 sea-in.webm(하얀 화면에서 물보라, 4초) → 끝나면 sea.webm(끝없이 이어짐, 9초). 다시 그려도 끊기지 않게 #app 밖에 둠 */
+const SEA={fresh:''};
+function seaLoad(){return SEA.p||=Promise.all(['sea-in','sea'].map(n=>fetch(`art/${n}.webm`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>new Promise((ok,no)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.oncanplay=()=>ok(v);v.onerror=no;v.src=URL.createObjectURL(b);v.load()})))).then(([a,b])=>{b.loop=true;SEA.a=a;SEA.b=b;seaEl().append(b,a);a.hidden=true;return 1}).catch(()=>{SEA.p=null})}
+function seaEl(){if(!SEA.el){SEA.el=document.createElement('div');SEA.el.id='sea';SEA.el.hidden=true;SEA.el.setAttribute('aria-hidden','true');document.body.prepend(SEA.el)}return SEA.el}
+function seaShow(on){const e=seaEl();if(e.hidden===!on)return;e.hidden=!on;SEA.a?.pause();SEA.b?.pause();
+  if(!on)return;if(still())return;const intro=SEA.intro&&SEA.a;SEA.intro=0;
+  if(intro){const {a,b}=SEA;b.currentTime=0;a.currentTime=0;a.hidden=false;a.onended=()=>{if(e.hidden)return;const hide=()=>{a.hidden=true};b.requestVideoFrameCallback?b.requestVideoFrameCallback(hide):setTimeout(hide,60);b.play().catch(hide)};a.play().catch(()=>{a.hidden=true;b.play().catch(()=>{})})}
+  else seaLoad().then(()=>{if(!e.hidden&&SEA.b&&SEA.b.paused&&(SEA.a.hidden||SEA.a.paused)){SEA.a.hidden=true;SEA.b.play().catch(()=>{})}})}
+/* 화면이 하얘졌다가 fn()이 바꾼 화면으로. sea면 물보라가 하얀 화면에서 시작하므로 그 첫 장면에 맞춰 걷음 */
+function whiten(fn,sea){if(still()||document.querySelector('.wp'))return fn();
+  const w=document.createElement('div');w.className='wp wv';document.body.append(w);let open;XT.w=new Promise(r=>open=r);
+  const off=t=>{open();w.style.setProperty('--wo',t+'s');w.classList.add('out');setTimeout(()=>w.remove(),t*1000+40)},T=ms=>new Promise(r=>setTimeout(r,ms));
+  Promise.all([T(520),sea?Promise.race([seaLoad(),T(3000)]):0]).then(()=>{const v=sea&&SEA.a;if(v)SEA.intro=1;SEA.fresh=v?'in':'1';fn();
+    if(v){let d=0;const go=()=>{if(!d){d=1;off(.12)}};v.requestVideoFrameCallback?.(go);v.addEventListener('playing',()=>setTimeout(go,40),{once:true});setTimeout(go,900)}else requestAnimationFrame(()=>requestAnimationFrame(()=>off(.6)))})}
+function tierExit(){if(document.querySelector('.wp')||drag)return;if(history.state?.tier)history.back();else{history.replaceState(null,'','#list');whiten(()=>{route();scrollTo({top:0,behavior:'instant'})})}}
+/* 모든 줄이 한 화면에 들어오는 가장 큰 표지 크기 */
+function tierFit(){const b=$('#tqs');if(!b)return;const R=document.documentElement.style,set=w=>R.setProperty('--cw',w+'px');let lo=40,hi=Math.max(60,Math.round(innerHeight*.115));set(hi);if(b.scrollHeight<=b.clientHeight)return;
+  while(hi-lo>1){const m=(lo+hi)>>1;set(m);if(b.scrollHeight<=b.clientHeight)lo=m;else hi=m}set(lo)}
+addEventListener('resize',()=>{if(ui.view==='tier'&&!drag)tierFit()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&ui.view==='tier'&&!dlg.open&&!e.target.closest?.('input,select,textarea'))tierExit()});
 
 function vRecap(){
   if(!YEARS.includes(ui.year)||ui.year==='PLAN')ui.year=YEARS.find(y=>y!=='PLAN'&&inYear(y).length)||'2026';
@@ -2656,6 +2694,7 @@ function render(){
   if(keep){$('#pjson').value=keep.j;if($('#stKey')){$('#stKey').value=keep.k;$('#stId').value=keep.i}}
   if(f==='q'){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   if(v==='platforms'){aiAvail();stLink()}
+  seaShow(v==='tier');if(v==='tier')tierFit();
   bgPaint();fanInit();
   saveUi();
 }
@@ -2663,12 +2702,12 @@ function stLink(){const a=$('#stLink');if(!a)return;const k=$('#stKey')?.value.t
   if(k&&/^\d{17}$/.test(i)){a.href=`https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(k)}&steamid=${i}&include_appinfo=1&include_played_free_games=1&format=json`;a.removeAttribute('aria-disabled');a.style.opacity=1}
   else{a.href='#';a.setAttribute('aria-disabled','true');a.style.opacity=.5}}
 function route(){const h=location.hash.slice(1);ui.view=VIEWS.includes(h)?h:'list';if(ui.view!=='lib'&&CHN.p===2){CHN.p=1;window.SiteBack?.done('chan')}render()}
-addEventListener('hashchange',()=>{const go=()=>{route();scrollTo({top:0,behavior:'instant'})};ui.view==='lib'&&/^#?(list)?$/.test(location.hash)?tvOut(go):ui.view==='lib'||location.hash==='#lib'?wipe(go,'#ffe600'):go()});
+addEventListener('hashchange',()=>{const go=()=>{route();scrollTo({top:0,behavior:'instant'})};ui.view==='lib'&&/^#?(list)?$/.test(location.hash)?tvOut(go):ui.view==='tier'&&/^#?(list)?$/.test(location.hash)?whiten(go):location.hash==='#tier'?whiten(go,1):ui.view==='lib'||location.hash==='#lib'?wipe(go,'#ffe600'):go()});
 // 앱 안 탭 이동은 방문 기록에 안 쌓음(사용자 요청 2026-12-21): 뒤로 가기 = 허브(playlist)로
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||a.target)return;const h=a.getAttribute('href');if(h.length<2)return;e.preventDefault();const m=a.dataset.menu;if(m){menuGo(m);return}if(location.hash!==h)wipe(()=>{history.replaceState(history.state,'',h);route();scrollTo(0,0)})});
 
 app.addEventListener('click',e=>{
-  const t=e.target;
+  const t=e.target;if(t.closest('#tqb'))return tierExit();
   const yb=t.closest('[data-year]');if(yb){ui.year=yb.dataset.year;render();return}
   const sb=t.closest('[data-src]');if(sb){ui.src=sb.dataset.src;render();return}
   const fv=t.closest('[data-fav]');if(fv){e.stopPropagation();const g=S.games[fv.dataset.fav];put({...g,fav:!g.fav});render();return}
@@ -2729,7 +2768,7 @@ function dragMove(x,y){
   drag.fl.style.transform=`translate3d(${x-drag.dx}px,${y-drag.dy}px,0)`;
   const d=dropAt(x,y);document.querySelectorAll('.drop.over').forEach(o=>o!==d&&o.classList.remove('over'));
   if(d){d.classList.add('over');placeGhost(d,x,y)}
-  const m=60;if(y<m)scrollBy(0,-12);else if(y>innerHeight-m)scrollBy(0,12);
+  const m=60;const sc=$('#tqs')||window;if(y<m)sc.scrollBy(0,-12);else if(y>innerHeight-m)sc.scrollBy(0,12);
 }
 function startDrag(){
   drag.on=true;const c=drag.card,r=c.getBoundingClientRect();
@@ -2746,7 +2785,7 @@ async function endDrag(cancel){
   if(cancel){render();return}
   const row=d.ph.parentNode;if(!row?.classList.contains('drop')){render();return}
   const nx=d.ph.nextElementSibling;
-  await setTier(d.id,row.dataset.tier,nx?.dataset.id||null);if(d.stale)render();   // 화면은 이미 놓은 자리 그대로라 다시 그리지 않음(렉 방지)
+  await setTier(d.id,row.dataset.tier,nx?.dataset.id||null);if(d.stale)render();else tierFit();   // 화면은 이미 놓은 자리 그대로라 다시 그리지 않음(렉 방지)
 }
 let pmRaf=0,pmX=0,pmY=0;
 const queueMove=(x,y)=>{pmX=x;pmY=y;if(!pmRaf)pmRaf=requestAnimationFrame(()=>{pmRaf=0;if(drag)dragMove(pmX,pmY)})};
