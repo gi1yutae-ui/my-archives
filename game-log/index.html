@@ -7,7 +7,7 @@
 <script src="../lib/supabase.js?v=41"></script>
 <script src="../lib/site.js?v=42"></script>
 <script src="../autofill/autofill.js?v=42"></script>
-<script src="../lib/bgm.js?v=8"></script>
+<script src="../lib/bgm.js?v=9"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['gamelog.v1.ui'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -1486,7 +1486,7 @@ function vHero(){return `<section class="gh pre" id="gh" aria-label="게임 메�
     <div class="gz" aria-hidden="true">${MENU.map(([k])=>`<a href="${menuHref(k)}" data-menu="${k}" tabindex="-1" style="--z:${ZONE[k]}"></a>`).join('')}</div>
     <nav aria-label="메뉴">${MENU.map(([k,,l],i)=>`<a class="mi mi-${k}" href="${menuHref(k)}" data-menu="${k}" aria-label="${l}" style="--i:${i};--mx:${k==='tier'?'-40vw':'40vw'}"><span class="wd" aria-hidden="true" style="aspect-ratio:${WORD[k][0].split(' ').slice(2).join('/')}">${WORD[k][1].map((d,n)=>{const [x,y,w,h]=ltBox(d),[X,Y,W,H]=WORD[k][0].split(' ').map(Number);return `<b class="lt" style="left:${(x-X)/W*100}%;top:${(y-Y)/H*100}%;width:${w/W*100}%;height:${h/H*100}%;--n:${n};--k:${(n*5+i*2)%7};--lx:${[-90,60,-40,110,-70,30,80][(n+i)%7]}%;--ly:${[40,-70,90,-30,60,-90,20][(n*2+i)%7]}%;--lr:${[-5,4,-3,6,-4,3,-6][n%7]}deg"><span><svg viewBox="${x} ${y} ${w} ${h}"><path d="${d}"/></svg></span></b>`}).join('')}</span><em aria-hidden="true">${l}</em></a>`).join('')}</nav>
     <small class="ghcr">illust. FiFS</small></section>`}
-function menuPick(k){const h=$('#gh');if(!h||(h.dataset.on||'')===(k||''))return;if(k)h.dataset.on=k;else delete h.dataset.on;if(k)h.classList.remove('go');h.querySelectorAll('.mi').forEach(a=>a.classList.toggle('on',a.dataset.menu===k));h.querySelectorAll('[data-who]').forEach(a=>a.classList.toggle('on',a.dataset.who===k))}
+function menuPick(k){const h=$('#gh');if(!h||(h.dataset.on||'')===(k||''))return;if(k)h.dataset.on=k;else delete h.dataset.on;if(k)h.classList.remove('go');h.querySelectorAll('.mi').forEach(a=>a.classList.toggle('on',a.dataset.menu===k));h.querySelectorAll('[data-who]').forEach(a=>a.classList.toggle('on',a.dataset.who===k));bgmTick()}
 /* 라이브러리(#lib)는 메인과 이어지지 않는 다른 화면(TV 속 세계). 나가기 = 뒤로가기·Esc·왼쪽 위 화살표 */
 function libExit(){if(document.querySelector('.wp'))return;if(history.state?.lib)history.back();else{history.replaceState(null,'','#list');tvOut(()=>{route();scrollTo({top:0,behavior:'instant'})})}}
 function menuGo(k){menuPick(k);const c=MENU.find(m=>m[0]===k)[4];if(k==='lib')tvGo(()=>{history.scrollRestoration='manual';history.pushState({lib:1},'','#lib');history.scrollRestoration='manual';route();scrollTo({top:0,behavior:'instant'})},c);else if(k==='tier')whiten(()=>{history.pushState({tier:1},'','#tier');route();scrollTo(0,0)},1);else recapGo(()=>{history.replaceState(history.state,'','#'+k);route();scrollTo(0,0)})}
@@ -1827,13 +1827,14 @@ function fanInit(){grdInit();const f=$('#fan');if(!f||f===FAN.f)return fanDraw()
   f.addEventListener('click',e=>{const c=e.target.closest('.fc');if(c){e.stopPropagation();const d=c._k-FAN.i;d?fanGo(d):summon(fanAt(c._k).id);return}
     const b=e.target.closest('[data-fgo]');if(b)b.dataset.fgo==='exit'?libExit():chanGo(2)})}
 /* 배경음악(lib/bgm.js). TIER LIST(BgmT)·RECAP(BgmR) 노래는 메뉴에서 그 인물에 올릴 때와 그 화면에서. 라이브러리 노래는 메뉴에서 LIBRARY에 올리면 아주 작게 켜져 서서히 커지고, TV가 켜진 동안은 아주 조금만(약 -4dB, 뒤에 깔린 잡음을 알아챌 만큼만) 줄고, 빨려들면 돌아와 라이브러리 내내 깔림 */
-function bgmTick(){const tv=document.querySelector('.tvo'),on=ui.view==='list'?$('#gh')?.dataset.on:'';
+function bgmTick(){if(!window.Bgm)return;const tv=document.querySelector('.tvo'),on=ui.view==='list'?$('#gh')?.dataset.on:'';
   for(const [B,k] of [[Bgm,'lib'],[BgmT,'tier'],[BgmR,'recap']]){if(!B.ready)continue;
     if(document.hidden){B.to(0,.3);continue}
     if(tv&&k==='lib'){tv._in?B.to(1,1.4):B.to(.65,.6);continue}
-    const p=!tv&&(ui.view===k||on===k);B.to(p?1:0,p?(B.level?1.2:.7):.9)}}
+    const p=!tv&&(ui.view===k||on===k);B.to(p?1:0,p?(B.level?1.2:1):.9)}}
 /* 주인으로 로그인돼 있으면 비공개 보관함의 노래를 저절로 받음(다른 컴퓨터에서 로그인만 하면 나오게). 이미 틀 노래가 있으면 새 노래는 다음에 들어올 때부터 */
 if(window.Bgm){const go=ok=>{if(ok&&!go.on){go.on=1;setInterval(bgmTick,150);document.addEventListener('visibilitychange',bgmTick)}};
+  for(const B of [Bgm,BgmT,BgmR])B.early().then(go);   // 앞부분은 등장하는 동안 바로 준비(전곡은 calm 뒤에)
   (async()=>{await calm;const no=[],bad=[],all=[[Bgm,'라이브러리','lib'],[BgmT,'TIER LIST','tier'],[BgmR,'RECAP','recap']].sort((a,b)=>(b[2]===ui.view)-(a[2]===ui.view));
     for(const [B] of all)go(await B.load());      // 이 컴퓨터에 있는 노래부터 모두 준비(로그인·보관함 확인을 기다리지 않게)
     for(const [B,n] of all){let me=null;try{const ok=await B.load();go(ok);me=window.Site&&await Site.ready;if(me&&await B.pull(Site.client)&&!ok)go(await B.load())}catch(e){bad.push(n);console.warn('[bgm]',e);continue}
