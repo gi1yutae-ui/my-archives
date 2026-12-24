@@ -446,6 +446,23 @@ body[data-view=recap]{background:#fb0000;overflow:hidden;min-height:100vh}body[d
 #aoa .st5>*{position:relative;z-index:1}#aoa .st5 small{display:block;font-size:34px;color:var(--c,#fff);line-height:1.15}#aoa .st5 .tx b{display:block;font-weight:400;font-size:var(--f,66px);line-height:1.12}
 #aoa .n5{display:flex;align-items:flex-end;gap:5px}#aoa .n5 span{font:120px/1 Anton,sans-serif;padding:4px 14px 10px;background:#fff;color:#000;display:block}
 #aoa .n5 span:nth-child(2n){background:#e60012;color:#fff;rotate:-4deg;translate:0 -6px}#aoa .n5 span:nth-child(3n){rotate:5deg}#aoa .n5 span:nth-child(4n+1){rotate:3deg}#aoa .n5 em{font-style:normal;font-size:46px;margin:0 0 6px 8px}
+/* 말하는 사람: 띠 왼쪽 끝의 얼굴 + 이름표 */
+#aoa .st5:has(.fc5){padding:26px 74px 26px 0;min-height:236px;gap:26px}#aoa .st5 .fc5{align-self:stretch;height:236px;margin:-26px 0;flex:none}
+#aoa .st5 .nm5{position:absolute;left:200px;top:-34px;padding:3px 22px 5px 18px;background:#fff;color:#000;font-size:40px;line-height:1.2;text-decoration:none;clip-path:polygon(0 8%,100% 0,95% 100%,3% 94%);rotate:-2deg}
+#aoa .st5:has(.fc5) small{font-size:45px;margin-bottom:4px}#aoa .ab:has(.fc5) .cv5{margin-bottom:46px}
+/* 예고장: 앞면(모자)이 돌며 날아와 꽂히고 → 뒤집혀 글이 한 줄씩 붙음. 넘기면 .bye로 날아감 */
+#aoa .lt{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#5d0f12,#150305 72%)}#aoa .lt5{display:grid;place-items:center;perspective:2600px}
+#aoa .fl5{width:1500px;height:950px;rotate:-2deg;animation:a5fl .46s cubic-bezier(.16,.84,.3,1) both}@keyframes a5fl{from{transform:translate(-900px,-700px) scale(.06) rotate(-560deg)}to{transform:none}}
+#aoa .tn5{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(180deg);animation:a5tn .34s cubic-bezier(.4,.1,.2,1) .92s both}@keyframes a5tn{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+#aoa :is(.fr5,.lb5){position:absolute;inset:0;backface-visibility:hidden;outline:7px solid #0c0506;background:repeating-radial-gradient(circle at 50% 42%,#a32a20 0 58px,#0c0506 60px 118px,#a32a20 120px)}
+#aoa .fr5 img{position:absolute;inset:0;margin:auto;height:900px;width:auto}
+#aoa .lb5{transform:rotateY(180deg);padding:50px 56px 0;background-position:0 0;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+#aoa .lb5 p{position:relative;margin:0 0 0 var(--x);font-size:calc(56px*var(--k,1));line-height:1.12;white-space:nowrap;padding:12px 28px 14px;rotate:var(--r);transform-origin:0 50%;animation:a5ln .16s cubic-bezier(.16,.9,.3,1) calc(1.24s + var(--i)*.09s) both}#aoa .lb5 p.b{font-size:calc(96px*var(--k,1))}@keyframes a5ln{from{opacity:0;scale:1.5}1%{opacity:1}to{opacity:1;scale:1}}
+#aoa .lb5 p::before{content:"";position:absolute;inset:-6px -7px;background:#fff;clip-path:polygon(0 5%,34% 0,35% 4%,100% 1%,99% 96%,61% 100%,60% 95%,.6% 99%)}#aoa .lb5 p::after{content:"";position:absolute;inset:0;background:#0c0506;clip-path:polygon(0 5%,34% 1%,35% 4%,100% 2%,98.8% 95%,61% 99%,60% 95%,.6% 98%)}
+#aoa .lb5 p>span{position:relative;z-index:1;display:inline-block}#aoa .w5{display:inline-block}#aoa .w5 i{display:inline-block;font-style:normal;rotate:var(--q);scale:var(--z);padding:0 .02em}
+#aoa .w5 .s{font-family:"Noto Serif KR",serif;font-weight:900}#aoa .w5 .o{color:#ff5a3c}#aoa .w5 .r{background:#e8341c;padding:0 .1em;margin:0 .05em}#aoa .w5 .w{background:#fff;color:#0c0506;padding:0 .1em;margin:0 .05em}
+#aoa .lb5 em{position:absolute;right:64px;bottom:38px;font-style:normal;font-size:40px;color:#0c0506;background:#fff;padding:4px 26px 8px;rotate:3deg;clip-path:polygon(0 6%,98% 0,100% 92%,3% 100%);animation:a5ln .16s cubic-bezier(.16,.9,.3,1) 1.8s both}
+#aoa .lt.bye .fl5{animation:a5by .26s cubic-bezier(.6,0,.9,.4) both}@keyframes a5by{to{transform:translate(1500px,-900px) rotate(200deg) scale(.5)}}
 /* 나오는 차례: 마무리 컷이 뜨고(.on) 표지 → 띠 → 숫자 */
 #aoa .sc5 :is(.cv5,.st5,.n5 span){animation-play-state:paused}#aoa .sc5.on :is(.cv5,.st5,.n5 span){animation-play-state:running}
 #aoa .sc5 .cv5{animation:a5cv .2s cubic-bezier(.16,.9,.3,1) calc(var(--i,0)*var(--g,.06s)) both}@keyframes a5cv{from{opacity:0;scale:2.2}1%{opacity:1}to{opacity:1;scale:1}}
@@ -2041,20 +2058,29 @@ const a5Cv=(g,x,b,w,r=0,i=0,hd=1)=>`<button type="button" class="cv5" data-id="$
 const a5N=(n,u='')=>`<div class="n5">${[...String(n)].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}${u?`<em>${u}</em>`:''}</div>`,
   a5Tx=(a,b)=>`<div class="tx"><small>${esc(a)}</small><b>${esc(b)}</b></div>`,a5St=(h,s)=>`<div class="st5" style="${s}">${h}</div>`;
 /* 장면: 기록이 없으면 null(그 장면은 건너뜀). 게임 속 문구와 뜻이 맞게 짝지은 것이라 순서·짝을 바꾸면 문구도 볼 것 */
+const A5F={mona:'모르가나',futaba:'후타바',kasumi:'카스미',yusuke:'유스케',crow:'아케치',makoto:'마코토',ryuji:'류지',haru:'하루',ann:'안',joker:'조커'};   // 띠 왼쪽 얼굴(art/aoa/face)의 이름. A5S의 글은 모두 이 사람이 나에게 하는 말
+const a5Face=(k,h)=>h.replace(/(<div class="st5"[^>]*>)/,`$1<img class="fc5" src="art/aoa/face/${k}.svg?v=1" alt="" draggable="false"><u class="nm5">${A5F[k]}</u>`);
+/* 예고장: 돌아보기의 첫 장면. 잡지에서 오린 듯한 글자(a5Rs) — 「」 안은 게임 이름, 숫자는 늘 상자 */
+const a5Rs=(t,big)=>{let n=0;return t.split(' ').map(w=>`<span class="w5">${(w.match(/\d+|./gu)||[]).map(c=>{n++;const q=(c.codePointAt(0)*7+n*5)%11,d=/\d/.test(c),p=/[.,!"'「」…]/.test(c);return `<i class="${d?(n%2?'r':'w'):p?'':q===0||(big&&q===5)?'r':q===3&&big?'w':q===7?'s o':q%3===1?'s':''}" style="--q:${p?0:[-4,3,-2,5,-5,2][q%6]}deg;--z:${p?1:[1,1.12,.94,1.06][q%4]}">${esc(c)}</i>`}).join('')}</span>`).join(' ')};
+function a5Card(D){const y=D.y,n=D.arr.length,left=D.arr.filter(g=>['X','진행중','드랍'].includes(g.ending)).length,t=D.goty&&D.T(D.goty),
+    L=[['게임에 눈이 먼 죄인에게,',1],[`${y}년, 너는 게임을 ${n}개${n>9?'나':''} 벌여 놓고`],D.hours>=1&&[`"딱 한 판만"이라는 거짓말로 ${D.hours}시간을 썼다.`],[left?`엔딩 못 본 ${left}개는 "언젠가 하겠지"라며 모른 척했고`:'그걸 다 깨 놓고 또 할 게 없다며 투덜댔고'],t&&[`「${t}」에는 이미 마음을 뺏겼더군.`],[t?'남은 마음은 우리가 가져가겠다!':'그 마음, 우리가 가져가겠다!',1]].filter(Boolean);
+  return `<div class="an lt5"><div class="fl5"><div class="tn5"><div class="fr5"><img src="art/aoa/hat.svg?v=1" alt="예고장" draggable="false"></div><div class="lb5">${L.map(([x,b],i)=>`<p class="${b?'b':''}" style="--i:${i};--x:${[0,46,18,70,30,8][i]}px;--r:${[-2,1,-.8,.7,-1,-1.6][i]}deg"><span>${a5Rs(x,b)}</span></p>`).join('')}<em>마음의 괴도단</em></div></div></div></div>`}
+const a5Fit5=e=>e.querySelectorAll('.lb5 p').forEach(p=>{const w=p.firstElementChild.offsetWidth;if(w>1330)p.style.setProperty('--k',1330/w)});
+const a5Pre=()=>{if(A5.pi)return;A5.pi=[...Object.keys(A5F).map(k=>`face/${k}`),'hat'].map(k=>{const i=new Image();i.src=`art/aoa/${k}.svg?v=1`;return i})};
 const A5S={
   mona:D=>{const l=D.end,p=[...l].sort((a,b)=>(b.myScore??0)-(a.myScore??0)).filter(g=>hasImg(g.thumb)),q=p.length>9?[3,5,7,9,11].map(i=>p[i]||p[i-9]):p.slice(0,5);   // Mission Accomplished
-    return l.length&&q.map((g,i)=>a5Cv(g,40+i*176,203+i*24,158,[-4,3,-2,4,-3][i],i)).join('')+a5St(a5N(l.length,'번의 엔딩')+a5Tx(`${D.y==='ALL'?'':'올해 '}시작한 ${D.arr.length}개 중에서`,'끝까지 봤어요'),'--b:20px;--c:#ff4b3e;--f:58px')},
-  futaba:D=>D.hours>=1&&a5St(a5N(D.hours,'시간')+(D.hours>=48?a5Tx('잠도 안 자고 했다면',`꼬박 ${Math.round(D.hours/24)}일이에요`):a5Tx('올해 게임 속에서','보낸 시간이에요')),'--b:40px;--c:#57f0b4'),
-  kasumi:D=>{const g=[...D.arr].sort((a,b)=>D.h(b)-D.h(a))[0];return g&&D.h(g)>=1&&a5Cv(g,70,190,280,-7)+a5St(a5N(Math.floor(D.h(g)),'시간')+a5Tx('가장 오래 빠져 있던 게임',D.T(g)),'--r:-3deg;--c:#ff5d8f')},   // Beauty is Devotion
-  yusuke:D=>{const l=D.end.filter(g=>D.h(g)>=1).sort((a,b)=>D.h(a)-D.h(b)),g=l[0];return l.length>2&&a5Cv(g,500,200,300,5)+a5St(a5N(Math.floor(D.h(g)),'시간')+a5Tx('가장 짧게 끝난 게임',D.T(g)),'--c:#4fd8e6')},   // It was fun while it lasted
-  crow:D=>{const k=D.kinds.filter(k=>k[0]!=='other')[0];return k&&D.arr.length>2&&a5St(a5N(Math.round(k[1].length/D.arr.length*100),'%')+a5Tx('올해 가장 자주 켠 게임기',{switch:'스위치',ps:'플레이스테이션',steam:'스팀',xbox:'엑스박스'}[k[0]]),'--b:40px;--c:#ffd21c')},   // uncovering the truth
+    return l.length&&q.map((g,i)=>a5Cv(g,40+i*176,203+i*24,158,[-4,3,-2,4,-3][i],i)).join('')+a5St(a5N(l.length,'번의 엔딩')+a5Tx(`시작한 ${D.arr.length}개 중에 이만큼이나`,'끝까지 봤다고? 제법인데!'),'--b:20px;--c:#ff4b3e;--f:58px')},
+  futaba:D=>D.hours>=1&&a5St(a5N(D.hours,'시간')+(D.hours>=48?a5Tx(`잠도 안 자고 했으면 꼬박 ${Math.round(D.hours/24)}일.`,'나보다 더한 방구석이네?'):a5Tx('이 정도면 아직 초보야.','내년엔 분발해!')),'--b:40px;--c:#57f0b4'),
+  kasumi:D=>{const g=[...D.arr].sort((a,b)=>D.h(b)-D.h(a))[0];return g&&D.h(g)>=1&&a5Cv(g,70,190,280,-7)+a5St(a5N(Math.floor(D.h(g)),'시간')+a5Tx('선배, 이 게임에 제일 푹 빠지셨네요!',D.T(g)),'--r:-3deg;--c:#ff5d8f')},   // Beauty is Devotion
+  yusuke:D=>{const l=D.end.filter(g=>D.h(g)>=1).sort((a,b)=>D.h(a)-D.h(b)),g=l[0];return l.length>2&&a5Cv(g,500,200,300,5)+a5St(a5N(Math.floor(D.h(g)),'시간')+a5Tx('짧기에 더욱 아름다운 작품이었다.',D.T(g)),'--c:#4fd8e6')},   // It was fun while it lasted
+  crow:D=>{const k=D.kinds.filter(k=>k[0]!=='other')[0];return k&&D.arr.length>2&&a5St(a5N(Math.round(k[1].length/D.arr.length*100),'%')+a5Tx('네가 제일 자주 켠 게임기, 추리해 볼까?',{switch:'스위치',ps:'플레이스테이션',steam:'스팀',xbox:'엑스박스'}[k[0]]+', 맞지?'),'--b:40px;--c:#ffd21c')},   // uncovering the truth
   makoto:D=>{const d=g=>Math.abs(g.myScore-g.score),g=D.arr.filter(g=>g.myScore!=null&&g.score!=null).sort((a,b)=>d(b)-d(a)||b.myScore-a.myScore)[0];   // Justice has prevailed
-    return g&&d(g)>=1&&a5Cv(g,360,200,300,-5)+a5St(a5N(Math.round(g.myScore),'내 점수')+a5N(Math.round(g.score),'평론가')+a5Tx(g.myScore>g.score?'평론가보다 후했던 게임':'평론가보다 깐깐했던 게임',D.T(g)),'--c:#ff6a55;--f:52px')},
+    return g&&d(g)>=1&&a5Cv(g,360,200,300,-5)+a5St(a5N(Math.round(g.myScore),'내 점수')+a5N(Math.round(g.score),'평론가')+a5Tx(g.myScore>g.score?'평론가보다 후하네?':'평론가보다 깐깐하네?',D.T(g)),'--c:#ff6a55;--f:52px')},
   ryuji:D=>{const l=D.arr.filter(g=>g.ending==='드랍').sort((a,b)=>D.h(b)-D.h(a)),g=l[0];if(!g)return;const h=Math.floor(D.h(g));   // Freakin' Boring
-    return l.slice(0,3).reverse().map((g,i,a)=>a5Cv(g,330-(a.length-1-i)*130,195,290,[-6,-12,-17][a.length-1-i],i)).join('')+a5St((l.length>1?a5N(l.length,'개'):h?a5N(h,'시간'):'')+a5Tx('버티다 내려놓은 게임',D.T(g)+(l.length>1?` 외 ${l.length-1}개`:'')),'--c:#ffe600')},
-  haru:D=>{const g=D.end.filter(g=>g.startDate).sort((a,b)=>b.startDate.localeCompare(a.startDate))[0];return g&&D.end.length>2&&a5Cv(g,400,245,290,4)+a5St(a5Tx('올해 마지막으로 끝까지 본 게임',D.T(g)),'--c:#d9a6ff;--f:76px')},   // Adieu
-  ann:D=>{const l=D.my.slice(0,5);return l.length>2&&[...l].reverse().map((g,i,a)=>a5Cv(g,30+i*124,(i+5-a.length)*2+260,200+(i+5-a.length)*8,[-10,-5,0,4,8][i+5-a.length],i)).join('')+a5St(a5N(Math.round(l.at(-1).myScore),'점 이상')+a5Tx('올해 가장 좋았던',['세','네','다섯'][l.length-3]+' 게임'),'--c:#ff62b8')},   // OMG! We are so awesome
-  joker:D=>D.goty&&a5Cv(D.goty,330,285,430,-5)+a5St((D.goty.myScore!=null?a5N(Math.round(D.goty.myScore),'점'):'')+a5Tx(`${D.y}년 올해의 게임`,D.T(D.goty)),'left:200px;--b:40px;--c:#ff2a3c;--f:84px;--e:0px'),   // The show's over
+    return l.slice(0,3).reverse().map((g,i,a)=>a5Cv(g,330-(a.length-1-i)*130,195,290,[-6,-12,-17][a.length-1-i],i)).join('')+a5St((l.length>1?a5N(l.length,'개'):h?a5N(h,'시간'):'')+a5Tx('안 맞으면 접는 거지! 괜찮아, 괜찮아!',D.T(g)+(l.length>1?` 외 ${l.length-1}개`:'')),'--c:#ffe600')},
+  haru:D=>{const g=D.end.filter(g=>g.startDate).sort((a,b)=>b.startDate.localeCompare(a.startDate))[0];return g&&D.end.length>2&&a5Cv(g,400,245,290,4)+a5St(a5Tx('어머, 올해 마지막 엔딩은 이거였네요.',D.T(g)),'--c:#d9a6ff;--f:76px')},   // Adieu
+  ann:D=>{const l=D.my.slice(0,5);return l.length>2&&[...l].reverse().map((g,i,a)=>a5Cv(g,30+i*124,(i+5-a.length)*2+260,200+(i+5-a.length)*8,[-10,-5,0,4,8][i+5-a.length],i)).join('')+a5St(a5N(Math.round(l.at(-1).myScore),'점 이상')+a5Tx('완전 최고였지? 나도 알아!',`올해의 ${['세','네','다섯'][l.length-3]} 게임`),'--c:#ff62b8')},   // OMG! We are so awesome
+  joker:D=>D.goty&&a5Cv(D.goty,330,285,430,-5)+a5St((D.goty.myScore!=null?a5N(Math.round(D.goty.myScore),'점'):'')+a5Tx(`……${D.y}년은, 이걸로 하지.`,D.T(D.goty)),'left:200px;--b:40px;--c:#ff2a3c;--f:84px;--e:0px'),   // The show's over
 };
 /* 영상: 파일을 한 번 받아 두고(Map) 볼 때마다 새 <video>에. 다음 장면은 미리 준비 */
 const a5Blob=k=>{let p=A5.b.get(k);if(!p){p=fetch(`art/aoa/${k}.mp4?v=1`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b));p.catch(()=>A5.b.delete(k));A5.b.set(k,p)}return p};
@@ -2063,7 +2089,7 @@ function a5Load(){if(A5.ld)return;A5.ld=1;(async()=>{for(const k of [...Object.k
 const a5Yr=(c,d)=>YEARS.length>1?`<button type="button" data-a5y="${d}" aria-label="${d>0?'다음':'이전'} 연도">${c}</button>`:'';
 const A5B='<button type="button" class="bk5" data-a5="back" aria-label="뒤로">←</button>',a5M=(k,l,i=0,r=0)=>`<button type="button" class="m5" data-a5="${k}" style="--i:${i};--r:${r}deg">${l}</button>`;
 /* 띠가 오른쪽 인물을 너무 가리지 않게 글자를 줄임 */
-function a5Trim(el,max){const s=el.querySelector('.st5'),b=s?.querySelector('.tx b');if(!b)return;let f=parseFloat(getComputedStyle(b).fontSize);while(s.offsetWidth>max&&f>36){f-=3;s.style.setProperty('--f',f+'px')}}
+function a5Trim(el,max){const s=el.querySelector('.st5'),b=s?.querySelector('.tx b');if(!b)return;let f=parseFloat(getComputedStyle(b).fontSize);while(s.offsetWidth>max&&f>46){f-=3;s.style.setProperty('--f',f+'px')}}
 /* 입구의 두 사람. 영상 하나 = [앞으로][되돌아가기]. f·r = 각 장면(60장/초)의 자세 번호 — 중간에 손을 떼거나 다시 올려도 같은 자세에서 이어짐.
    w = 영상 폭. 영상과 이 표는 한 벌(만든 코드 /mnt/project-files/site/redesign/recap/shops/). x0·a0 = 가만히 있을 때 인물 자리(영상 px)와 칸 안에서 둘 곳 */
 const A5V=(r=>({iwai:{w:1320,x0:590,a0:.52,end:1,f:[...r(31,k=>k/2),...r(23,k=>16+k/2)],r:[27,...r(31,k=>15-k/2)]},
@@ -2087,19 +2113,21 @@ function a5Act(p,d){const v=p._v,V=A5V[p.dataset.v];if(!v||p._d===d)return;p._d=
 function a5Hot(p){document.querySelectorAll('#aoa .sp5').forEach(x=>{const on=x===p;if(x.classList.contains('on')===on)return;x.classList.toggle('on',on);if(!on){x.classList.remove('no');if(x.contains(document.activeElement))document.activeElement.blur()}a5Act(x,on?1:0)})}
 document.addEventListener('pointerover',e=>{if(A5.s!=='home'||ui.view!=='recap'||e.target.closest?.('.bk5'))return;a5Hot(e.target.closest?.('#aoa .sp5')||null)});document.documentElement.addEventListener('mouseleave',()=>{if(A5.s==='home'&&ui.view==='recap')a5Hot(null)});
 async function a5Go(s,i=0){const R=$('#aoa');if(!R)return;const t=++A5.t,D=A5.D=a5Data(ui.year);clearTimeout(A5.ot);
-  if(s==='play'){A5.L=A5K.map(k=>[k,A5S[k](D)]).filter(x=>x[1]);if(i>=A5.L.length)s='result'}
+  if(s==='play'){A5.L=A5K.map(k=>[k,A5S[k](D)]).filter(x=>x[1]).map(([k,h])=>[k,a5Face(k,h)]);if(D.arr.length)A5.L.unshift(['card',a5Card(D)]);if(i>=A5.L.length)s='result'}
   if(!D.arr.length)s='home';
   if(s!=='home')window.SiteBack?.open('aoa',()=>a5Go('home',0,1));else if(A5.s!=='home')window.SiteBack?.done('aoa');
   A5.s=s;A5.i=i;const e=document.createElement('div'),calm=still();
-  if(s==='home'){e.className='hm6';e.innerHTML=a5Home();[...R.children].forEach(c=>{c.querySelector('video')?.pause();c.remove()});R.append(e);a5Fit();a5Shops(e);return a5Load()}
-  if(s==='play'){const [k,h]=A5.L[i];e.className='sc5 play';e.innerHTML=`<div class="aa"></div><div class="ab">${h}</div><div class="pg5">${A5.L.map((x,j)=>`<button type="button" data-a5i="${j}" aria-label="${j+1}번째 장면"${j===i?' aria-current="true"':''}></button>`).join('')}<button type="button" class="nx" data-a5="next">${i<A5.L.length-1?'다음':'결과'} ▶</button></div>${A5B}`}
+  if(s==='home'){e.className='hm6';e.innerHTML=a5Home();[...R.children].forEach(c=>{c.querySelector('video')?.pause();c.remove()});R.append(e);a5Fit();a5Shops(e);a5Pre();return a5Load()}
+  if(s==='play'){const [k,h]=A5.L[i];e.className='sc5 play'+(k==='card'?' lt':'');e.innerHTML=`${k==='card'?h:`<div class="aa"></div><div class="ab">${h}</div>`}<div class="pg5">${A5.L.map((x,j)=>`<button type="button" data-a5i="${j}" aria-label="${j+1}번째 장면"${j===i?' aria-current="true"':''}></button>`).join('')}<button type="button" class="nx" data-a5="next">${i<A5.L.length-1?'다음':'결과'} ▶</button></div>${A5B}`}
   else e.innerHTML=(s==='result'?a5Result:a5Stats)(D),e.className=s==='result'?'rs5':'sa5';
   let v=null;
-  if(s==='play')v=await Promise.race([a5Vid(A5.L[i][0]).catch(()=>null),new Promise(r=>setTimeout(r,6000,null))]);
+  const old=R.querySelector('.lt');if(old&&s==='play'&&i&&!calm)old.classList.add('bye');   // 예고장을 휙 날리고 첫 장면으로
+  if(s==='play'&&A5.L[i][0]==='card'){a5Pre();await Promise.race([Promise.all([A5.pi.at(-1).decode().catch(()=>{}),document.fonts.load('40px "Black Han Sans"','가').catch(()=>{}),document.fonts.load('900 40px "Noto Serif KR"',e.textContent).catch(()=>{})]),new Promise(r=>setTimeout(r,1500))])}
+  else if(s==='play')v=await Promise.race([Promise.all([a5Vid(A5.L[i][0]).catch(()=>null),new Promise(r=>setTimeout(r,old&&i&&!calm?260:0))]).then(x=>x[0]),new Promise(r=>setTimeout(r,6000,null))]);
   if(t!==A5.t||!e||$('#aoa')!==R)return;
   if(v){v.setAttribute('aria-hidden','true');e.querySelector('.aa').prepend(v)}
-  [...R.children].forEach(c=>{c.querySelector('video')?.pause();c.remove()});R.append(e);a5Fit();if(s==='play')a5Trim(e,1130);if(s==='stats')a5Pick(e.querySelector('.on5'));
-  const on=()=>{if(e.classList.contains('on'))return;e.classList.add('on');A5.ot=setTimeout(()=>e.classList.add('ok'),calm?0:700)};
+  [...R.children].forEach(c=>{c.querySelector('video')?.pause();c.remove()});R.append(e);a5Fit();if(s==='play')v||!e.matches('.lt')?a5Trim(e,1400):a5Fit5(e);if(s==='stats')a5Pick(e.querySelector('.on5'));
+  const on=()=>{if(e.classList.contains('on'))return;e.classList.add('on');A5.ot=setTimeout(()=>e.classList.add('ok'),calm?0:e.matches('.lt')?1950:700)};
   if(!v||calm){if(v)v.currentTime=Math.max(0,v.duration-.02);on()}
   else{v.play().catch(on);const w=()=>{if(t!==A5.t)return;v.currentTime>=A5T?on():requestAnimationFrame(w)};w()}
   if(s==='play'&&i+1<A5.L.length)a5Blob(A5.L[i+1][0]).catch(()=>{});a5Load()}
