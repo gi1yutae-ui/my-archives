@@ -692,7 +692,7 @@ html.calm .t3 *{animation:none!important}
 .tkr>*{transition:translate .1s}.tkr.on{color:#07070a}.tkr.on::before{opacity:1}.tkr.on::after{background:#fff}.tkr.on{width:calc(87*var(--u));z-index:1}.tkr.on>:not(.im){translate:calc(.8*var(--u)) 0}.tkr.on .nm small{color:#3d4258}.tkr.on .nu{color:#07070a}.tkr.on .hh::before{background:var(--rd)}.tkr.on .tg i{color:#07070a}.tkr.on .nu::after{background:linear-gradient(90deg,var(--l) calc(var(--v)*1%),#0000001f 0)}
 .tkl.in .tkr{animation:tkI .3s cubic-bezier(.15,.9,.25,1) calc(var(--d,0s) + var(--i)*.022s) backwards}@keyframes tkI{from{translate:-100% 0}}.tkh.in b{animation:tkB .26s cubic-bezier(.2,1.3,.4,1) backwards}@keyframes tkB{from{scale:1.7;opacity:0}}
 .tkl p{margin:calc(3*var(--u)) calc(6*var(--u));font:800 calc(2.6*var(--u))/1.4 Pretendard,sans-serif}
-#tk .tqg{width:max-content;max-width:calc(86*var(--u));pointer-events:none}#tk .tqg i{display:none}#tk .tqg p small{display:block;font:italic 700 .78em/1.3 Pretendard,sans-serif;color:var(--cy)}
+#tk.gr{cursor:grab}#tk .tqg{width:max-content;max-width:calc(86*var(--u));pointer-events:none}#tk .tqg i{display:none}#tk .tqg p small{display:block;font:italic 700 .78em/1.3 Pretendard,sans-serif;color:var(--cy)}
 #tk,.tkg{--sv:max(1vw,1.7778vh)}html.calm #tk *{animation:none!important}
 /* 편집 = 장비 화면(2026-12-24 사용자가 영상을 줌: 오른쪽 아래에 캐릭터가 떠 있게). 숫자는 영상(1920x1080) px. 배경 .eqb = 교실 + 하얀 마름모 + 회색 EDIT + 캐릭터 영상(FL, 영상의 오른쪽 절반 그대로) */
 #dlg[data-t3] .eq{--v:min(calc(100vw/1920),calc(100vh/1080));--rf:Ros,'Gowun Dodum',Pretendard,sans-serif;--nv:#0f1b5c;position:absolute;inset:0;overflow:hidden;isolation:isolate;margin:0;padding:0;color:#0b0b10;font:600 calc(26*var(--v))/1.2 var(--rf);font-variant-numeric:lining-nums}
@@ -1871,7 +1871,7 @@ function tkRun(){if(TK.r||!TK.on||!TK.m)return;const {gl:g,U,v,c}=TK.m,p=TK.el.q
     const a=(t-(TK.w0||-9e9)),w=TK.wait?Math.min(1,TK.lw+.25):Math.max(0,1-Math.max(0,a)/300);TK.lw=w;   // 고르면 하얘졌다가 새 표지가 왼쪽부터 드러남
     const T=v.currentTime;if(v.readyState<2||(T===last&&w===lw))return;
     if(T!==last)g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,v);last=T;lw=w;g.uniform1f(U.w,w);g.drawArrays(g.TRIANGLES,0,3);if(!c.isConnected){p.append(c);p.querySelector('.stl').style.opacity=0}
-    const n=TKP.length/3-1,h=T*15%(2*n),x=h>n?2*n-h:h,i=Math.min(n-1,x|0),e=x-i,P=j=>TKP[i*3+j]*(1-e)+TKP[i*3+3+j]*e;TK.cv.style.transform=`translate(${P(0)/5.4}%,${P(1)/8.1}%) rotate(${P(2)-8}deg)`};TK.lw=1;TK.r=requestAnimationFrame(f)}
+    const n=TKP.length/3-1,h=T*15%(2*n),x=h>n?2*n-h:h,i=Math.min(n-1,x|0),e=x-i,P=j=>TKP[i*3+j]*(1-e)+TKP[i*3+3+j]*e;TK.P=[P(0),P(1),P(2)];TK.cv.style.transform=`translate(${P(0)/5.4}%,${P(1)/8.1}%) rotate(${P(2)-8}deg)`};TK.lw=1;TK.r=requestAnimationFrame(f)}
 const tkTiers=()=>{const a=inYear(ui.year);return [...TIERS.filter(t=>!LEGACY.includes(t)||a.some(g=>g.tier===t)),'']},tkName=t=>t==='P'?'진행중':t||'드랍',tkOf=t=>tierSorted(inYear(ui.year).filter(g=>g.tier===t));
 function tkRow(g,i){const t=g.titleKo||g.titleEn,[ek,ee]=T3E[g.ending]||['',''],d=x=>x?x.split('-').map(Number).join('. '):'',h=g.plays.reduce((a,p)=>a+(p.hours||0),0),nu=(l,v,x,c,k)=>`<span class="nu" style="--c:${c};--l:${k};--v:${x||0}">${v==null?'':`<small>${l}</small>${v}`}</span>`;
   const pk=[...new Set(g.plays.map(p=>({switch:'NS',ps:'PS',steam:'ST',xbox:'XB'})[kindOf(p.label)]||p.label))].slice(0,1).join('');
@@ -1885,14 +1885,42 @@ function tkPaint(anim){const E=TK.el,L=tkTiers();if(!L.includes(TK.t))TK.t=L[0];
   const id=a.some(g=>g.id===TK.id)?TK.id:a[0]?.id||'';TK.id=null;tkPick(id)}
 function tkPick(id){if(TK.id===id)return;TK.id=id;const g=S.games[id],E=TK.el;E.querySelectorAll('.tkr').forEach(r=>r.classList.toggle('on',r.dataset.id===id));
   E.querySelector('.tkt').innerHTML=g?`<small>${esc(g.titleKo&&g.titleEn?g.titleEn:g.titleKo||g.titleEn)}</small>${esc(g.oneLiner||(g.titleKo||g.titleEn))}`:'';
-  const show=u=>{if(TK.id!==id)return;TK.cv.style.backgroundImage=u?`url("${u}")`:'none';TK.wait=0;TK.w0=performance.now()};TK.wait=1;if(!g||!hasImg(g.thumb))return setTimeout(show,60);
-  const i=new Image,t=performance.now(),ok=()=>setTimeout(show,Math.max(0,70-performance.now()+t),g.thumb);i.src=g.thumb;i.decode().then(ok,()=>setTimeout(show,0))}
+  const show=(u,L)=>{if(TK.id!==id)return;TK.look=u?L:null;TK.cv.style.backgroundImage=u?`url("${u}")`:'none';if(L)L.at=shPut(L);TK.wait=0;TK.w0=performance.now()};TK.wait=1;if(!g||!hasImg(g.thumb))return setTimeout(show,60);
+  const i=new Image,t=performance.now();i.src=g.thumb;Promise.all([shLook(g),i.decode()]).then(([L])=>setTimeout(show,Math.max(0,70-performance.now()+t),g.thumb,{...L,at:[...L.at]}),()=>setTimeout(show,0))}
+/* 조각에 보일 자리(2026-12-24 사용자: 표지의 아무것도 아닌 부분이 나옴): [가로, 세로, 크기] = 표지의 어느 점을 조각 한가운데에, 몇 배로.
+   순서: 직접 끌어 맞춘 것(ext.shard, 표지가 그대로일 때만) → 눈으로 보고 정한 SHF(표지 그림의 지문 → 자리) → 살색·또렷함·색으로 어림한 자리. 조각은 표지 칸(540x810)의 x 46~534, y 186~390 */
+const SHF={'0c268671834ed2d6':[.48,.41,.93],'364e8d0f1752a395':[.47,.15,1],'307070c85cccabe5':[.74,.45,1.3],'23a7cf0723272763':[.53,.59,1.5],'cc6d32596963ea4a':[.42,.81,1.25],'1b33865b172b2721':[.5,.21,.97],'5dab9b6351d1dddd':[.34,.53,1.35],'3371d0b1926a2f55':[.5,.225,1.05],'a734591916342922':[.5,.6,.93],'1270b0e381314382':[.72,.33,1.3],'616964e08db67287':[.5,.24,1.05],'249cf0703c2c2e84':[.42,.64,1.3],'7cd868d8c8a84e8c':[.5,.52,1.25],'b861612317371535':[.6,.23,1.15],'30b23fa7e77df16d':[.47,.41,1.75],'115195c98d0d7173':[.52,.37,1.15],'ade8348d171c2f8a':[.47,.43,1.05],'70f8beacd7170f17':[.45,.34,1],'13f1f2aa70d51b8f':[.5,.45,1.05],'8147916ccc000101':[.5,.5,.93],'144c8ee73ce81b4d':[.42,.62,1.2],'4f4dc5666660f174':[.47,.24,1],'4c5bf30e515cd3d7':[.5,.56,1.05],'0c45272dba582d03':[.45,.43,1.15],'0a2217460e8c5d3c':[.32,.45,1.2],'5575a9e82a0b5e4c':[.5,.6,1],'1713533228614162':[.35,.39,1.15],'908ede4c35828dae':[.27,.42,1.25],'01811130b2b08a92':[.5,.43,1.4],'d01077315ad6870e':[.52,.32,1.2],'a8ac9ea2869a76f5':[.5,.385,.95],'851d3b0fad6f2eac':[.5,.36,1.05],'030364a9b5a16907':[.52,.33,1.05],'8e9191b1c02bc85e':[.55,.3,1.15]};
+const shBits=h=>{let n=0;for(let i=0;i<16;i+=4){let v=parseInt(h.slice(i,i+4),16);while(v){n+=v&1;v>>=1}}return n},shDiff=(a,b)=>{let s='';for(let i=0;i<16;i+=4)s+=(parseInt(a.slice(i,i+4),16)^parseInt(b.slice(i,i+4),16)).toString(16).padStart(4,'0');return shBits(s)};
+function shRead(i){const W=60,H=90,c=document.createElement('canvas');c.width=180;c.height=270;const x=c.getContext('2d',{willReadFrequently:true}),r=Math.max(180/i.naturalWidth,270/i.naturalHeight),w=i.naturalWidth*r,h=i.naturalHeight*r;x.imageSmoothingQuality='high';x.drawImage(i,(180-w)/2,(270-h)/2,w,h);
+  const d=x.getImageData(0,0,180,270).data,p=new Float32Array(W*H*3);for(let y=0;y<270;y++)for(let q=0;q<180;q++)for(let k=0;k<3;k++)p[((y/3|0)*W+(q/3|0))*3+k]+=d[(y*180+q)*4+k]/9;
+  const Y=new Float32Array(W*H),av=(x0,x1,y0,y1)=>{let s=0;for(let y=y0;y<y1;y++)for(let q=x0;q<x1;q++)s+=Y[y*W+q];return s/(x1-x0)/(y1-y0)};for(let n=0;n<W*H;n++)Y[n]=.299*p[n*3]+.587*p[n*3+1]+.114*p[n*3+2];
+  // 지문: 9x8칸의 밝기를 옆 칸과 견준 64칸
+  let b='';for(let y=0;y<8;y++)for(let q=0;q<8;q++){const g=n=>av(Math.round(n*W/9),Math.round((n+1)*W/9),Math.round(y*H/8),Math.round((y+1)*H/8));b+=g(q)>g(q+1)+1?1:0}let id='';for(let n=0;n<64;n+=4)id+=parseInt(b.slice(n,n+4),2).toString(16);
+  const m=[0,1,2].map(k=>[...Array(W*H).keys()].map(n=>p[n*3+k]).sort((a,b)=>a-b)[W*H/2]),blur=a=>{for(let t=0;t<2;t++)for(const [s,L,o,M] of [[1,W,W,H],[W,H,1,W]]){const z=new Float32Array(a.length);for(let j=0;j<M;j++)for(let n=0;n<L;n++){let v=0;for(let e=-4;e<=4;e++)v+=a[j*o+Math.min(L-1,Math.max(0,n+e))*s];z[j*o+n*s]=v/9}a=z}return a};
+  const v=new Float32Array(W*H);for(let y=0;y<H;y++)for(let q=0;q<W;q++){const n=y*W+q,[R,G,B]=[p[n*3],p[n*3+1],p[n*3+2]],mx=Math.max(R,G,B),sat=(mx-Math.min(R,G,B))/(mx+1),e=Math.min(1,(Math.abs(Y[y*W+Math.min(W-1,q+1)]-Y[y*W+Math.max(0,q-1)])+Math.abs(Y[Math.min(H-1,y+1)*W+q]-Y[Math.max(0,y-1)*W+q]))/100);
+    v[n]=.5*e+(R>G&&G>B*.95&&R>70&&R-B>15&&R-B<140&&sat>.12&&sat<.6?2*(1-.4*e):0)+Math.hypot(R-m[0],G-m[1],B-m[2])/255}
+  let bv=-1,bx=.5,by=.4;blur(v).forEach((a,n)=>{const X=n%W/W,Z=(n/W|0)/H,t=(.3+a)*Math.exp(-(((Z-.36)/.35)**2)-((X-.5)/.35)**2);if(t>bv){bv=t;bx=X;by=Z}});return {id,at:[bx,by,1.1]}}
+const shMem={};
+async function shLook(g){const u=g.thumb;let m=shMem[u];if(!m){try{const i=new Image;if(/^data:|\/storage\/v1\//.test(u))i.crossOrigin='anonymous';i.src=u;await i.decode();m={r:i.naturalWidth/i.naturalHeight,id:'',at:[.5,.4,1.05]};try{Object.assign(m,shRead(i));for(const h in SHF)if(shDiff(h,m.id)<7){m.at=SHF[h];break}}catch{}}catch{return {r:2/3,id:'',at:[.5,.4,1.05]}}shMem[u]=m}
+  const s=g.ext?.shard;return {...m,at:Array.isArray(s)&&s[3]===m.id?s:m.at}}
+/* 표지 칸(540x810) 안에 표지를 놓음. 조각에 빈 곳이 생기지 않는 데까지만 */
+function shPut(L){const [fx,fy]=L.at,s=Math.min(3,Math.max(.905,L.at[2])),w=Math.max(540,810*L.r)*s,h=w/L.r,ox=(w-540*s)/2,oy=(h-810*s)/2,l=Math.min(44,Math.max(536-w,262-ox-fx*540*s)),t=Math.min(184,Math.max(392-h,318-oy-fy*810*s)),k=n=>`calc(${n.toFixed(1)}*var(--k))`,c=TK.cv.style;
+  c.backgroundSize=`${k(w)} ${k(h)}`;c.backgroundPosition=`${k(l)} ${k(t)}`;return [(262-ox-l)/540/s,(318-oy-t)/810/s,s]}
+/* 자리가 마음에 안 들면 조각 속 표지를 끌어서(휠 = 크기) 맞춤. 주인만, 놓으면 저장 */
+function shDrag(E){const p=E.querySelector('.tkp');let d=null,tm=0;
+  const at=e=>{const r=p.getBoundingClientRect(),k=r.width/1040,[a,b,c]=TK.P||[-10.1,-19.2,-.04],q=(8-c)*Math.PI/180,x=(e.clientX-r.left)/k-433-a,y=(e.clientY-r.top)/k-485-b;return [x*Math.cos(q)-y*Math.sin(q)+270,x*Math.sin(q)+y*Math.cos(q)+405]},
+    on=e=>{if(window.SITE_RO||!TK.on||dlg.open||!TK.look||e.target.closest('.tkn,.tkl,.tkh'))return 0;const [x,y]=at(e);return x>46&&x<534&&y>200&&y<390},
+    save=()=>{const g=S.games[TK.id],L=TK.look;if(!g||!L||!L.id)return;g.ext={...g.ext,shard:[...L.at.slice(0,3).map(n=>+n.toFixed(3)),L.id]};put(g,1)};
+  E.addEventListener('pointerdown',e=>{if(e.button||!on(e))return;const [x,y]=at(e);d={x,y,a:[...TK.look.at],id:TK.id,m:0};E.setPointerCapture(e.pointerId);e.preventDefault()});
+  E.addEventListener('pointermove',e=>{if(!d){const o=on(e);E.classList.toggle('gr',!!o);E.title=o?'끌어서 자리 맞추기 · 휠로 크기':'';return}if(TK.id!==d.id){d=null;return}const [x,y]=at(e);if(!d.m&&Math.hypot(x-d.x,y-d.y)<4)return;d.m=1;const s=d.a[2];TK.look.at=shPut({...TK.look,at:[d.a[0]-(x-d.x)/540/s,d.a[1]-(y-d.y)/810/s,s]})});
+  const up=()=>{if(d?.m){save();TK.nc=performance.now()}d=null};E.addEventListener('pointerup',up);E.addEventListener('pointercancel',up);
+  E.addEventListener('wheel',e=>{if(!on(e))return;e.preventDefault();const [a,b,s]=TK.look.at;TK.look.at=shPut({...TK.look,at:[a,b,Math.min(3,Math.max(.905,s*(e.deltaY<0?1.06:1/1.06)))]});clearTimeout(tm);const id=TK.id;tm=setTimeout(()=>{if(TK.id===id)save()},500)},{passive:false})}
 function tkGo(d){const L=tkTiers();TK.t=L[(L.indexOf(TK.t)+d+L.length)%L.length];TK.id='';tkPaint(1)}
 function tkEl(){if(TK.el)return TK.el;const E=TK.el=document.createElement('section');E.id='tk';E.hidden=true;E.setAttribute('aria-label','티어별 게임');
   E.innerHTML='<div class="tkp" aria-hidden="true"><div class="cvr" style="transform:translate(-1.9%,-2.4%) rotate(-8deg)"></div><img class="stl" src="art/tier-hold.webp?v=2" alt=""></div><h2 class="tkh"></h2><div class="tkl"></div><div class="tkn"></div><div class="tqg"><p class="tkt"></p><i></i></div>';
-  TK.cv=E.querySelector('.cvr');document.body.append(E);
+  TK.cv=E.querySelector('.cvr');document.body.append(E);shDrag(E);
   E.addEventListener('pointermove',e=>{const r=e.target.closest('.tkr');if(r&&(e.movementX||e.movementY))tkPick(r.dataset.id)});
-  E.addEventListener('click',e=>{const r=e.target.closest('.tkr'),b=e.target.closest('.lr');if(r){tkPick(r.dataset.id);openView(r.dataset.id)}else if(b)tkGo(+b.dataset.d);else if(!e.target.closest('.tkn,.tkh'))tkClose()});return E}
+  E.addEventListener('click',e=>{if(performance.now()-(TK.nc||-1e9)<300)return;const r=e.target.closest('.tkr'),b=e.target.closest('.lr');if(r){tkPick(r.dataset.id);openView(r.dataset.id)}else if(b)tkGo(+b.dataset.d);else if(!e.target.closest('.tkn,.tkh'))tkClose()});return E}
 /* 누른 글자에서 파란 물감이 번지고 그 안에서 화면이 열림(영상처럼) */
 function tkOpen(t,from){if(TK.on||drag?.on)return;const E=tkEl(),r=from?.getBoundingClientRect(),x=r?r.x+r.width/2:innerWidth/2,y=r?r.y+r.height/2:innerHeight/2;TK.on=1;TK.t=t;TK.id='';TK.xy=`${x}px ${y}px`;tkLoad();E.hidden=false;tkPaint(1);E.querySelector('.tkl').style.setProperty('--d','.16s');
   document.body.classList.add('tkc');window.SiteBack?.open('tk',()=>tkClose(1));tkRun();if(still())return;const R=Math.hypot(innerWidth,innerHeight),k=[{clipPath:`circle(0 at ${TK.xy})`},{clipPath:`circle(${R}px at ${TK.xy})`}],w=document.createElement('div');w.className='tkw';E.before(w);
