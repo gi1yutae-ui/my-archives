@@ -2041,13 +2041,19 @@ async function smCover0(g){const c=document.createElement('canvas');c.width=480;
   if(hasImg(g.thumb))try{const m=new Image();if(/^data:|\/storage\/v1\//.test(g.thumb))m.crossOrigin='anonymous';m.src=g.thumb;await m.decode();const k=Math.max(480/m.naturalWidth,720/m.naturalHeight),w=m.naturalWidth*k,h=m.naturalHeight*k;x.drawImage(m,(480-w)/2,(720-h)/2,w,h);x.getImageData(0,0,1,1);ok=1}catch{c.width=480}
   if(!ok){const t=document.createElement('div');t.innerHTML=thumb({...g,thumb:''});x.fillStyle=t.firstChild.style.background||'#c98a08';x.fillRect(0,0,480,720);x.fillStyle='#fff';x.font='900 240px "Noto Serif KR",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t.textContent,240,370)}
   return c}
-/* 눈이 나올 때 작은 '띵'(2026-12-24 사용자가 준 영상 소리): 그 소리의 음높이·커지는 때를 재서 그대로 만든 것. 맑은 높은 울림이 먼저, .3초 뒤 낮은 화음이 받쳐 줌.
-   [음높이, 시작, 다 커지는 데, 크기, 사라지는 데] 4079는 영상처럼 4146으로 살짝 올라감 */
+/* 눈이 나올 때 약점을 찌르는 '띵'(2026-12-24 사용자: 준 영상의 앞부분만(뒤 기타는 잘못 들어간 것), 더 묵직하게, 페르소나 약점 공격처럼).
+   쿵(낮은 소리가 뚝 떨어짐) + 짧은 쇳소리 + 영상에서 잰 4079→4146·4922 울림. 소리 파일 없이 그 자리에서 만듦 */
 let chAc=null;
-function ching(){try{const ac=chAc||=new AudioContext();ac.resume();const t0=ac.currentTime+.02,o=ac.createGain();o.gain.value=.045;o.connect(ac.destination);
-  for(const [f,a,r,g,d] of [[4079,0,.012,.5,.62],[4922,.05,.1,.42,.85],[9286,0,.01,.12,.1],[886,.3,.012,.28,.9],[2217,.3,.014,.55,.9],[2657,.31,.03,.8,1],[3100,.3,.014,.2,.5]]){
-    const s=ac.createOscillator(),k=ac.createGain(),t=t0+a;s.frequency.setValueAtTime(f,t);if(f===4079)s.frequency.linearRampToValueAtTime(4146,t+.09);
-    k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(g,t+r);k.gain.exponentialRampToValueAtTime(.0006,t+r+d);s.connect(k).connect(o);s.start(t);s.stop(t+r+d)}}catch{}}
+function dingTo(ac,t){const o=ac.createGain(),sh=ac.createWaveShaper();o.gain.value=.2;o.connect(ac.destination);
+  sh.curve=Float32Array.from({length:513},(_,i)=>Math.tanh((i/256-1)*1.8));sh.connect(o);
+  const env=(n,to,a,r,g,d)=>{const k=ac.createGain();k.gain.setValueAtTime(0,t+a);k.gain.linearRampToValueAtTime(g,t+a+r);k.gain.exponentialRampToValueAtTime(.0006,t+a+r+d);n.connect(k).connect(to);n.start(t+a);n.stop(t+a+r+d)};
+  // [처음 높이, 끝 높이, 바뀌는 데, 시작, 커지는 데, 크기, 사라지는 데]
+  const osc=(type,to,f,f2,s,...e)=>{const n=ac.createOscillator();n.type=type;n.frequency.setValueAtTime(f,t+e[0]);if(f2)n.frequency.exponentialRampToValueAtTime(f2,t+e[0]+s);env(n,to,...e)};
+  osc('sine',sh,165,44,.12,0,.003,.48,.5);osc('triangle',sh,330,105,.08,0,.002,.26,.2);
+  const len=Math.ceil(ac.sampleRate*.2),b=ac.createBuffer(1,len,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<len;i++)x[i]=Math.random()*2-1;
+  for(const [type,f,q,g,d] of [['bandpass',3400,.8,.5,.075],['lowpass',750,.5,.55,.1]]){const n=ac.createBufferSource(),l=ac.createBiquadFilter();n.buffer=b;l.type=type;l.frequency.value=f;l.Q.value=q;l.connect(o);env(n,l,0,.001,g,d)}
+  for(const e of [[4079,4146,.09,0,.004,.28,.6],[4922,0,0,.03,.07,.23,.75],[1037,0,0,0,.002,.2,.42],[1483,0,0,0,.002,.13,.34],[2461,0,0,0,.002,.13,.46]])osc('sine',o,...e)}
+function ching(){try{const ac=chAc||=new AudioContext();ac.resume();dingTo(ac,ac.currentTime+.02)}catch{}}
 async function summon(id){const g=S.games[id];if(!g||document.querySelector('.sm'))return;
   if(still())return openView(id);if(!SMV.v){smLoad();return openView(id)}
   const {v,cv}=SMV,o=document.createElement('div');o.className='sm wp';o.style.pointerEvents='auto';let over=0,fe=-1,op=0,last=0;
