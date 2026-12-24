@@ -556,6 +556,7 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 @keyframes gbR{to{transform:translate(-50%,-50%) rotate(360deg)}}
 /* 화면 넘기기: 색·하양·검정 조각이 지나가며 가림 */
 .wp{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.tvx{pointer-events:auto}.tvx video{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:none}.tvx.out{background:#fff;pointer-events:none;animation:tvxOut .6s .02s ease-out both}.tvx.out video{display:none}@keyframes tvxOut{to{opacity:0}}
 .tvo{pointer-events:auto;cursor:default}.tvo.wait{background:#000;animation:tvoIn .2s both}@keyframes tvoIn{from{background:transparent}}.tvo canvas{position:absolute;inset:0;width:100%;height:100%}
 .wp>i{position:absolute;inset:-6% -30%;transform:translateX(-130%);animation:wpGo .74s cubic-bezier(.7,.05,.25,.95) both;clip-path:polygon(9% 0,100% 0,95% 21%,98% 26%,91% 55%,95% 61%,88% 100%,0 100%,5% 66%,2% 60%,7% 33%,4% 27%)}
 .wp>i:nth-child(1){background:#f7f7f7}.wp>i:nth-child(2){background:var(--wc,var(--red));animation-delay:.05s}.wp>i:nth-child(3){background:#0b0b0c;animation-delay:.1s}
@@ -1311,7 +1312,7 @@ function vHero(){return `<section class="gh pre" id="gh" aria-label="게임 메�
     <small class="ghcr">illust. FiFS</small></section>`}
 function menuPick(k){const h=$('#gh');if(!h||(h.dataset.on||'')===(k||''))return;if(k)h.dataset.on=k;else delete h.dataset.on;if(k)h.classList.remove('go');h.querySelectorAll('.mi').forEach(a=>a.classList.toggle('on',a.dataset.menu===k));h.querySelectorAll('[data-who]').forEach(a=>a.classList.toggle('on',a.dataset.who===k))}
 /* 라이브러리(#lib)는 메인과 이어지지 않는 다른 화면(TV 속 세계). 나가기 = 뒤로가기·Esc·왼쪽 위 화살표 */
-function libExit(){if(document.querySelector('.wp'))return;if(history.state?.lib)history.back();else wipe(()=>{history.replaceState(null,'','#list');route();scrollTo({top:0,behavior:'instant'})},'#ffe600')}
+function libExit(){if(document.querySelector('.wp'))return;if(history.state?.lib)history.back();else{history.replaceState(null,'','#list');tvOut(()=>{route();scrollTo({top:0,behavior:'instant'})})}}
 function menuGo(k){menuPick(k);const c=MENU.find(m=>m[0]===k)[4];if(k==='lib')tvGo(()=>{history.scrollRestoration='manual';history.pushState({lib:1},'','#lib');history.scrollRestoration='manual';route();scrollTo({top:0,behavior:'instant'})},c);else wipe(()=>{history.replaceState(history.state,'','#'+k);route();scrollTo(0,0)},c)}
 /* 기본 배경: 물감 그림(art/bg.webp)이 천천히 흐르고 노랑·파랑·빨강 기운이 떠다님(WebGL).
    안 보이거나 메뉴를 고른 동안엔 멈춤. WebGL이 없거나 느리면 멈춘 그림 그대로 */
@@ -1346,7 +1347,7 @@ function still(){return document.documentElement.classList.contains('calm')}
 let calmOk;const calm=new Promise(r=>calmOk=r);
 function heroGo(h){
   if(h._go)return;h._go=1;const load=u=>{const i=new Image();i.src=u;return i.decode().catch(()=>{})},T=ms=>new Promise(r=>setTimeout(r,ms));
-  Promise.race([Promise.all([...[...h.querySelectorAll('.gp img')].map(i=>i.decode().catch(()=>{})),load('art/bg.webp'),load('art/wear.webp')]),T(2500)]).then(()=>T(60)).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  Promise.race([Promise.all([...[...h.querySelectorAll('.gp img')].map(i=>i.decode().catch(()=>{})),load('art/bg.webp'),load('art/wear.webp')]),T(2500)]).then(()=>XT.w).then(()=>T(60)).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
     h.classList.replace('pre','go');   // 들어오는 움직임은 한 번만
     setTimeout(()=>{h.classList.remove('go');calmOk();for(const u of ['y-sh.webp?v=2','b-sh.webp?v=2','r-sh.webp?v=2','splat0.webp','splat1.webp','splat2.webp','p4-yukiko.webp','p4-chie.webp'])load('art/'+u)},1500)})))}   // 올렸을 때·TV 속에서 바로 보이게 미리 받음
 /* 셰이더를 다 만들 때까지 화면을 멈추지 않고 기다렸다가 fn(됐는지). x는 만들기 전에 불러 둔 확장 */
@@ -1496,6 +1497,22 @@ function tvGo(fn,c){
     tvDraw(T,q);if(T>.3){go();w.classList.remove('wait')}                                       // 가려진 뒤 뒤에서 라이브러리로 내려감
     if(T>1.35)tvLib(w,T,q===1);
     requestAnimationFrame(step)};requestAnimationFrame(step)}
+/* 라이브러리 → 메인: TV 속에서 현실로. 가운데서 별이 열리고 그 안의 노란 복도를 달려 하얀 빛으로 나가면 메인(art/exit.webm, 60fps).
+   영상은 별 바깥이 검정이라 별 모양(XTS, 영상 1920x1080 자리)으로 오려서 얹음. XTK = 1/30초마다 별 크기. 셋은 한 벌 */
+const XTS=[[316,0],[267,23],[235,41],[210,56],[191,69],[175,82],[161,93],[149,105],[139,116],[129,129],[120,143],[111,158],[102,176],[92,198],[82,224],[70,260],[55,312],[34,394],[0,314],[-23,266],[-41,233],[-56,209],[-69,190],[-81,174],[-93,160],[-104,149],[-116,138],[-128,128],[-142,119],[-157,110],[-175,101],[-197,92],[-223,81],[-258,69],[-311,55],[-396,35],[-401,33],[-317,0],[-268,-23],[-235,-41],[-210,-56],[-190,-69],[-174,-81],[-160,-93],[-149,-104],[-138,-116],[-128,-128],[-119,-142],[-110,-157],[-101,-175],[-91,-196],[-81,-223],[-69,-258],[-55,-311],[-35,-398],[0,-316],[23,-268],[41,-235],[56,-211],[70,-191],[82,-175],[93,-161],[105,-149],[116,-139],[129,-129],[143,-120],[158,-111],[176,-102],[198,-92],[225,-82],[261,-70],[314,-55],[400,-37],[397,-35]],XTK=[.242,.356,.599,.979,1.511,2.199,3.026,3.989,4.975,6.3,8],XT={};
+function xtLoad(){return XT.p||=fetch('art/exit.webm').then(r=>r.ok?r.blob():Promise.reject()).then(b=>new Promise((ok,no)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.oncanplaythrough=()=>{XT.v=v;ok()};v.onerror=no;v.src=URL.createObjectURL(b);v.load()})).catch(()=>{XT.p=null})}
+function tvOut(go){
+  const v=XT.v;if(!v||still()||document.querySelector('.wp'))return wipe(go,'#ffe600');
+  const w=document.createElement('div');w.className='wp tvx';w.append(v);let T=0,moved=0,end=0,open;const t0=performance.now();XT.w=new Promise(r=>open=r);
+  const K=Math.max(innerWidth/1920,innerHeight/1080);v.style.cssText=`width:${1920*K}px;height:${1080*K}px;clip-path:circle(0)`;v.currentTime=0;document.body.append(w);
+  const move=()=>{if(!moved){moved=1;v.style.clipPath='none';go()}},fin=()=>{if(end)return;end=1;move();w.classList.add('out');open();v.pause();removeEventListener('keydown',skip,true);setTimeout(()=>w.remove(),620)},   // 하얀 빛이 걷히며 메인의 인물들이 들어옴(heroGo가 XT.w를 기다림)
+  skip=e=>{e.preventDefault();e.stopPropagation();if(T>.2)fin()};
+  w.addEventListener('pointerdown',skip);addEventListener('keydown',skip,true);v.play().catch(()=>{});
+  const step=()=>{if(end)return;T=v.currentTime;
+    if(!T&&performance.now()-t0>900||performance.now()-t0>6000)return fin();
+    if(!moved){const x=T*30,i=Math.floor(x);if(i>=XTK.length-1)move();else if(T){const s=XTK[i]*Math.pow(XTK[i+1]/XTK[i],x-i);v.style.clipPath=`polygon(${XTS.map(([a,b])=>`${((969.5+a*s)*K).toFixed(1)}px ${((511+b*s)*K).toFixed(1)}px`).join()})`}}
+    if(v.ended||T>1.9)return fin();
+    requestAnimationFrame(step)};requestAnimationFrame(step)}
 /* 라이브러리를 TV 화면 크기로 줄여 놓고(끝나면 제자리·제 크기) 가로줄마다 밀어 지지직거리게 하고 흐렸다가 또렷하게(보이는 만큼만 필터) */
 const TVF='<svg width="0" height="0"><filter id="tvj" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.0002 0.07" numOctaves="2"/><feColorMatrix values="1 0 0 0 0 0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur/></filter></svg>';
 function tvLib(w,T,fx){const l=$('#lib');if(!l)return;
@@ -1589,7 +1606,7 @@ function grdInit(){const d=$('#grd');if(!d||d===grdInit.d)return;grdInit.d=d;for
   grdInit.io?.disconnect();grdInit.io=new IntersectionObserver(([e])=>{CL.vis=e.isIntersecting;if(!e.isIntersecting)d.classList.add('pre');else if(innerHeight-e.boundingClientRect.top>innerHeight*.45)d.classList.remove('pre')},{threshold:[0,.05,.1,.2,.3,.4,.5]});grdInit.io.observe(d)}
 function fanInit(){grdInit();const f=$('#fan');if(!f||f===FAN.f)return fanDraw();FAN.f=f;FAN.hold=FAN.t0=FAN.off=0;FAN.u=REST;fanDraw();
   FAN.io?.disconnect();FAN.io=new IntersectionObserver(([e])=>{FAN.see=e.intersectionRatio>.5;fanRun();if(!e.isIntersecting)f.classList.add('pre');else fanMeet(f)},{threshold:[0,.5,1]});FAN.io.observe(f);
-  if(!still())setTimeout(smLoad,1200);
+  if(!still()){setTimeout(xtLoad,700);setTimeout(smLoad,1200)}
   $('#fdeck').addEventListener('mouseenter',e=>{FAN.hold=1;const c=e.target.closest?.('.fc.on');if(c&&SMV.v)smCover(fanAt(c._k))},true);$('#fdeck').addEventListener('mouseleave',()=>FAN.hold=0,true);
   f.addEventListener('click',e=>{const c=e.target.closest('.fc');if(c){e.stopPropagation();const d=c._k-FAN.i;d?fanGo(d):summon(fanAt(c._k).id);return}
     const b=e.target.closest('[data-fgo]');if(b)b.dataset.fgo==='exit'?libExit():chanGo(2)})}
@@ -2646,7 +2663,7 @@ function stLink(){const a=$('#stLink');if(!a)return;const k=$('#stKey')?.value.t
   if(k&&/^\d{17}$/.test(i)){a.href=`https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(k)}&steamid=${i}&include_appinfo=1&include_played_free_games=1&format=json`;a.removeAttribute('aria-disabled');a.style.opacity=1}
   else{a.href='#';a.setAttribute('aria-disabled','true');a.style.opacity=.5}}
 function route(){const h=location.hash.slice(1);ui.view=VIEWS.includes(h)?h:'list';if(ui.view!=='lib'&&CHN.p===2){CHN.p=1;window.SiteBack?.done('chan')}render()}
-addEventListener('hashchange',()=>{const go=()=>{route();scrollTo({top:0,behavior:'instant'})};ui.view==='lib'||location.hash==='#lib'?wipe(go,'#ffe600'):go()});
+addEventListener('hashchange',()=>{const go=()=>{route();scrollTo({top:0,behavior:'instant'})};ui.view==='lib'&&/^#?(list)?$/.test(location.hash)?tvOut(go):ui.view==='lib'||location.hash==='#lib'?wipe(go,'#ffe600'):go()});
 // 앱 안 탭 이동은 방문 기록에 안 쌓음(사용자 요청 2026-12-21): 뒤로 가기 = 허브(playlist)로
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||a.target)return;const h=a.getAttribute('href');if(h.length<2)return;e.preventDefault();const m=a.dataset.menu;if(m){menuGo(m);return}if(location.hash!==h)wipe(()=>{history.replaceState(history.state,'',h);route();scrollTo(0,0)})});
 
