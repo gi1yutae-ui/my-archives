@@ -360,7 +360,7 @@
         const t = (site[lang + 'wiki'] || {}).title; if (!t) return '';
         const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
         Object.entries({ action: 'query', prop: 'extracts', exintro: '1', explaintext: '1', redirects: '1', titles: t, format: 'json', formatversion: '2', origin: '*' }).forEach(([k, v]) => u.searchParams.set(k, v));
-        const r = await getJSON(u), x = String((((r.query || {}).pages || [])[0] || {}).extract || '').replace(/\s*\([^()]*[\u3040-\u30ff\u4e00-\u9fff][^()]*\)/g, '').replace(/\(\s*[,;]?\s*\)/g, '').replace(/[ \t]+/g, ' ').trim();
+        const r = await getJSON(u), x = String((((r.query || {}).pages || [])[0] || {}).extract || '').replace(/\s*\((영어|일본어|한국어)\s*:[^()]*\)/g, '').replace(/\s*\([^()]*[\u3040-\u30ff\u4e00-\u9fff][^()]*\)/g, '').replace(/\(\s*[,;]?\s*\)/g, '').replace(/[ \t]+/g, ' ').trim();
         let s = ''; for (const p of x.split(/(?<=[다요.!?]\.|[^\d\s.][.!?])\s+/)) { if (s && s.length + p.length > (lang === 'ko' ? 520 : 1000)) break; s += (s ? ' ' : '') + p; }
         out.src = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}`; return s;
       };
