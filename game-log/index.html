@@ -665,7 +665,8 @@ html.calm{.fan.pre .pp{transform:none;opacity:1}.fan.pre .ln{clip-path:none}.gh,
 .sm.on{background:#ffe900}.sm.on:before{opacity:1;animation:smIn .32s .05s ease-in-out both}.sm.on .pbg{opacity:1;animation:smIn .5s .16s cubic-bezier(.45,0,.4,1) both}
 @keyframes smIn{from{opacity:0}}
 .sm canvas{position:absolute;left:0;top:0}.sm .v{inset:0;width:100%;height:100%;object-fit:cover}
-#dlg>.v{position:absolute;inset:0;z-index:5;width:100%;height:100%;object-fit:cover;cursor:pointer}   /* 노란 고리가 열리는 동안은 상세 화면 위에 */
+.sm.cut{background:none}.sm.cut:before,.sm.cut .pbg{display:none}   /* 노란 고리가 열리는 동안은 그림판만 상세 화면 위에 */
+.pv.wait{opacity:.003;pointer-events:none}.pv.wait *,.pv.wait *::before,.pv.wait *::after{animation-play-state:paused!important}
 #dlg:has(>.pv){width:100vw;height:100vh;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:0;overflow:hidden;background:none;color:#f8ecd0}
 #dlg:has(>.pv)::backdrop{background:none}#dlg[data-lib]:not(:has(>.pv))::backdrop{background:#1c1006}
 @font-face{font-family:NSR;font-weight:400;font-display:swap;src:url(../lib/fonts/NanumSquareRoundR.woff2) format("woff2")}
@@ -1983,33 +1984,39 @@ function blogUrl(u){u=String(u||'').trim();if(!u)return '';if(!/^[a-z][a-z0-9+.-
    영상은 위 = 캐릭터·손·카드, 아래 = 투명도(밝기)+부서진 조각 자리(파랑기). 표지는 셰이더가 카드 자리(SMQ: 장면마다 네 귀퉁이, 1920x1080)와 조각 자리에 붙임
    → 캐릭터가 사라지며 상세 화면, 오른쪽에 표지가 찡 하고 다시 생김. 누르거나 아무 키면 건너뜀 */
 const SMQ={19:[1275,-1462,1963,-128,1374,1887,686,554],20:[1502,-1167,2337,-107,1532,1614,697,554],21:[1481,-920,2284,-97,1506,1358,703,535],22:[1294,-717,2118,-527,1782,801,894,593],23:[1072,-344,1679,-478,1704,622,1092,756],24:[1123,-174,1548,-267,1592,632,1195,723],25:[1170,-219,1387,-274,1508,618,1293,673],26:[1186,-240,1319,-270,1465,618,1336,647],27:[1183,-258,1218,-267,1402,614,1374,622],28:[1132,-275,1238,-295,1449,580,1344,600],29:[984,-266,1293,-339,1532,529,1247,595],30:[853,-270,1370,-371,1621,493,1134,585],31:[811,-290,1403,-372,1646,495,1080,569],32:[802,-341,1424,-356,1635,519,1034,529],33:[822,-371,1409,-344,1605,534,1034,504],34:[815,-390,1411,-364,1609,528,1030,498]};
-/* 영상은 60장/초(SMN장): 짝수 번째 = 원래 장면 1~43(36은 37과 같아서 뺌), 홀수 번째 = 사이 장면. SMH = 사이 장면을 못 만들어 앞 장면을 한 번 더 쓴 곳 */
-const SMN=84,SMH=new Set([3,16,18,19,20,21,34,35,37,43]);
-const smAt=f=>{const n=(f>>1)+1,k=n<36?n:n+1;return f&1&&!SMH.has(k)?k+.5:k};
-const smQuad=n=>{const a=SMQ[Math.floor(n)],b=SMQ[Math.ceil(n)];return a&&b?a.map((v,i)=>(v+b[i])/2):null};
+/* 1초 60장의 f번째에 원본 장면 몇 번이 나오는지(소수 = 사이 장면). 원본은 장면마다 움직인 거리가 들쭉날쭉해서 거리가 고르게 이어지도록 다시 나눈 표 — summon/tl.py가 만듦, 영상과 한 벌 */
+const SMX=[1,1.5,2,2.5,3,3.5,4,4.5,5,6.12,6.54,6.96,7.26,7.55,7.83,8.21,8.79,9.2,9.51,9.8,10.15,10.61,11.1,12.07,12.55,13,13.5,14,14.5,15,15.5,16,17,17.5,18,18.5,19,19.5,20,20.5,21,21.5,22,22.5,23,23.5,24,24.52,24.93,25.94,26.69,27.59,28.27,28.69,29.07,29.45,29.8,30.36,31.07,31.37,31.66,31.96,32.39,32.85,33.25,33.63,34,34.25,34.5,34.75,35,35.67,36.33,37,37.5,38,38.5,39,39.57,40.07,40.43,40.76,41.04,41.27,41.47,41.64,41.79,41.92,42.08,42.33,42.55,42.72,42.87,43],SMN=SMX.length;
+const smQuad=n=>{const i=Math.floor(n),a=SMQ[i],b=SMQ[i+1]||a,t=n-i;return a&&n<35?a.map((v,k)=>v+(b[k]-v)*t):null};
 /* 가로·세로 0~1인 네모를 네 귀퉁이 q에 맞추는 3x3 행렬의 역행렬(세로 우선) */
 function quadInv(q){const [x0,y0,x1,y1,x2,y2,x3,y3]=q,a=x1-x2,b=x3-x2,c=x0-x1+x2-x3,d=y1-y2,e=y3-y2,f=y0-y1+y2-y3,D=a*e-b*d,g=(c*e-b*f)/D,h=(a*f-c*d)/D,
   A=x1-x0+g*x1,B=x3-x0+h*x3,C=x0,E=y1-y0+g*y1,F=y3-y0+h*y3,G=y0,m=[F-G*h,G*g-E,E*h-F*g,C*h-B,A-C*g,B*g-A*h,B*G-C*F,C*E-A*G,A*F-B*E],s=A*F-B*E+B*G*g-A*G*h+C*(E*h-F*g);return m.map(v=>v/s)}
 const SMS=`#version 300 es
-precision highp float;in vec2 p;out vec4 o;uniform sampler2D v,c;uniform mat3 h;uniform float q,s,e,m;uniform vec3 t;
-vec4 ch(vec2 p){if(p.x>1.)return vec4(0.);float y=clamp(p.y,.001,.999)*.5;vec3 r=texture(v,vec2(p.x,y)).rgb,d=texture(v,vec2(p.x,y+.5)).rgb;float a=clamp((d.r-.115)/.72,0.,1.);
-  vec2 u=(p*vec2(1280.,720.)/1.6-t.xy)/t.z/vec2(480.,720.);float n=s*smoothstep(.3,.7,(d.b-d.r)/.13);r=mix(r,textureLod(c,fract(u),0.).rgb,n);
+precision highp float;in vec2 p;out vec4 o;uniform sampler2D v,c,w,g;uniform mat3 h;uniform float q,s,e,m;uniform vec3 t;
+vec4 ch(vec2 p){if(p.x>1.)return vec4(0.);float y=texture(v,p).r;vec4 d=texture(w,p);d.xy-=.502;vec3 r=clamp(vec3(y+1.402*d.y,y-.3441*d.x-.7141*d.y,y+1.772*d.x),0.,1.);float a=clamp((d.z-.5)*1.3+.5,0.,1.);
+  vec2 u=(p*vec2(1280.,720.)/1.6-t.xy)/t.z/vec2(480.,720.);float n=s*smoothstep(.3,.7,d.w);r=mix(r,textureLod(c,fract(u),0.).rgb,n);
   vec3 w=h*vec3(p*vec2(1920.,1080.),1.);vec2 k=w.xy/w.z,e=min(k,1.-k)/max(fwidth(k),1e-6);float g=q*clamp(min(e.x,e.y)+.5,0.,1.);
   vec3 z=texture(c,k).rgb;vec2 b=min(k,1.-k)*vec2(480.,720.);z=mix(vec3(1.,.953,.722),z,smoothstep(9.,11.,min(b.x,b.y)));
   r=mix(r,z,g);a=max(a,g);return vec4(r*a,a);}
-// e = 카드가 부서진 뒤 지난 시간(초, 그 전엔 -1). 주먹 자리에서 노랑이 터져 화면을 덮고 → 캐릭터가 왼쪽으로 휙 빠지고 → 그 자리에서 고리가 열리며 상세 화면이 드러남
-void main(){if(e<0.){o=ch(p);if(m>0.){if(m>1.65&&m<3.1){if(p.x>.45)o=vec4(0.);else if(min(o.r,o.g)>.85&&o.b<.35)o.rgb=vec3(1.,.914,0.)*o.a;}   /* 영상에 남은 노란 원(장면 32~35)은 이쪽 노랑으로 */
+// e = 카드가 부서진 뒤 지난 시간(초, 그 전엔 -1). 주먹 자리에서 노랑이 터져 화면을 덮고(손이 쥐어지는 동안은 손 앞에서도 번쩍) → 캐릭터가 왼쪽으로 휙 빠지고 → 그 자리에서 고리가 열리며 상세 화면이 드러남
+// 빠지는 동안은 캐릭터를 반 크기로 한 번만 그려 두고(e = -2) 그걸 옆으로 번지게 함 — 내장 그래픽에서도 가볍게
+void main(){if(e<-1.5){o=ch(p);return;}if(e<0.){o=ch(p);if(m>0.){if(m>1.65&&m<3.1){if(p.x>.45)o=vec4(0.);else if(min(o.r,o.g)>.85&&o.b<.35)o.rgb=vec3(1.,.914,0.)*o.a;}   /* 영상에 남은 노란 원(장면 32~35)은 이쪽 노랑으로 */
     float d=length((p-vec2(.33,.5))*vec2(1.7778,1.)),w=fwidth(d);o+=vec4(mix(vec3(1.,.914,0.),vec3(1.,.98,.72),smoothstep(.09,0.,m-d)),1.)*smoothstep(w,-w,d-m)*(1.-o.a);}return;}
   float d=length((p-vec2(.664,.165))*vec2(1.7778,1.)),w=fwidth(d);
-  float R=1.7*(1.-pow(1.-clamp(e/.13,0.,1.),2.4)),k=clamp((e-.25)/.36,0.,1.),H=1.9*(1.-pow(1.-k,1.9))-.02;
+  float R=1.7*(1.-pow(1.-clamp(e/.13,0.,1.),2.4)),k=clamp((e-.35)/.36,0.,1.),H=1.9*(1.-pow(1.-k,1.9))-.02;
   float y=smoothstep(w,-w,d-R);vec3 Y=mix(vec3(1.,.914,.0),vec3(1.,.98,.72),smoothstep(.16,.0,R-d)*step(R,1.69));
   if(k>0.){float s1=smoothstep(-w,w,d-H),s2=smoothstep(-w,w,d-H*.8),s3=smoothstep(w*.5,-w*.5,abs(d-H*.66)-.006);y=max(s1,max(s2*.5,s3*.7)*(1.-k*k));Y=mix(vec3(1.,.77,.05),Y,s1);}
-  vec4 c=vec4(0.);float u=clamp((e-.16)/.15,0.,1.),X=1.12*u*u;
-  if(u<=0.)c=ch(p);else if(u<1.){float b=1.12*2.*u/.15*.013,j=fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5);for(int i=0;i<12;i++)c+=ch(p+vec2(X+b*((float(i)+j)/12.-.5),0.));c/=12.;}
+  vec4 c=vec4(0.);float u=clamp((e-.19)/.21,0.,1.),X=1.14*u*u*(.35+.65*u);
+  if(u<=0.)c=ch(p);else if(u<1.){float b=1.14*u*(.7+1.95*u)/.21*.012,j=fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5);for(int i=0;i<12;i++){float x=p.x+X+b*((float(i)+j)/12.-.5);if(x<1.)c+=texture(g,vec2(x,1.-p.y));}c/=12.;}
+  if(e<.17){vec2 q=(p-vec2(.75,.41))*vec2(1.7778,1.);float r=.72*(1.-pow(1.-clamp((e+.017)/.09,0.,1.),2.5)),f=length(q*vec2(1.,.95)),g=smoothstep(r,r*.7,f)*smoothstep(.16,.062,e);c=mix(c,vec4(mix(vec3(1.,.914,0.),vec3(1.,.97,.6),smoothstep(r*.7,0.,f)*smoothstep(.1,.02,e)),1.),g);}
   o=c+vec4(Y*y,y)*(1.-c.a);}`;
 /* 앞부분(장면 번호): pop = 눈 뒤에서 노랑이 번지기 시작, on = 다 덮여 라이브러리를 치우는 때.
    끝맺음 박자(초, 셰이더 안 숫자와 한 벌): at = 부서지는 장면, cut = 노랑이 다 덮여 상세 화면을 뒤에 까는 때, end = 고리가 다 빠짐 */
-const SMF={pop:23,on:33,at:67,cut:.13,end:.62};
+// 영상 한 장(위 그림·아래 투명도)을 밝기 / 색(U·V)·투명도·조각 자리로 나눠 담기
+const SMK=`#version 300 es
+precision highp float;in vec2 p;out vec4 o;uniform sampler2D v;uniform int z;
+void main(){float y=clamp(p.y,.001,.999)*.5;vec3 r=texture(v,vec2(p.x,y)).rgb;float l=dot(r,vec3(.299,.587,.114));if(z==0){o=vec4(l,0.,0.,1.);return;}
+  vec3 d=texture(v,vec2(p.x,y+.5)).rgb;o=vec4((r.b-l)/1.772+.502,(r.r-l)/1.402+.502,clamp((d.r-.115)/.72,0.,1.),clamp((d.b-d.r)/.13,0.,1.));}`;
+const SMF={pop:23,on:33,at:67,cut:.13,end:.72};
 const SMV={};
 /* 라이브러리에 들어와 쉬는 동안 영상·셰이더·첫 장면까지 다 준비해 둠(누르는 순간엔 할 일이 없게) */
 function smLoad(){sfxLoad();return SMV.p||=(async()=>{
@@ -2017,24 +2024,42 @@ function smLoad(){sfxLoad();return SMV.p||=(async()=>{
   const cv=document.createElement('canvas');cv.className='v';const gl=cv.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'high-performance'});if(!gl)throw Error('webgl2');
   const P=gl.createProgram();for(const [k,x] of [[gl.VERTEX_SHADER,'#version 300 es\nout vec2 p;void main(){vec2 a=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;p=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}'],[gl.FRAGMENT_SHADER,SMS]]){const S=gl.createShader(k);gl.shaderSource(S,x);gl.compileShader(S);gl.attachShader(P,S)}
   gl.linkProgram(P);if(!await new Promise(y=>glDone(gl,P,gl.getExtension('KHR_parallel_shader_compile'),y)))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
-  const U={};for(const n of ['v','c','h','q','s','t','e','m'])U[n]=gl.getUniformLocation(P,n);gl.uniform1i(U.v,0);gl.uniform1i(U.c,1);
-  const X=[0,1].map(i=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);for(const [a,b] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,i?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);return x});
+  const U={};for(const n of ['v','c','w','g','h','q','s','t','e','m'])U[n]=gl.getUniformLocation(P,n);gl.uniform1i(U.v,0);gl.uniform1i(U.c,1);gl.uniform1i(U.w,2);gl.uniform1i(U.g,5);
+  const tex=(u,min)=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,x);for(const [a,b] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,min||gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);return x};
+  tex(1,gl.LINEAR_MIPMAP_LINEAR);
   const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
-  // 화면이 크고 그래픽카드가 큰 영상을 가볍게 풀 수 있을 때만 2560, 아니면 1920
-  let big=innerWidth*devicePixelRatio>2000;if(big)try{const c=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/webm; codecs="vp09.00.51.08"',width:2560,height:2880,bitrate:4e7,framerate:60}});big=c.smooth&&c.powerEfficient}catch{big=false}
-  const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';const b=await (await fetch(`art/summon${big?'':'-s'}.webm?v=4`)).blob();
-  await new Promise((y,n)=>{v.oncanplaythrough=y;v.onerror=()=>n(Error('video'));v.src=URL.createObjectURL(b)});
-  cv.width=v.videoWidth;cv.height=v.videoHeight/2;gl.viewport(0,0,cv.width,cv.height);
-  cv.addEventListener('webglcontextlost',()=>{SMV.v=SMV.p=null},{once:true});
+  // 장면 94장을 그래픽카드에 미리 다 풀어 둠 → 트는 동안엔 영상을 풀 일이 없어 끊기지 않음. 한 장 = 밝기(제 크기) + 색·투명도·조각 자리(반 크기)
+  const K=gl.createProgram();for(const [k,x] of [[gl.VERTEX_SHADER,'#version 300 es\nout vec2 p;void main(){vec2 a=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;p=a;gl_Position=vec4(a*2.-1.,0.,1.);}'],[gl.FRAGMENT_SHADER,SMK]]){const S=gl.createShader(k);gl.shaderSource(S,x);gl.compileShader(S);gl.attachShader(K,S)}
+  gl.linkProgram(K);if(!await new Promise(y=>glDone(gl,K,gl.getExtension('KHR_parallel_shader_compile'),y)))throw Error(gl.getProgramInfoLog(K));gl.useProgram(K);gl.uniform1i(gl.getUniformLocation(K,'v'),3);const kz=gl.getUniformLocation(K,'z');
+  // 큰 화면 + 따로 달린 그래픽카드면 더 곱게, 내장 그래픽이나 메모리가 적은 컴퓨터는 조금 작게
+  const gi=gl.getExtension('WEBGL_debug_renderer_info'),gn=String(gl.getParameter(gi?gi.UNMASKED_RENDERER_WEBGL:gl.RENDERER)),dis=/NVIDIA|GeForce|Radeon.*RX|Arc/i.test(gn)&&(navigator.deviceMemory||8)>=8;
+  let big=dis&&innerWidth*devicePixelRatio>2000;if(big)try{const c=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/webm; codecs="vp09.00.51.08"',width:2560,height:2880,bitrate:4e7,framerate:60}});big=c.smooth&&c.powerEfficient}catch{big=false}
+  let W=big?2240:dis?1920:1600,H=W*9/16;
+  const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';const b=await (await fetch(`art/summon${big?'':'-s'}.webm?v=5`)).blob(),url=URL.createObjectURL(b);
+  await new Promise((y,n)=>{v.oncanplaythrough=y;v.onerror=()=>n(Error('video'));v.src=url});
+  cv.addEventListener('webglcontextlost',()=>{over=1;v.pause();SMV.v=SMV.p=null},{once:true});
+  const src=tex(3),fb=gl.createFramebuffer(),T=[];let over=0;
+  const put=f=>{if(T[f]||over)return;gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,src);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);gl.useProgram(K);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+    T[f]=[[W,H,gl.R8],[W/2,H/2,gl.RGBA8]].map(([w,h,k],z)=>{const x=tex(4);gl.texStorage2D(gl.TEXTURE_2D,1,k,w,h);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,x,0);gl.viewport(0,0,w,h);gl.uniform1i(kz,z);gl.drawArrays(gl.TRIANGLES,0,3);return x});
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(P);SMV.n=Math.max(SMV.n,f)};
+  cv.width=W;cv.height=H;SMV.n=-1;
   SMV.cover=c=>{gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D)};
-  SMV.up=f=>{const n=smAt(f),q=smQuad(n),i=n-35,z=.42+i*.035;gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);
+  SMV.up=f=>{let j=f;while(j>0&&!T[j])j--;if(!T[j])return;const n=SMX[f],q=smQuad(n),i=n-35,z=.42+i*.035;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[j][0]);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,T[j][1]);
     gl.uniform1f(U.q,q?1:0);if(q)gl.uniformMatrix3fv(U.h,false,quadInv(q));gl.uniform1f(U.s,i>=0?1:0);gl.uniform1f(U.m,f>SMF.pop&&f<SMF.on+4?2.1*((f-SMF.pop)/10)**2:0);gl.uniform3f(U.t,590-240*z+i*5,150-360*z,z)};
-  SMV.draw=e=>{gl.uniform1f(U.e,e);gl.drawArrays(gl.TRIANGLES,0,3)};
+  const gx=tex(5);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,960,540);
+  SMV.draw=e=>{if(e>.185&&e<.41){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,gx,0);gl.viewport(0,0,960,540);gl.uniform1f(U.e,-2);gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,gx);gl.viewport(0,0,cv.width,cv.height)}
+    gl.uniform1f(U.e,e);gl.drawArrays(gl.TRIANGLES,0,3)};
   SMV.clear=()=>{gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)};
   // 한 장 그리는 데 오래 걸리는 컴퓨터(그래픽카드를 못 쓰는 등)는 그림판을 반으로 줄여 끊기지 않는 쪽을 고름
-  SMV.cover(document.createElement('canvas'));const px=new Uint8Array(4),one=()=>{const t=performance.now();SMV.up(40);SMV.draw(.2);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};one();
-  if(Math.min(one(),one())>11){cv.width/=2;cv.height/=2;gl.viewport(0,0,cv.width,cv.height)}
-  SMV.clear();SMV.cv=cv;SMV.v=v})().catch(e=>{SMV.p=null;console.warn('[summon]',e)})}
+  put(0);SMV.cover(document.createElement('canvas'));const px=new Uint8Array(4),one=()=>{const t=performance.now();SMV.up(0);SMV.draw(.2);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};one();
+  if(Math.min(one(),one())>11){W=960;H=540;cv.width=W;cv.height=H;gl.viewport(0,0,W,H);T.length=0;SMV.n=-1}
+  SMV.clear();SMV.cv=cv;SMV.v=v;
+  // 천천히 틀면서 한 장씩 옮기고(그 사이 누르면 summon이 제 속도로 올림), 빠진 장면은 그 자리로 가서 채움
+  const at=t=>Math.min(SMN-1,Math.round(t*60)),rv=v.requestVideoFrameCallback?.bind(v);
+  await new Promise(y=>{const f=(_,i)=>{put(at(i?i.mediaTime:v.currentTime));if(!over&&!v.ended)rv?rv(f):requestAnimationFrame(f)};v.onended=y;rv?rv(f):requestAnimationFrame(f);v.playbackRate=SMV.on?1:.35;v.play().catch(y);setTimeout(y,2e4)});v.pause();
+  for(let f=0;f<SMN&&!over;f++)if(!T[f]){await new Promise(y=>{v.onseeked=()=>setTimeout(y,rv?20:60);v.currentTime=(f+.5)/60;setTimeout(y,1500)});put(f)}
+  if(!over){SMV.n=SMN-1;v.removeAttribute('src');v.load();URL.revokeObjectURL(url)}})().catch(e=>{SMV.p=null;console.warn('[summon]',e)})}
 /* 표지를 480x720 그림판에(표지가 없으면 글자). 가운데 카드에 손을 올리면 미리 만들어 둠 */
 function smCover(g){const k=g.id+g.updatedAt;return SMV.ck===k?SMV.cp:(SMV.ck=k,SMV.cp=smCover0(g))}
 async function smCover0(g){const c=document.createElement('canvas');c.width=480;c.height=720;const x=c.getContext('2d');let ok=0;
@@ -2043,27 +2068,26 @@ async function smCover0(g){const c=document.createElement('canvas');c.width=480;
   return c}
 /* 소환 소리 둘(2026-12-24 사용자가 준 영상의 같은 장면에서 따옴): start = 눈이 나오고 캐릭터가 튀어나올 때(.37초에 튀어나옴), break = 카드가 부서질 때.
    영상에 세 번 나오는 같은 장면을 겹쳐 셋에 똑같이 든 소리만 남겨서 노래·목소리는 빠져 있음 */
-const SFX={g:{start:.42,break:.48}};
+const SFX={g:{start:.27,break:.31}};
 function sfxLoad(){if(SFX.p)return;SFX.p=1;for(const k of ['start','break'])fetch(`art/sm-${k}.mp3?v=1`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b)).then(b=>SFX[k]=b).catch(()=>{SFX.p=0})}
 function sfx(k){if(!SFX[k])return;try{const ac=SFX.ac||=new AudioContext();ac.resume();const n=ac.createBufferSource(),v=ac.createGain();n.buffer=SFX[k];v.gain.value=SFX.g[k];n.connect(v).connect(ac.destination);n.start();
   return()=>{try{v.gain.setTargetAtTime(0,ac.currentTime,.04);n.stop(ac.currentTime+.25)}catch{}}}catch{}}   // 돌려주는 함수 = 건너뛸 때 스르르 끄기
 async function summon(id){const g=S.games[id];if(!g||document.querySelector('.sm'))return;
   if(still())return openView(id);if(!SMV.v){smLoad();return openView(id)}
-  const {v,cv}=SMV,o=document.createElement('div');let hush;o.className='sm wp';o.style.pointerEvents='auto';let over=0,fe=-1,op=0,last=0;
-  const end=()=>{if(over)return;over=1;removeEventListener('keydown',skip,true);if(!op)openView(id);cv.onclick=null;cv.remove();o.remove();v.pause();v.currentTime=0;SMV.clear?.()};
+  const {v,cv}=SMV,o=document.createElement('div');let hush,over=0,op=0,on=0,last=0,x=0,rung=0;o.className='sm wp';o.style.pointerEvents='auto';
+  const end=()=>{if(over)return;over=1;SMV.on=0;removeEventListener('keydown',skip,true);o.remove();cv.remove();if(!op)openView(id);SMV.clear?.()};
   const quit=()=>{if(!over)hush?.();end()};   // 사람이 건너뜀
   const skip=e=>{if(/^(Control|Shift|Alt|Meta)$/.test(e.key))return;e.preventDefault();e.stopPropagation();quit()};
-  // 끝맺음: 부서진 순간부터는 영상이 아니라 시계로 움직임. 잠깐 멈칫해도 건너뛰지 않게 한 번에 최대 .04초
-  const fin=t=>{if(over)return;if(!cv.isConnected)return end();fe+=Math.min(.04,Math.max(0,t-last)/1000);last=t;SMV.draw(fe);
-    if(!op&&fe>=SMF.cut){op=1;openView(id,'go');dlg.append(cv);cv.onclick=e=>{e.stopPropagation();quit()};o.remove()}
-    if(fe>=SMF.end)return end();requestAnimationFrame(fin)};
-  const burst=()=>{if(over||fe>=0)return;fe=0;hush=sfx('break');last=performance.now();requestAnimationFrame(fin)};
-  try{const cd=await smCover(g);if(document.querySelector('.sm'))return;SMV.cover(cd);SMV.clear();o.innerHTML=PBG;o.append(cv);document.body.append(o);
-    addEventListener('keydown',skip,true);o.onclick=quit;o.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
-    let rung=0;const hit=t=>{const f=Math.min(SMN-1,Math.round(t*60));if(!rung&&f>=2){rung=1;hush=sfx('start')}SMV.up(f);if(fe<0)SMV.draw(-1);if(f>=SMF.on)o.classList.add('on');if(f>=SMF.at)burst();return f<SMN-1};   // 화면에 새로 나온 장면만 올림
-    if(v.requestVideoFrameCallback){const f=(_,i)=>{if(!over&&hit(i.mediaTime))v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
-    else{const f=()=>{if(!over&&hit(v.currentTime))requestAnimationFrame(f)};requestAnimationFrame(f)}
-    v.onended=burst;setTimeout(()=>end(),4000);if(v.currentTime)v.currentTime=0;await v.play()}catch(e){if(over)return;console.warn('[summon]',e);end()}}
+  // 시계 하나로 끝까지: 화면이 새로 그려질 때마다 한 칸(60Hz면 딱 한 장). 잠깐 멈칫해도 건너뛰지 않게 한 번에 최대 .04초, 아직 못 푼 장면은 기다림
+  const tick=t=>{if(over)return;if(!cv.isConnected)return end();let d=last?Math.min(2.4,(t-last)*.06):0;last=t;const r=Math.round(d);if(r&&Math.abs(d-r)<.2)d=r;x=Math.min(x+d,SMV.n<SMN-1?Math.max(SMV.n,0):1e3);
+    const f=Math.min(SMN-1,Math.floor(x+.01)),e=(x-SMF.at)/60;if(!rung&&f>=2){rung=1;hush=sfx('start')}if(rung<2&&e>=0){rung=2;hush=sfx('break')}
+    SMV.up(f);SMV.draw(e<0?-1:e);if(!on&&f>=SMF.on){on=1;o.classList.add('on')}
+    if(!op&&e>=SMF.cut){op=1;o.classList.add('cut');dlg.querySelector('.pv.wait')?.classList.remove('wait')}
+    if(e>=SMF.end)return end();requestAnimationFrame(tick)};
+  try{const cd=await smCover(g);if(document.querySelector('.sm'))return;SMV.on=1;if(!v.paused)v.playbackRate=1;SMV.cover(cd);SMV.clear();o.innerHTML=PBG;o.append(cv);
+    openView(id,'go');dlg.querySelector('.pv').classList.add('wait');dlg.append(o);   // 상세 화면은 시작할 때 안 보이게 미리 만들어 둠(끝맺음 도중엔 만들 것이 없게)
+    addEventListener('keydown',skip,true);o.onclick=e=>{e.stopPropagation();quit()};o.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation()},{passive:false});
+    setTimeout(()=>end(),5000);requestAnimationFrame(tick)}catch(e){if(over)return;console.warn('[summon]',e);end()}}
 const PBG='<div class="pbg" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><i class="e"></i></div>';
 /* 표지를 12조각으로(가로 3·세로 4 칸의 모서리를 조금씩 어긋나게). x,y = 부서져 흩어진 자리(--u), r = 돌아간 만큼 */
 const PCS=(()=>{const J=[[0,0],[4,-3],[-5,4],[3,5],[-4,-4],[5,2]],pt=(c,r)=>{const j=J[(c*2+r*3)%6];return `${c*100/3+(c%3?j[0]:0)}% ${r*25+(r%4?j[1]:0)}%`};
@@ -2075,7 +2099,7 @@ function pvHtml(g,how){const t=g.titleKo||g.titleEn,go=how==='go',rk=tierL(g),st
   const facts=[ps.length?['플랫폼',`<div class="two">${ps.map(plat).join('')}</div>`]:0,hrs?['플레이',`<b>${hrs}</b>`]:0,end?['엔딩',`<b>${end}</b>`]:0,g.startDate?['시작',`<b>${esc(fmtRel(g.startDate))}</b>`]:0,g.releaseDate?['출시',`<b>${esc(fmtRel(g.releaseDate))}</b>`]:0].filter(Boolean);
   const star=c=>`<svg class="${c}" viewBox="0 0 78 7" aria-hidden="true">${Array.from({length:10},(_,i)=>`<path transform="translate(${3.5+i*7.8} 3.75)" d="M0-3.6 .87-1.13 3.42-1.11 1.4.46 2.12 2.91 0 1.45-2.12 2.91-1.4.46-3.42-1.11-.87-1.13z"/>`).join('')}</svg>`;
   const rv=g.reviewTitle||rev.replace(/^\s*(#+|>|-)\s*/gm,'').replace(/\*\*/g,'').replace(/\s+/g,' '),sc=[my!=null?['mm','내 점수',Math.round(my)]:0,g.score!=null?['','메타',Math.round(g.score)]:0,g.userScore!=null?['','유저',fmtUser(g.userScore)]:0].filter(Boolean);
-  return `<div class="pv${go?' go':''}" style="--d:${go?'.5s':'.12s'};--i:${go?'.26s':'.02s'};${mt}"><div class="in">
+  return `<div class="pv${go?' go':''}" style="--d:${go?'.6s':'.12s'};--i:${go?'.36s':'.02s'};${mt}"><div class="in">
     ${PBG}
     <div class="stg" tabindex="-1">
       <div class="pcv"><div class="ri"></div>${go?`<div class="fl" aria-hidden="true">${PCS.map(s=>`<div class="pcs" style="${s}">${thumb(g)}</div>`).join('')}</div>`:''}<div class="ch"><div class="fl"><div class="sh"></div><div class="cd">${thumb(g)}</div></div></div><div class="st"></div>${[[-8,16,2.6,.9],[106,46,1.9,2.1],[4,88,2.1,3],[94,92,2.8,1.5]].map(([l,p,s,w])=>`<u style="left:${l}%;top:${p}%;--s:${s};--w:${w}s"></u>`).join('')}</div>
