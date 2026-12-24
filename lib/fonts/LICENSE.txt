@@ -8,3 +8,7 @@ Rosario (Rosario-600.woff2, Rosario-600i.woff2)
 Copyright 2019 The Rosario Project Authors (https://github.com/Omnibus-Type/Rosario)
 Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
 Archivo-500i.woff2: same license and authors as ArchivoItalic.woff2 above.
+
+SairaStencil.woff2 (Saira Stencil One, 숫자·라틴 대문자만)
+Copyright 2016 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
