@@ -2827,9 +2827,9 @@ function t3Ef(g,isNew){const ymd=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'',cur=g.end
     <div class="eqg"><p>${isNew?'새 게임을 추가할까요?':'고친 내용을 저장할까요?'}</p><div><button type="submit"><b aria-hidden="true">✓</b>저장</button><button type="button" id="eCancel"><b aria-hidden="true">✕</b>취소</button></div></div><i id="eCancel2" hidden></i></form>`}
 /* 편집 창 캐릭터 영상: 한 번 받아 두고 창을 열 때마다 끼움. 못 받았거나 '움직임 줄이기'면 첫 장면 그림 */
 const FL={};
-function flLoad(){if(FL.p||still())return FL.p;return FL.p=fetch('art/float.webm').then(r=>r.ok?r.blob():Promise.reject()).then(b=>new Promise((ok,no)=>{const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.preload='auto';v.oncanplay=()=>{FL.v=v;ok(v)};v.onerror=no;v.src=URL.createObjectURL(b);v.load()})).catch(()=>{FL.p=null})}
+function flLoad(){if(FL.p||still())return FL.p;return FL.p=fetch('art/float.webm?v=2').then(r=>r.ok?r.blob():Promise.reject()).then(b=>new Promise((ok,no)=>{const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.preload='auto';v.oncanplay=()=>{FL.v=v;ok(v)};v.onerror=no;v.src=URL.createObjectURL(b);v.load()})).catch(()=>{FL.p=null})}
 function flShow(){const b=dlg.querySelector('.eqb');if(!b)return;const put=()=>{if(!b.isConnected||still())return false;const im=b.querySelector('img');b.append(FL.v);if(im){FL.v.style.animation='none';im.remove()}else FL.v.style.animation='';FL.v.play().catch(()=>{});return true};
-  if(FL.v&&put())return;const i=new Image();i.alt='';i.src='art/float.webp';b.append(i);flLoad()?.then(v=>v&&put())}
+  if(FL.v&&put())return;const i=new Image();i.alt='';i.src='art/float.webp?v=2';b.append(i);flLoad()?.then(v=>v&&put())}
 function openEdit(id){if(window.SITE_RO)return;
   const g=id?S.games[id]:norm({year:ui.year==='ALL'||!YEARS.includes(ui.year)?String(new Date().getFullYear()):ui.year,startDate:ui.year===String(new Date().getFullYear())?today():'',ending:'진행중',tier:'P'});   // 새 게임은 티어 '진행중'에서 시작
   editing={...g};
