@@ -621,36 +621,37 @@ html.calm{.rgs i{animation-play-state:paused}.crt i{display:none}}
 .finf i.w{font:900 calc(3*var(--v))/1 var(--sf);letter-spacing:-.04em;color:#e0201b}
 .fdn{position:absolute;z-index:5;right:calc(2.4*var(--v));bottom:calc(1.2*var(--v));border:0;background:none;color:var(--ink4);font:900 calc(3*var(--v))/1 Pretendard,sans-serif;cursor:pointer;padding:.2em .4em}.fdn.fbk{right:auto;bottom:auto;left:0;top:calc(.6*var(--v));font-size:calc(3.4*var(--v));text-shadow:0 0 .12em #fff,0 0 .3em #fff;transition:translate .2s}.fdn.fbk:is(:hover,:focus-visible){translate:-.12em 0}
 /* 라이브러리 2: 전체 게임(2026-12-24 사용자: 오른쪽에 치에, 왼쪽에 게임들을 깔끔하게). 캐릭터는 화면에 붙어 있고(sticky) 왼쪽 목록만 흘러감 */
-.grd{--v:min(1svh,.5625vw);--cw:calc(79.5*var(--v));--fs:max(13px,calc(1.4*var(--v)));--rf:NSR,Pretendard,sans-serif;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) var(--cw);min-height:100svh;background:#ffe900;--ink:#17101c;--line:#17101c40;--mute:#6a5a12}
+.grd{--v:min(1svh,.5625vw);--cw:calc(75.5*var(--v));--fs:max(13px,calc(1.4*var(--v)));--rf:NSR,Pretendard,sans-serif;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) var(--cw);min-height:100svh;background:#ffe900;--ink:#17101c;--line:#17101c40;--mute:#6a5a12}
 .gs{position:sticky;top:0;height:100svh;overflow:clip;overflow-clip-margin:0;z-index:0;pointer-events:none;margin-left:calc(-30*var(--v))}
 .gs i{position:absolute;right:calc(-18*var(--v));top:50%;width:calc(100*var(--v));height:calc(100*var(--v));margin-top:calc(-50*var(--v));border-radius:50%;background:#ffdb00}
-.gs img{position:absolute;left:calc(28.6*var(--v));top:0;height:100svh;width:auto;max-width:none;transition:transform .6s cubic-bezier(.16,.84,.24,1)}
+.gs img{position:absolute;left:calc(34.6*var(--v));top:0;height:100svh;width:auto;max-width:none;transition:transform .6s cubic-bezier(.16,.84,.24,1)}
 .grd.pre .gs img{transform:translateX(14%);transition:none}
 .gm{container-type:inline-size;position:relative;z-index:1;padding:calc(5.4*var(--v)) calc(2.6*var(--v)) calc(9*var(--v)) calc(5*var(--v))}
 .gm .lib-h{align-items:baseline;gap:calc(1.6*var(--v));margin-bottom:calc(1.6*var(--v))}
-.gm .lib-h h2{font:700 calc(8.4*var(--v))/1 var(--sf);letter-spacing:-.04em;transform:none}
-.gm .lib-h h2+span{font:500 calc(3.4*var(--v))/1 var(--hf);opacity:.55}
+.gm .lib-h h2{font:800 calc(6.6*var(--v))/1 var(--rf);letter-spacing:-.045em;transform:none}
+.gm .lib-h h2+span{font:700 calc(2.4*var(--v))/1 var(--rf)}
 .gm .lib-h .r{gap:18px;align-self:center}
 .gm input[type=search]{width:min(calc(20*var(--v)),30cqw);min-height:2.8em;padding:4px 2px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;color:var(--ink);font:700 var(--fs)/1.2 var(--rf)}
-.gm input::placeholder{color:#17101c99}.gm input[type=search]:focus{outline:0;border-bottom-width:3px;padding-bottom:3px}
+.gm input::placeholder{color:inherit;opacity:1}.gm input[type=search]:focus{outline:0;border-bottom-width:3px;padding-bottom:3px}
 .gm .btn.pri{min-height:2.8em;padding:0 1.2em;background:var(--ink);color:#ffe900;border:0;font:700 var(--fs)/1 var(--rf);white-space:nowrap}.gm .btn.pri::before{display:none}
 .gm .lib-f{gap:4px 1vw;margin-bottom:calc(3.4*var(--v));padding:7px 0;border-block:1px solid var(--ink)}
-.gm .years{gap:2px;padding:0;overflow:visible}
+.gm .years{gap:2px;padding:0;overflow:visible}.gm .years button small{font:inherit;opacity:1;color:inherit;margin-left:.4em}
 .gm .years button{min-height:2.5em;padding:.3em .9em;font:700 var(--fs)/1 var(--rf);font-style:normal;color:var(--ink)}.gm .years button::before{border:0;transform:skewX(-10deg)}
 .gm .years button:hover::before{background:#17101c14}.gm .years button[aria-pressed=true]{color:#ffe900}.gm .years button[aria-pressed=true]::before{background:var(--ink)}
 .gm .pfs{gap:2px;margin-right:auto}.gm .pfs button{padding:0 .65em;gap:.45em}.gm .pfs button :is(.sti,svg){width:1.25em;height:1.25em}.gm .pfs button{min-height:2.5em;background:none;color:var(--ink);font:700 var(--fs)/1 var(--rf)}.gm .pfs button:hover{background:#17101c14;color:var(--ink)}.gm .pfs button[aria-pressed=true],.gm .pfs button[aria-pressed=true]:hover{background:var(--ink);color:#ffe900}
 .lib .gm select{color:var(--ink);font:700 var(--fs)/1 var(--rf);min-height:2.5em;padding-block:0;max-width:9.5em}
 .gm :is(button,select):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.gm .empty{color:var(--ink);background:none;border:0;font-family:var(--rf)}.gm .empty :is(h2,p){color:inherit}.gm .empty h2{font:800 calc(2.6*var(--v))/1.4 var(--rf)}
+.gm .empty{color:var(--ink);background:none;border:0;font-family:var(--rf)}.gm .empty :is(h2,p){color:inherit}.gm .empty h2{font:700 calc(2.4*var(--v))/1.4 var(--rf)}
+/* 글자는 나눔스퀘어라운드 700 한 굵기·한 색으로(2026-12-24 사용자: 두껍고 얇은 게 섞여 난잡함). 제목 Library만 크게(800) */
 /* 표지 아래엔 제목과 내 점수만. 테두리는 첫 화면 카드와 같은 티어 색 얇은 금속(--m1~4) */
 .gl{--n:5;--gp:calc(2.5*var(--v));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:calc(3.6*var(--v)) var(--gp)}
 .gk{--w:calc((100cqw - (var(--n) - 1)*var(--gp))/var(--n));--u:calc(var(--w)/100);cursor:pointer;outline:0;min-width:0}
 .gk .cd{--ga:395deg;transition:translate .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s;box-shadow:0 0 0 calc(var(--u)*.3) #2a1a1a66,0 calc(var(--u)*2) calc(var(--u)*5) #3a140040}
 .gk:is(:hover,:focus-visible) .cd{translate:0 calc(var(--u)*-3.5);box-shadow:0 0 0 calc(var(--u)*.3) #2a1a1a66,0 calc(var(--u)*6) calc(var(--u)*11) #3a140066}
 .gk:focus-visible .cd{outline:3px solid var(--ink);outline-offset:3px}
-.gk .cp{display:flex;align-items:flex-start;gap:10px;margin-top:calc(1.3*var(--v))}
-.gk .tt{flex:1;min-width:0;padding-top:.12em;font:700 max(14px,calc(1.5*var(--v)))/1.4 var(--rf);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.gk .cp b{flex:none;font:700 max(22px,calc(2.9*var(--v)))/1 var(--sf);letter-spacing:-.03em}.gk .cp em{flex:none;font:700 max(12px,calc(1.1*var(--v)))/1.9 var(--rf);opacity:.6}
+.gk .cp{display:flex;align-items:flex-start;gap:10px;font:700 max(14px,calc(1.5*var(--v)))/1.4 var(--rf);letter-spacing:-.02em;margin-top:calc(1.3*var(--v))}
+.gk .tt{flex:1;min-width:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.gk .cp :is(b,em){flex:none;font:inherit}
 @media(max-width:1500px){.gl{--n:4}}
 @media(max-width:1099px){.grd{display:block}.gs{display:none}.gm{padding-right:calc(5*var(--v))}}
 html.calm{.gs img,.gk .cd{transition:none}.grd.pre .gs img{transform:none}}
@@ -1544,7 +1545,7 @@ function vLib(){
   :!arr.length?`<div class="empty"><h2>이 조건에 맞는 기록이 없어요</h2><p class="note">다른 연도나 필터를 골라 보세요.</p></div>`
   :`<div class="gl">${arr.map(gCard).join('')}</div>`}`}
 const vList=()=>vHero();
-const vLibs=()=>`<section class="lib" id="lib">${vFan()}<div class="grd pre" id="grd"><div class="gm" id="gm">${vLib()}</div><div class="gs" aria-hidden="true"><i></i><img src="art/p4-chie.webp" alt=""></div></div></section>`;
+const vLibs=()=>`<section class="lib" id="lib">${vFan()}<div class="grd pre" id="grd"><div class="gm" id="gm">${vLib()}</div><div class="gs" aria-hidden="true"><i></i><img src="art/p4-chie.webp?v=2" alt=""></div></div></section>`;
 
 function vTier(){
   const arr=inYear(ui.year);
