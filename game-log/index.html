@@ -754,8 +754,21 @@ html.calm{.fan.pre .pp{transform:none;opacity:1}.fan.pre .ln{clip-path:none}.gh,
 /* 게임 문서(2026-12-24 사용자): 전체 게임 화면에서 누르면 왼쪽에 캐릭터, 오른쪽에 정보가 문서처럼 좌라락. 첫 화면의 소환·골드 상세와는 따로.
    글자는 전체 화면과 같이 NSR 700 한 굵기, 제목만 800 */
 .pv.dc{--ink:#17101c;--line:#17101c30;--mute:#17101c;--card:#17101c12;--bg:#fffdf3;--red:#17101c;--d:.1s;color:var(--ink)}
-.dc .in{background:#ffe900}
-.dc .dci{left:calc(-19*var(--u));top:calc(7*var(--u));width:calc(84*var(--u));height:calc(84*var(--u));border-radius:50%;background:#ffdb00;pointer-events:none}
+.dc .in{background:#ffe900}.dc>.orb{display:none}.dc.ent>.orb{display:block}
+/* 도는 원판(2026-12-24 사용자가 게임 메뉴 영상을 줌: 고리 테두리에 글자가 돌고, 안에 하늘 띠). 글자는 그 게임 이름, 하늘은 art/p4-sky.webp(만든 코드 characters/marie/sky.py) */
+.dc .dci{left:calc(-8*var(--u));top:calc(20*var(--u));width:calc(76*var(--u));height:calc(76*var(--u));pointer-events:none}.dc .dci>*{position:absolute}
+.dc .dk{inset:0;border-radius:50%;background:#ffda00}.dc .dk+.dk{inset:calc(2*var(--u));background:#f6ab00}
+.dc .dcr{inset:0;width:100%;height:100%;overflow:visible;animation:dcSpin 90s linear infinite;will-change:transform}.dcr text{font:700 92px Newsreader,"Noto Serif KR",serif;fill:#ffd21f}@keyframes dcSpin{to{transform:rotate(-360deg)}}
+.dc .dcn{inset:calc(9.6*var(--u));border-radius:50%;background:#ffe21a;box-shadow:0 0 0 calc(.5*var(--u)) #fff3a0;overflow:hidden}
+.dc .sky{position:absolute;left:-15%;top:47%;width:130%;height:31%;rotate:-21deg;overflow:hidden}.dc .sky i{position:absolute;left:0;top:0;height:100%;width:300%;background:url(art/p4-sky.webp) 0 0/33.3333% 100%;animation:dcSky 70s linear infinite;will-change:transform}@keyframes dcSky{to{transform:translateX(-33.3333%)}}
+/* 바람에 날리는 꽃잎: 자리·박자는 --x --y --t --w */
+.dc .ptl{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(1.5*var(--u));height:calc(.8*var(--u));border-radius:100% 0;background:var(--c,#fff36b);pointer-events:none;opacity:0;animation:dcPtl var(--t) var(--w) linear infinite}
+@keyframes dcPtl{0%{opacity:0;transform:none}8%{opacity:1}34%{transform:translate(calc(-13*var(--u)),calc(9*var(--u))) rotate(210deg) scaleY(.4)}66%{transform:translate(calc(-29*var(--u)),calc(12*var(--u))) rotate(400deg)}90%{opacity:1}100%{opacity:0;transform:translate(calc(-46*var(--u)),calc(25*var(--u))) rotate(690deg) scaleY(.5)}}
+/* 여는 장면(.ent, 약 .5초): 누른 자리에서 고리가 퍼지며 이 화면이 드러나고 → 원판이 겹겹이 커지고 → 마리는 그림자로 섰다가 빗금으로 색이 참(셰이더 fl) */
+.pv.dc.ent{animation:none}.ent>.in{animation:dcOpen .44s .05s cubic-bezier(.55,0,.75,.55) both}@keyframes dcOpen{from{clip-path:circle(0 at var(--ox) var(--oy))}to{clip-path:circle(125vmax at var(--ox) var(--oy))}}
+.ent>.orb{position:absolute;left:var(--ox);top:var(--oy);width:250vmax;height:250vmax;margin:-125vmax;border-radius:50%;pointer-events:none;border:solid #ffb000;border-width:13vmax;animation:dcOrb .44s cubic-bezier(.55,0,.75,.55) both}.ent>.orb+.orb{border-color:#fff27a;border-width:7vmax;animation-delay:.05s;animation-duration:.47s}@keyframes dcOrb{from{transform:scale(0)}to{transform:scale(1.22)}}
+.ent .dci>*{animation:dcDsk .5s calc(.2s + var(--q)*.055s) cubic-bezier(.2,1.25,.4,1) both}.ent .dci>.dcr{animation:dcDsk .55s .3s cubic-bezier(.2,1.25,.4,1) both,dcSpin 90s .85s linear infinite}@keyframes dcDsk{from{transform:scale(0) rotate(50deg)}}
+.ent .dcs .r{animation-delay:calc(.34s + var(--k,0)*.05s)}
 .dc .dcw{left:calc(21*var(--u));top:calc(2.5*var(--u));height:calc(95*var(--u));width:auto;max-width:none;pointer-events:none;animation:dcW .5s cubic-bezier(.16,.84,.24,1) both}@keyframes dcW{from{opacity:0;transform:translateX(-30%)}}
 /* 상자·표 없이 노란 바탕 위에 글로(2026-12-24 사용자: 문서 UI는 딱딱함, 정보 위주로 꼼꼼히). 표지는 기울여 두고 글이 옆으로 흘러감 */
 .dcs{left:calc(68*var(--u));top:calc(50% - 50vh);width:calc(98*var(--u));height:100vh;box-sizing:border-box;padding:calc(9*var(--u)) calc(3*var(--u)) calc(9*var(--u)) calc(2*var(--u));display:flex;overflow:hidden auto;overscroll-behavior:contain;outline:0;font:700 calc(2.12*var(--u))/1.86 var(--hf);letter-spacing:-.012em;-webkit-mask:linear-gradient(#0000 calc(2*var(--u)),#000 calc(8*var(--u)) calc(100% - 13*var(--u)),#0000 calc(100% - 6*var(--u)));mask:linear-gradient(#0000 calc(2*var(--u)),#000 calc(8*var(--u)) calc(100% - 13*var(--u)),#0000 calc(100% - 6*var(--u)))}
@@ -772,13 +785,15 @@ html.calm{.fan.pre .pp{transform:none;opacity:1}.fan.pre .ln{clip-path:none}.gh,
 /* 재미 요소(2026-12-24 사용자): 마리가 파란 펜으로 남긴 한마디(.say)·점수 동그라미(.ink), 표지에 찍는 도장(.stp2). 마리를 누르면 폴짝 뛰고 딴소리를 함 */
 @font-face{font-family:'NPen';src:url(../lib/fonts/NanumPen.woff2) format('woff2');font-display:block}
 .dc .mkz{left:calc(21*var(--u));top:calc(3*var(--u));width:calc(33*var(--u));height:calc(93*var(--u));padding:0;border:0;background:none;cursor:pointer;outline-offset:-4px;-webkit-tap-highlight-color:transparent}
-.dc .dcw.hop{animation:dcHop .46s cubic-bezier(.3,.7,.3,1)}@keyframes dcHop{0%{transform:none}14%{transform:translateY(1%) scale(1.012,.985)}46%{transform:translateY(-2.2%) rotate(-1.1deg)}78%{transform:translateY(0) scale(1.01,.988)}100%{transform:none}}.dc .dcw{transform-origin:50% 100%}
+.dc :is(.dcw,.dcl).hop{animation:dcHop .46s cubic-bezier(.3,.7,.3,1)}@keyframes dcHop{0%{transform:none}14%{transform:translateY(1%) scale(1.012,.985)}46%{transform:translateY(-2.2%) rotate(-1.1deg)}78%{transform:translateY(0) scale(1.01,.988)}100%{transform:none}}.dc :is(.dcw,.dcl){transform-origin:50% 100%}
 .dc .say{left:calc(1.5*var(--u));top:calc(9*var(--u));width:calc(31*var(--u));margin:0;color:#1746b0;font:400 calc(5.7*var(--u))/1.05 'NPen',var(--hf);letter-spacing:-.01em;text-align:center;word-break:keep-all;text-wrap:balance;rotate:-7deg;pointer-events:none}
 .dc .say span{white-space:nowrap}.dc .say i{font-style:normal;animation:dcPen .09s calc(var(--w,.45s) + var(--n)*.032s) both}@keyframes dcPen{from{opacity:0}}
 .dcs .ink{position:relative;display:inline-block}.dcs .ink{margin:0 .12em}.dcs .ink svg{position:absolute;left:-13%;top:-7%;width:126%;height:112%;overflow:visible;fill:none;stroke:#1746b0;stroke-width:2.6;stroke-linecap:round;pointer-events:none}.dcs .ink path{stroke-dasharray:1.01;animation:dcInk .5s .95s cubic-bezier(.5,.1,.3,1) both}@keyframes dcInk{from{stroke-dashoffset:1.01;opacity:0}8%{opacity:1}to{stroke-dashoffset:0}}
 .dcs .cv{overflow:visible}.dcs .cv .thumb{border-radius:calc(1.2*var(--u))}
 .dcs .stp2{position:absolute;left:calc(-2.8*var(--u));bottom:calc(-3*var(--u));width:calc(12.4*var(--u));height:calc(12.4*var(--u));border-radius:50%;display:grid;place-items:center;text-align:center;background:#c8202c;color:#ffe900;font:800 calc(2.5*var(--u))/1.12 var(--hf);letter-spacing:-.03em;rotate:-17deg;animation:dcStp .26s .62s cubic-bezier(.5,0,.9,.6) both}.dcs .stp2:before{content:"";position:absolute;inset:7%;border-radius:50%;border:max(1px,calc(.24*var(--u))) solid #ffe900}
 @keyframes dcStp{from{opacity:0;transform:scale(2.1)}60%{opacity:1}to{transform:none}}
+/* 살아 움직이는 마리(실험): 같은 그림을 WebGL로 그려 그림 위에 겹침(둘레 3.8u 여유). 그려지기 시작하면 멈춘 그림은 숨김 */
+.dc .dcl{left:calc(17.2*var(--u));top:calc(-1.3*var(--u));height:calc(102.6*var(--u));width:calc(40.985*var(--u));pointer-events:none;animation:dcW .46s cubic-bezier(.16,.84,.24,1) both}.ent :is(.dcl,.dcw){animation:dcM .42s .16s cubic-bezier(.12,.8,.25,1) both}@keyframes dcM{from{transform:translateX(-46%) rotate(-3deg)}}.dc .dcl~.dcw{visibility:hidden}
 /* 한 덩이씩 좌라락. 늦게 도착한 소개(.late)는 기다리지 않고 바로 */
 .dcs p{text-wrap:pretty}#dcA.late .r{animation-delay:0s!important}
 .dcs .r{animation:dcR .36s calc(.1s + var(--k,0)*.05s) cubic-bezier(.15,.85,.25,1) both}@keyframes dcR{from{opacity:0;transform:translateY(calc(2.4*var(--u)))}}
@@ -1534,7 +1549,7 @@ function fanZz(){const f=$('#fan');if(!f||still()||document.querySelector('.wp')
 /* 화면에 들어오면 그림과 시계판이 자리를 잡음. TV·화면 넘김이 덮고 있는 동안은 기다림(TV는 확 빨려드는 순간 tvLib가 부름) */
 function fanMeet(f=$('#fan')){if(!f?.isConnected||!f.classList.contains('pre')||!FAN.see)return;if(document.querySelector('.wp'))return setTimeout(fanMeet,120,f);f.classList.remove('pre')}
 /* 전체 게임 화면이 보이기 시작하면 캐릭터가 오른쪽에서 미끄러져 들어옴 */
-function grdInit(){const d=$('#grd');if(!d||d===grdInit.d)return;grdInit.d=d;new Image().src='art/p4-marie.webp';setTimeout(aboutFill,8000);grdInit.io?.disconnect();grdInit.io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)d.classList.add('pre');else if(innerHeight-e.boundingClientRect.top>innerHeight*.45)d.classList.remove('pre')},{threshold:[0,.05,.1,.2,.3,.4,.5]});grdInit.io.observe(d)}
+function grdInit(){const d=$('#grd');if(!d||d===grdInit.d)return;grdInit.d=d;for(const n of ['p4-marie','p4-sky'])new Image().src=`art/${n}.webp`;setTimeout(aboutFill,8000);setTimeout(mlLoad,1500);grdInit.io?.disconnect();grdInit.io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)d.classList.add('pre');else if(innerHeight-e.boundingClientRect.top>innerHeight*.45)d.classList.remove('pre')},{threshold:[0,.05,.1,.2,.3,.4,.5]});grdInit.io.observe(d)}
 function fanInit(){grdInit();const f=$('#fan');if(!f||f===FAN.f)return fanDraw();FAN.f=f;FAN.hold=FAN.t0=FAN.off=0;FAN.u=REST;fanDraw();
   FAN.io?.disconnect();FAN.io=new IntersectionObserver(([e])=>{FAN.see=e.intersectionRatio>.5;fanRun();if(!e.isIntersecting)f.classList.add('pre');else fanMeet(f)},{threshold:[0,.5,1]});FAN.io.observe(f);
   if(!still())setTimeout(smLoad,1200);
@@ -2171,6 +2186,60 @@ function pvHtml(g,how){const t=g.titleKo||g.titleEn,go=how==='go',rk=tierL(g),st
     </div>
     <div class="pft"><button type="button" class="ed" id="mEdit">편집</button><button type="button" class="ed" id="mMerge">다른 기록과 합치기</button><button type="button" class="danger" id="mDel">삭제</button></div>
     <button type="button" class="xbtn" id="mClose" aria-label="닫기">✕</button></div></div>`}
+/* 살아 움직이는 마리(2026-12-24 사용자: 애니메이션을 실험으로). 그림 한 장(art/p4-marie.webp)을 자리마다 조금씩 밀어서 숨·머리·머리카락·치마·가방을 움직이고,
+   눈은 살색 조각(p4-marie-lid.webp, 만든 코드 characters/marie/lid.py)으로 덮어 깜빡임. 좌표는 그림 높이를 1로 본 값(가로 0~.3514). 새로 그린 장면은 없음 */
+const MLS=`#version 300 es
+precision highp float;in vec2 q;out vec4 o;uniform sampler2D im,ld;uniform float br,sw,hd,hr,sk,bg,bl;uniform vec2 ey;uniform float px,fl;
+const float A=874./2487.;
+float g(vec2 p,vec2 c,vec2 r){p=(p-c)/r;return exp(-dot(p,p));}
+vec2 rot(vec2 p,vec2 c,float a){p-=c;return c+vec2(p.x+a*p.y,p.y-a*p.x);}
+vec2 warp(vec2 p){
+  p.x-=sw*pow(max(0.,1.-p.y),1.6);
+  float up=smoothstep(.40,.17,p.y);p.y+=br*.0026*up;p.x+=(p.x-.19)*-.011*br*g(p,vec2(.19,.235),vec2(.12,.05));
+  p=mix(p,rot(p,vec2(.205,.152),hd),smoothstep(.172,.118,p.y));
+  p.x-=hr*(g(p,vec2(.241,.108),vec2(.016,.022))+.9*g(p,vec2(.16,.138),vec2(.014,.024)));
+  float s=smoothstep(.40,.505,p.y)*(1.-smoothstep(.512,.55,p.y))*smoothstep(.265,.22,p.x);p.x-=sk*s*(.8+.45*sin(p.x*62.+sk*160.));p.y+=abs(sk)*.35*s;
+  float b=g(p,vec2(.292,.475),vec2(.062,.085));p=mix(p,rot(p,vec2(.25,.27),bg),b);
+  return p;}
+// 눈: 위 꺼풀 선이 내려오며 살색으로 덮음. c=왼끝, d=오른끝, u·n=위·아래로 볼록한 만큼(그림 픽셀)
+void lid(inout vec4 c,vec2 z,vec2 a,vec2 d,float u,float n,vec4 L){float s=(z.x-a.x)/(d.x-a.x);if(s<-.12||s>1.12||bl<.02)return;float k=clamp(s,0.,1.),m=4.*k*(1.-k),e=mix(a.y,d.y,s),y=mix(e-u*m,e+n*.5*m,bl),v=smoothstep(-.8,.8,y-z.y);
+  v=max(v,smoothstep(.72,.96,bl));c.rgb=mix(c.rgb,L.rgb*c.a,v*L.a);float w=mix(1.1,2.3,m)*smoothstep(-.1,.06,s)*smoothstep(1.1,.94,s);c.rgb=mix(c.rgb,vec3(.09,.055,.07)*c.a,smoothstep(w+.8,w-.5,abs(z.y-y))*smoothstep(.0,.16,bl)*max(L.a,.0));}
+vec4 at(vec2 h){vec2 p=warp(h),z=p*2487.;
+  z-=ey*(1.-smoothstep(.55,1.,length((z-vec2(520.,239.))/vec2(22.,20.))))+ey*.7*(1.-smoothstep(.5,1.,length((z-vec2(420.,279.))/vec2(17.,14.))));
+  vec2 t=z/vec2(874.,2487.);if(t.x<0.||t.y<0.||t.x>1.||t.y>1.)return vec4(0.);vec4 c=texture(im,t,-1.);
+  vec2 l=(p*2487.-vec2(390.,200.))/vec2(170.,110.);if(l.x>0.&&l.y>0.&&l.x<1.&&l.y<1.){vec4 L=texture(ld,l);L.rgb/=max(L.a,.004);vec2 y=p*2487.;if(y.x>465.)lid(c,y,vec2(492.,236.),vec2(539.,226.),14.,28.,L);else lid(c,y,vec2(400.,271.),vec2(438.,277.),0.,17.,L);}
+  return c;}
+void main(){vec2 h=vec2(q.x*(A+.08)-.04,q.y*1.08-.04);float e=px*.25;o=(at(h+vec2(-e,-e*.6))+at(h+vec2(e*.6,-e))+at(h+vec2(e,e*.6))+at(h+vec2(-e*.6,e)))*.25;
+  float w=smoothstep(-.012,.012,fl-(h.y+h.x*1.1));o.rgb=mix(vec3(.855,.655,.0)*o.a,o.rgb,w);}`;
+const ML={sl:0,x:0,y:0,on:0,hit:0,bk:0};
+function mlLoad(){if(ML.p||still())return;ML.p=(async()=>{const c=document.createElement('canvas'),gl=c.getContext('webgl2',{alpha:true,antialias:false,depth:false,powerPreference:'low-power'});if(!gl)throw Error('webgl2');
+  c.className='dcl';c.setAttribute('aria-hidden','true');const im=await Promise.all(['p4-marie','p4-marie-lid'].map(async n=>{const i=new Image();i.src=`art/${n}.webp`;await i.decode();return i}));
+  const P=gl.createProgram();for(const [k,x] of [[gl.VERTEX_SHADER,'#version 300 es\nout vec2 q;void main(){vec2 a=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;q=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}'],[gl.FRAGMENT_SHADER,MLS]]){const S=gl.createShader(k);gl.shaderSource(S,x);gl.compileShader(S);gl.attachShader(P,S)}
+  gl.linkProgram(P);if(!await new Promise(y=>glDone(gl,P,gl.getExtension('KHR_parallel_shader_compile'),y)))throw Error(gl.getProgramInfoLog(P)||'link');gl.useProgram(P);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);im.forEach((i,n)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);
+    for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)});
+  const U={};for(const k of ['im','ld','br','sw','hd','hr','sk','bg','bl','ey','px','fl'])U[k]=gl.getUniformLocation(P,k);gl.uniform1i(U.im,0);gl.uniform1i(U.ld,1);
+  c.addEventListener('webglcontextlost',()=>{c.remove();ML.p=ML.c=null},{once:true});ML.gl=gl;ML.U=U;ML.c=c;mlShow()})().catch(e=>{ML.bad=1;console.warn('[마리]',e)})}
+addEventListener('pointerdown',e=>{ML.cx=e.clientX;ML.cy=e.clientY},{capture:true,passive:true});
+addEventListener('pointermove',e=>{ML.x=e.clientX;ML.y=e.clientY;ML.mv=1},{passive:true});
+/* 용수철: 값 v가 목표 t를 따라감(k 세기, d 멈춤) */
+const mlSp=(s,t,k,d,dt)=>{s.w=(s.w||0)+((t-(s.v||0))*k-(s.w||0)*d)*dt;s.v=(s.v||0)+s.w*dt;return s.v};
+function mlShow(){const w=dlg.querySelector('.dc .dcw');if(!w||!dlg.open||still())return;if(!ML.c)return mlLoad();if(w.previousElementSibling!==ML.c)w.before(ML.c);
+  const c=ML.c,k=Math.min(2,devicePixelRatio||1)*(ML.q||1),H=Math.min(2400,Math.round(c.offsetHeight*k)),W=Math.round(H*(874/2487+.08)/1.08);if(H&&c.height!==H){c.width=W;c.height=H}
+  if(ML.go){ML.go=0;ML.f0=performance.now()+330}if(ML.on)return;ML.on=1;ML.t0=0;ML.nx=performance.now()+1500;const S=ML.S={hd:{},hr:{},sk:{},bg:{},ex:{},ey:{}};
+  const f=t=>{if(!c.isConnected||!dlg.open||ML.c!==c){ML.on=0;return}requestAnimationFrame(f);const T=t/1000;
+    // 느린 컴퓨터는 해상도를 두 번까지 낮춤
+    if(ML.t0&&T-ML.t0>.036&&T-ML.t0<.4){if(++ML.sl>45&&(ML.q||1)>.4){ML.q=(ML.q||1)*.7;ML.sl=0;mlShow()}}else if(ML.sl>0)ML.sl-=.5;
+    const dt=Math.min(.034,ML.t0?T-ML.t0:.016);ML.t0=T;
+    const gl=ML.gl,U=ML.U,b=c.getBoundingClientRect(),dx=ML.mv?Math.max(-1,Math.min(1,(ML.x-b.left-b.width*.56)/(innerWidth*.45))):0,dy=ML.mv?Math.max(-1,Math.min(1,(ML.y-b.top-b.height*.12)/(innerHeight*.6))):0;
+    const gu=.65+.35*Math.sin(T*.41),br=Math.sin(T*1.75)*.5+.5,sw=.0032*Math.sin(T*.72)+.0014*Math.sin(T*1.31);
+    if(ML.hit){ML.hit=0;S.hr.w=(S.hr.w||0)+.11;S.sk.w=(S.sk.w||0)+.15;S.bg.w=(S.bg.w||0)-.85;S.hd.w=(S.hd.w||0)-.28;ML.bk=t-20}
+    const hd=mlSp(S.hd,dx*.03+.008*Math.sin(T*.93+1),46,9,dt);
+    const hr=mlSp(S.hr,-S.hd.w*.05+.0024*gu*Math.sin(T*2.3)+.0008*Math.sin(T*5.1),120,6,dt),sk=mlSp(S.sk,.0036*gu*Math.sin(T*1.9+.6)+.0008*Math.sin(T*4.3),95,5,dt),bg=mlSp(S.bg,.013*gu*Math.sin(T*.95-.9),60,4,dt),ex=mlSp(S.ex,dx*3.4,190,24,dt),ey=mlSp(S.ey,dy*2,190,24,dt);
+    if(t>ML.nx){ML.bk=t;ML.nx=t+(Math.random()<.18?260:2200+Math.random()*3600)}
+    const a=(t-ML.bk)/1000,bl=a<0||a>.24?0:a<.075?a/.075:a<.115?1:1-(a-.115)/.125;
+    gl.viewport(0,0,c.width,c.height);gl.uniform1f(U.br,br);gl.uniform1f(U.sw,sw);gl.uniform1f(U.hd,hd);gl.uniform1f(U.hr,hr);gl.uniform1f(U.sk,sk);gl.uniform1f(U.bg,bg);gl.uniform1f(U.bl,ML.fz??bl);gl.uniform2f(U.ey,ex,ey);gl.uniform1f(U.px,1.08/c.height);gl.uniform1f(U.fl,ML.f0?Math.max(-.1,(t-ML.f0)/300*1.6-.1):2);gl.drawArrays(gl.TRIANGLES,0,3)};requestAnimationFrame(f)}
+addEventListener('resize',()=>{if(ML.on)mlShow()});
 /* 전체 게임 화면에서 연 게임 정보: 왼쪽 캐릭터(art/p4-marie.webp), 오른쪽은 상자·표 없이 글로 설명. 아는 것만 문장으로 만들고 모르는 건 안 적음 */
 const dayKo=d=>{const m=/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(d||'');return m?m[1]+'년'+(m[2]?` ${+m[2]}월`:'')+(m[3]?` ${+m[3]}일`:''):''};
 const hl=t=>`<b>${esc(t)}</b>`,ls=a=>(a||[]).map(esc).join(', ');
@@ -2191,7 +2260,7 @@ function marieSay(g,hop){const b=dlg.querySelector('.say');if(!b)return;if(SAY.i
   let t;if(hop&&++SAY.n%6===0)t=['그만 눌러.|간지러워.','왜 자꾸 눌러?|할 말 없어.'][SAY.n/6%2|0];
   else{if(!SAY.bag?.length)SAY.bag=marieSays(g).sort(()=>Math.random()-.5);t=SAY.bag.pop();if(t===SAY.last&&SAY.bag.length)t=SAY.bag.pop();if(t===SAY.last&&hop)t='…뭘 봐.'}
   SAY.last=t;let n=0;b.setAttribute('aria-label',t.replace('|',' '));b.style.setProperty('--w',hop?'.08s':'.45s');b.innerHTML=t.split('|').map(l=>`<span>${[...l].map(c=>c===' '?' ':`<i style="--n:${n++}">${esc(c)}</i>`).join('')}</span>`).join('<br>');
-  if(hop&&!still()){const m=dlg.querySelector('.dcw');m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')}}
+  if(hop&&!still()){ML.hit=1;const m=dlg.querySelector('.dcl')||dlg.querySelector('.dcw');m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')}}
 const dcStamp=g=>{const t=trAll(g)?'완전<br>정복':g.ending==='O'?'엔딩<br>봤음':g.ending==='진행중'&&!(g.releaseDate>today())?'하는<br>중':g.ending==='드랍'?'그만<br>둠':'';return t?`<span class="stp2" aria-hidden="true">${t}</span>`:''};
 function dcAbout(g){const a=g.ext.about&&g.ext.about.k===aboutKey(g)?g.ext.about:{},o=[],day=dayKo(g.releaseDate),soon=g.releaseDate>today(),se=(a.series?.[0]||'').replace(/ ?시리즈$/,'');
   if(day)o.push(`${hl(day)}에 ${soon?'나올':'나온'} ${se?`‘${esc(se)}’ 시리즈 `:''}게임이에요.`);else if(se)o.push(`‘${esc(se)}’ 시리즈 게임이에요.`);
@@ -2199,7 +2268,7 @@ function dcAbout(g){const a=g.ext.about&&g.ext.about.k===aboutKey(g)?g.ext.about
   if(a.genres?.length)o.push(`장르는 ${hl(a.genres.join(', '))} 쪽이에요.`);
   if(a.plats?.length)o.push(`${ls(a.plats)}에서 할 수 있어요.`);
   const who=[a.directors?.length?'감독 '+ls(a.directors):'',a.composers?.length?'작곡가 '+ls(a.composers):''].filter(Boolean);if(who.length)o.push(`만든 사람으로는 ${who.join(', ')} 등이 있어요.`);
-  return `${a.intro?`<p class="r" style="--k:2">${esc(a.intro)} ${safeUrl(a.src)?`<a href="${esc(a.src)}" target="_blank" rel="noopener noreferrer">${a.tr?'영어 위키백과 번역':'위키백과'}</a>`:''}</p>`:''}${o.length?`<p class="r" style="--k:3">${o.join(' ')}</p>`:''}`}
+  return `${a.intro?`<p class="r" style="--k:2">${esc(a.intro)}</p>`:''}${o.length?`<p class="r" style="--k:3">${o.join(' ')}</p>`:''}`}
 function dcMine(g){const hr=h=>h<1?'1시간 미만':Math.floor(h)+'시간',has=h=>h!=null&&h!=='',ps=g.plays.filter(p=>p.label),on=g.ending==='진행중',o=[],day=dayKo(g.startDate),hs=ps.filter(p=>has(p.hours)),tot=g.playtime;
   const where=ps.map(p=>esc(p.label)).join(', '),st=day?`${hl(day)}에 시작해 `:'';
   if(has(tot))o.push(hs.length>1?`${st}${hs.map(p=>`${esc(p.label)}에서 ${hr(+p.hours)}`).join(', ')}, 모두 ${hl(hr(tot))} 했어요.`:`${st}${where?where+'에서 ':''}${hl(hr(tot))} 했어요.`);
@@ -2213,8 +2282,11 @@ function dcMine(g){const hr=h=>h<1?'1시간 미만':Math.floor(h)+'시간',has=h
   return o.length?`<p class="r" style="--k:4">${o.join(' ')}</p>`:''}
 function dcTro(L,st){if(!(st?.total>0))return st?`${L.what}가 없는 게임이에요.`:'';const all=st.done>=st.total,k=Object.entries(TRO).filter(([k])=>st.kinds?.[k]>0).map(([k,n])=>`${n} ${+st.kinds[k]}개`);
   return `${L.what}는 ${hl(all?`${+st.total}개를 모두`:`${+st.total}개 가운데 ${+st.done}개`)} 모았어요${all?'':`(${Math.floor(st.done/st.total*100)}%)`}.${k.length?` 종류별로는 ${k.join(', ')}예요.`:''}${st.last?.length?` 최근에 얻은 건 ${st.last.map(a=>`‘${esc(a.n)}’${+a.t>0?`(${linkDay(+a.t)})`:''}`).join(', ')} 순이에요.`:''}`}
+/* 원판: 글자는 게임 이름을 띄엄띄엄 한 바퀴. 너무 길면 짧은 쪽 이름으로 */
+function dcDisc(g){const a=[g.titleEn,g.titleKo].filter(Boolean),t=(a[0]||'').length>34&&a[1]?a[1]:a[0]||'',w=wEm(t)*92+110,n=Math.max(1,Math.round(1980/w));
+  return `<div class="dci" aria-hidden="true"><i class="dk" style="--q:0"></i><i class="dk" style="--q:1"></i><svg class="dcr" viewBox="0 0 760 760"><path id="dcP" fill="none" d="M380 77a303 303 0 1 1-.01 0"/><text><textPath href="#dcP" textLength="1895" lengthAdjust="spacing">${Array(n).fill(esc(t)+'  ·  ').join('').replace(/ /g,'\u00a0')}</textPath></text></svg><div class="dcn" style="--q:3"><div class="sky"><i></i></div></div></div>${[[56,44,7,0],[60,30,9,-3],[52,58,8,-5.5],[64,50,10,-7.5],[48,24,8.5,-2]].map(([x,y,t,w],i)=>`<i class="ptl" style="--x:${x};--y:${y};--t:${t}s;--w:${w}s${i%2?';--c:#ffc400':''}"></i>`).join('')}`}
 function dcHtml(g){const t=g.titleKo||g.titleEn,rev=g.review.trim();
-  return `<div class="pv dc"><div class="in"><div class="stg" tabindex="-1"><div class="dci"></div><img class="dcw" src="art/p4-marie.webp" alt=""><p class="say" role="img"></p><button type="button" class="mkz" aria-label="마리에게 말 걸기"></button>
+  return `<div class="pv dc"><i class="orb"></i><i class="orb"></i><div class="in"><div class="stg" tabindex="-1">${dcDisc(g)}<img class="dcw" src="art/p4-marie.webp" alt=""><p class="say" role="img"></p><button type="button" class="mkz" aria-label="마리에게 말 걸기"></button>
     <article class="dcs" tabindex="0" aria-label="${esc(t)}"><div>
       <div class="cv r" style="--k:1">${thumb(g)}${dcStamp(g)}</div>
       <h2 class="r" style="--f:${Math.min(6.2,Math.max(4.4,58/wEm(t))).toFixed(2)}">${esc(t)}</h2>${g.titleKo&&g.titleEn&&g.titleEn!==t?`<p class="en r">${esc(g.titleEn)}</p>`:''}
@@ -2259,7 +2331,8 @@ function openView(id,how){
     <div id="stBox" data-id="${esc(id)}" hidden></div>
     <div class="vfoot"><span style="display:flex;gap:4px"><button type="button" class="lnk danger" id="mDel">삭제</button><button type="button" class="lnk ed" id="mMerge">다른 기록과 합치기</button></span><button type="button" class="btn pri" id="mEdit">편집</button></div>
   </div>`;
-  if(!dlg.open)dlg.showModal();if(doc){dlg.querySelector('.dcs').focus({preventScroll:true});marieSay(g);dlg.querySelector('.mkz').onclick=()=>marieSay(S.games[id]||g,1);aboutShow(id)}else if(lib){dlg.querySelector('.stg').focus({preventScroll:true});$('#mRevX').onclick=()=>pvRead(false);if($('#mRev'))$('#mRev').onclick=()=>pvRead(true)}
+  if(doc&&!dlg.open&&!still()){const p=dlg.querySelector('.pv');p.classList.add('ent');p.style.setProperty('--ox',(ML.cx??innerWidth/2)+'px');p.style.setProperty('--oy',(ML.cy??innerHeight/2)+'px');ML.go=1;p.querySelectorAll('.orb').forEach(e=>e.onanimationend=()=>e.remove())}
+  if(!dlg.open)dlg.showModal();if(doc){dlg.querySelector('.dcs').focus({preventScroll:true});marieSay(g);mlShow();dlg.querySelector('.mkz').onclick=()=>marieSay(S.games[id]||g,1);aboutShow(id)}else if(lib){dlg.querySelector('.stg').focus({preventScroll:true});$('#mRevX').onclick=()=>pvRead(false);if($('#mRev'))$('#mRev').onclick=()=>pvRead(true)}
   $('#mClose').onclick=()=>pvClose();
   linkPaint(id);pvFit();document.fonts.ready.then(pvFit);
   $('#mEdit').onclick=()=>openEdit(id);$('#mMerge').onclick=()=>openMerge(id);
@@ -2602,7 +2675,7 @@ app.addEventListener('contextmenu',e=>{if(e.target.closest('.tc'))e.preventDefau
 dlg.addEventListener('close',()=>{if(dlg.open)return;   // 닫자마자 다시 열면 닫힘 신호가 늦게 와서 새 내용을 지우던 것 막음
   editing=null;if(dlg.querySelector(':scope>.pv'))dlg.innerHTML='';dlg.removeAttribute('data-lib')});
 dlg.addEventListener('cancel',e=>{if(e.target===dlg&&dlg.querySelector(':scope>.pv')){e.preventDefault();pvRead(false)||pvClose()}});
-dlg.addEventListener('click',e=>{if(e.target.matches('.pv .in,.pv .stg,.pv .pl,.dci,.dcs,.dcs>div'))pvRead(false)||pvClose()});
+dlg.addEventListener('click',e=>{if(e.target.matches('.pv .in,.pv .stg,.pv .pl,.dcs,.dcs>div'))pvRead(false)||pvClose()});
 dlg.addEventListener('wheel',e=>{const p=dlg.querySelector(':scope>.pv .pin');if(!p||e.ctrlKey)return;if(p.contains(e.target)&&p.scrollHeight>p.clientHeight)return;e.preventDefault();p.scrollTop+=e.deltaY*(e.deltaMode?40:1)},{passive:false});   // 어디서 굴려도 왼쪽 정보가 움직이고 뒤의 라이브러리는 그대로
 // 상세 창: 바깥(어두운 부분)을 누르면 닫힘. 편집 중에는 입력이 사라지지 않게 닫지 않음
 let downOut=false;
