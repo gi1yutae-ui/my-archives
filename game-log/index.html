@@ -600,9 +600,17 @@ html:has(.lib),.lib *,#dlg[data-lib],#dlg[data-lib] *{scrollbar-width:none}html:
 @keyframes nzGo{0%{background-position:0 0}25%{background-position:-170px 90px}50%{background-position:110px -60px}75%{background-position:-40px 150px}}
 @keyframes zzGo{0%{opacity:.3}16%{opacity:1}42%{opacity:.6}58%{opacity:.85}100%{opacity:0}}
 /* 채널(페르소나 4 리바이벌 메뉴): 기울어진 검은 띠에 CHANNEL, 아래로 큰 명조 숫자. 바뀔 땐 채널을 휙휙 돌리듯 다른 번호가 스치다 멈춤(fanCh) */
-.fch{position:absolute;width:calc(34.5*var(--v));right:calc(3.4*var(--v));top:calc(4.4*var(--v));z-index:1;padding:0;border:0;background:none;cursor:pointer;outline:0;transform:rotate(-4deg);transform-origin:100% 0;color:var(--ink4);text-align:right}
-.fch em,.gch{font-style:normal}.fch em{float:right;margin-right:calc(8.6*var(--v));letter-spacing:0}.fch em i,.gch i{display:inline-block;font-style:normal;transition:translate .2s}.fch:is(:hover,:focus-visible) em i{translate:.35em 0}.fch:is(:hover,:focus-visible) em{color:#ffe900}
-.fch:is(:hover,:focus-visible) b{text-shadow:0 calc(-.55*var(--v)) 0 #17e02b,0 calc(.55*var(--v)) 0 #f0101c}
+.fch{position:absolute;width:calc(34.5*var(--v));right:calc(3.4*var(--v));top:calc(4.4*var(--v));z-index:0;pointer-events:none;transform:rotate(-4deg);transform-origin:100% 0;color:var(--ink4);text-align:right}
+.gch i,.tvs em i{display:inline-block;font-style:normal;transition:translate .2s}
+/* 오른쪽 아래 TV 더미(사용자가 준 그림) = 전체 목록으로. 올리면 화면마다 지지직하고 내 게임 표지로 바뀜. 자리는 그림(736x510)의 백분율 */
+.tvs{position:absolute;right:0;bottom:calc(-.5*var(--v));width:calc(46*var(--v));aspect-ratio:736/510;z-index:1;padding:0;border:0;background:none;cursor:pointer;outline:0;transform-origin:100% 100%;transition:scale .28s cubic-bezier(.2,.9,.3,1),opacity .3s}
+.tvs>img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(calc(-1*var(--v)) calc(.5*var(--v)) 0 #17101c)}
+.tvs:is(:hover,:focus-visible){scale:1.04}.fan.pre .tvs{opacity:0;translate:0 12%;transition:none}.tvs{transition:scale .28s cubic-bezier(.2,.9,.3,1),opacity .3s,translate .45s cubic-bezier(.15,.9,.2,1)}
+.tvs s{position:absolute;overflow:hidden;opacity:0;background:#fff var(--nz) 0 0/240px 135px;text-decoration:none}
+.tvs s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;opacity:0}.tvs s::after{content:'';position:absolute;inset:0;box-shadow:inset 0 calc(.3*var(--v)) calc(1.2*var(--v)) #000a;background:repeating-linear-gradient(#0000 0 2px,#0002 2px 3px)}
+.tvs:is(:hover,:focus-visible) s{opacity:1;transition:opacity 0s var(--t)}.tvs:is(:hover,:focus-visible) s img{opacity:1;transition:opacity .08s calc(var(--t) + .16s)}
+.tvs em{position:absolute;left:0;top:2%;padding:calc(.7*var(--v)) calc(1.5*var(--v)) calc(.8*var(--v));background:#2b2a2e;color:#f4f1e6;font:500 calc(2.3*var(--v))/1 var(--hf);white-space:nowrap;rotate:-4deg;clip-path:polygon(3% 0,100% 0,98% 100%,0 100%)}
+.tvs:is(:hover,:focus-visible) em{color:#ffe900}.tvs:is(:hover,:focus-visible) em i{translate:.3em 0}
 .fch u{display:block;width:calc(44*var(--v));padding:calc(.7*var(--v)) calc(1.8*var(--v));background:#2b2a2e;color:#f4f1e6;text-align:left;text-decoration:none;font:500 calc(2.3*var(--v))/1 var(--hf);letter-spacing:.1em;clip-path:polygon(1.4% 0,100% 0,100% 100%,0 100%)}
 .fch b{display:block;font:700 calc(28.5*var(--v))/.8 var(--sf);letter-spacing:-.055em;padding:calc(2.4*var(--v)) .06em 0 0;transform-origin:100% 60%}.fch b.l{font-size:calc(22*var(--v))}
 .fch s,.finf s{text-decoration:none;opacity:.2}
@@ -1517,13 +1525,19 @@ function fanCh(g){const c=$('#fch'),t=String(chNos().get(g.id)).padStart(2,'0');
   let i=0;const step=()=>{if(i===CHT.length){c.classList.remove('go');b.style.transform='';return put(t)}
     c.classList.add('go');put(1+Math.random()*N|0);b.style.transform=`translateX(${(i%2?-1:1)*(1.4-i*.18)}%) skewX(${(i%2?7:-7)*(1-i/CHT.length)}deg)`;fanCh.t=setTimeout(step,CHT[i++])};step()}
 const CHT=[45,45,50,60,75,95,120];   // 번호 하나가 머무는 시간(ms): 점점 느려지다 멈춤
+const TVP=['272 226 478 226 478 342 272 342','85 350 112 348 150 356 200 366 230 371 259 382 260 395 254 445 247 491 242 499 200 498 160 494 110 486 76 479 68 473 73 415 79 375 81 358','450 392 468 388 500 384 590 384 597 389 600 401 605 465 603 493 599 503 594 506 560 511 524 515 460 514 451 509','283 389 429 389 432 393 432 498 428 502 380 507 330 507 281 506 281 391','36 541 90 541 214 553 219 562 219 676 212 686 42 686 36 676','457 590 458 567 461 558 468 554 520 549 560 545 610 542 632 544 638 550 640 570 642 630 641 684 637 694 622 698 570 699 510 695 468 692 461 686 458 630','296 552 422 554 422 656 296 656'];   // TV 화면 일곱(원본 그림 좌표, 그림은 y 214부터)
+function tvs(){const g=list().filter(x=>hasImg(x.thumb)).sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||'')).slice(0,7);
+  return `<button type="button" class="tvs" data-fgo="all" aria-label="전체 목록 보기" style="--nz:url(${nzImg()})"><img src="art/tv-stack.webp" alt="" draggable="false">${TVP.map((t,i)=>{if(!g[i])return '';
+    const n=t.split(' ').map(Number),X=n.filter((_,k)=>k%2<1),Y=n.filter((_,k)=>k%2),x=Math.min(...X),y=Math.min(...Y),w=Math.max(...X)-x,h=Math.max(...Y)-y;
+    return `<s style="left:${x/7.36}%;top:${(y-214)/5.1}%;width:${w/7.36}%;height:${h/5.1}%;--t:${[0,.05,.12,.08,.2,.16,.25][i]}s;clip-path:polygon(${X.map((a,k)=>`${((a-x)/w*100).toFixed(1)}% ${((Y[k]-y)/h*100).toFixed(1)}%`)})"><img src="${esc(g[i].thumb)}" alt="" draggable="false"></s>`}).join('')}<em>전체 목록 <i>→</i></em></button>`}
 function vFan(){if(!list().length)return '';
   return `<section class="fan pre" id="fan" aria-label="게임 카드">
     <div class="rgs" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<i style="--i:${i}"></i>`).join('')}</div>
     <img class="who" src="art/p4-yukiko.webp" alt="">
     <div class="fdeck" id="fdeck"><div class="disc"></div></div>
     <div class="finf" id="finf" aria-live="off"></div>
-    <button type="button" class="fch" id="fch" data-fgo="all" aria-label="전체 목록 보기"><u>CHANNEL<em>전체 목록 <i>→</i></em></u><b aria-hidden="true"></b></button>
+    <div class="fch" id="fch" aria-hidden="true"><u>CHANNEL</u><b></b></div>
+    ${tvs()}
     <div class="crt" aria-hidden="true" style="--nz:url(${nzImg()})"><i></i><i></i><i></i></div>
     <button type="button" class="fdn fbk" data-fgo="exit" aria-label="메인으로 나가기" title="메인으로">←</button></section>`}
 function fanItems(){const L=list(),ids=new Set(L.map(g=>g.id));
@@ -1583,7 +1597,7 @@ if(window.Bgm){const go=ok=>{if(ok&&!go.on){go.on=1;setInterval(bgmTick,150);doc
     if(me&&B.isOn()&&!B.ready)no.push(n)}
     // 주인에게만: 왜 조용한지 한 번 알려 줌
     if(bad.length)toast(bad.join(', ')+' 노래를 받지 못했어요. ⚙ 화면에서 확인해 주세요');else if(no.length)toast(no.join(', ')+' 노래가 아직 없어요. ⚙ 화면에서 골라 주세요')})()}
-/* 라이브러리의 두 화면: 1=첫 화면(도는 표지), 2=전체 목록. 채널 번호로 들어가고 '← CHANNEL'·Esc·뒤로가기로 돌아옴 */
+/* 라이브러리의 두 화면: 1=첫 화면(도는 표지), 2=전체 목록. TV 더미로 들어가고 '← CHANNEL'·Esc·뒤로가기로 돌아옴 */
 function chanGo(p){if(CHN.p===p||!$('#fan'))return;CHN.p=p;
   const put=()=>{const l=$('#lib');if(!l)return;l.dataset.p=CHN.p;scrollTo({top:0,behavior:'instant'})};
   if(p===2){window.SiteBack?.open('chan',()=>chanGo(1));history.scrollRestoration='manual'}else window.SiteBack?.done('chan');
