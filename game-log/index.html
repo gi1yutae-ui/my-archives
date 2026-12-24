@@ -781,7 +781,9 @@ html.calm{.fan.pre .pp{transform:none;opacity:1}.fan.pre .ln{clip-path:none}.gh,
 .dcs .rt{margin-top:calc(3.4*var(--u));font-size:calc(2.6*var(--u));line-height:1.45;letter-spacing:-.03em}
 .dcs .art{margin:calc(1*var(--u)) 0 0;font:inherit;color:inherit}.dcs .art p{margin-top:calc(1.4*var(--u))}.dcs .art :is(h4,strong){font:inherit;color:inherit}.dcs .art blockquote{background:none;border-left-color:var(--ink);border-radius:0;font-weight:inherit}
 .dcs #stBox{position:static;width:auto;display:block}.dcs #stBox[hidden]{display:none}.pv.dc .stx{display:block;max-width:none;font-size:inherit}
-.pv.dc .sta{position:static;display:inline;opacity:1;margin-left:.7em}.pv.dc .stx .lnk{padding:0;margin-right:.8em;border-radius:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:.25em}.pv.dc .stp{margin-top:calc(1*var(--u))}.pv.dc .stp select{color:var(--ink);background:#fff6}.pv.dc .stn{font-size:calc(1.8*var(--u));color:inherit;white-space:normal}
+.pv.dc .stx{position:relative;display:flow-root}.pv.dc .sta{position:absolute;right:0;top:calc(2.4*var(--u));left:auto;display:block;margin:0;opacity:0;transition:opacity .15s}.pv.dc .stx:hover .sta,.pv.dc .sta:focus-within{opacity:1}
+.trb{display:block;width:100%;max-width:calc(56*var(--u));margin-top:calc(.5*var(--u));overflow:visible;fill:none;stroke:#17101c26;stroke-width:7;stroke-linecap:round}.trb .on{stroke:#1746b0;stroke-dasharray:var(--pc) 200;animation:trbOn .7s .6s cubic-bezier(.3,.1,.2,1) both}@keyframes trbOn{from{stroke-dasharray:0 200;opacity:0}10%{opacity:1}}
+.trk{list-style:none;display:flex;flex-wrap:wrap;gap:calc(.4*var(--u)) calc(2.4*var(--u));margin:calc(.9*var(--u)) 0 0;padding:0;line-height:1.4}.trk li{display:flex;align-items:center;gap:.35em;white-space:nowrap}.trk svg{width:1.25em;height:1.25em;stroke:#17101c;stroke-width:1.7;stroke-linejoin:round;fill:var(--c)}.trk .tp{--c:#cfe6ff}.trk .tg{--c:#ffb300}.trk .ts{--c:#e4e6ea}.trk .tb{--c:#c07a45}.pv.dc .stx .lnk{padding:0;margin-right:.8em;border-radius:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:.25em}.pv.dc .stp{margin-top:calc(1*var(--u))}.pv.dc .stp select{color:var(--ink);background:#fff6}.pv.dc .stn{font-size:calc(1.8*var(--u));color:inherit;white-space:normal}
 /* 재미 요소(2026-12-24 사용자): 마리가 파란 펜으로 남긴 한마디(.say)·점수 동그라미(.ink), 표지에 찍는 도장(.stp2). 마리를 누르면 폴짝 뛰고 딴소리를 함 */
 @font-face{font-family:'NPen';src:url(../lib/fonts/NanumPen.woff2) format('woff2');font-display:block}
 .dc .mkz{left:calc(21*var(--u));top:calc(3*var(--u));width:calc(33*var(--u));height:calc(93*var(--u));padding:0;border:0;background:none;cursor:pointer;outline-offset:-4px;-webkit-tap-highlight-color:transparent}
@@ -1066,7 +1068,7 @@ function linkHtml(L,g,doc){const st=g.ext[L.key],ro=window.SITE_RO||!window.Site
   const pc=st?.total?Math.floor(st.done/st.total*100):0,done=st?.total>0&&st.done>=st.total;
   const pick=!ro&&L.list&&(!st||L.pick===g.id)?`<label class="stp">${st?'':`${L.name}에서 같은 게임을 못 찾았어요. `}<select class="stSel" aria-label="${L.name} 게임 고르기"><option value="">${L.name} 게임 고르기</option>${[...L.list].sort((a,b)=>a.names[0].localeCompare(b.names[0])).map(x=>`<option value="${esc(x.id)}" ${st?.id===x.id?'selected':''}>${esc(x.names[0]+(x.plat?` (${x.plat})`:''))}</option>`).join('')}</select></label>`:'';
   const bad=!ro&&L.bad?`<p class="stn">${esc(L.bad)}</p>`:'';if(!st&&!pick&&!bad)return '';
-  if(doc)return `<section class="stx" data-p="${L.key}">${st?`<p>${dcTro(L,st)}${ro?'':'<span class="sta"><button type="button" class="lnk stNow">새로 맞추기</button><button type="button" class="lnk stPick">다른 게임</button></span>'}</p>`:''}${pick}${bad}</section>`;
+  if(doc)return `<section class="stx" data-p="${L.key}">${st?dcTro(L,st)+(ro?'':'<span class="sta"><button type="button" class="lnk stNow">새로 맞추기</button><button type="button" class="lnk stPick">다른 게임</button></span>'):''}${pick}${bad}</section>`;
   return `<section class="stx" data-p="${L.key}"><div class="sth"><h4>${ICON[L.kind]}${L.what}</h4>${st?.total>0?`<b>${+st.done}<i> / ${+st.total}</i></b><span class="stc${done?' full':''}">${done?'모두 달성':pc+'%'}</span>${st.kinds?`<span class="tks">${Object.entries(TRO).filter(([k])=>st.kinds[k]>0).map(([k,n])=>`<span class="tk k${k}" title="${n}">${+st.kinds[k]}</span>`).join('')}</span>`:''}`:st?`<span class="stn">${L.what}가 없는 게임이에요</span>`:''}
     ${!ro&&st?`<span class="sta"><button type="button" class="lnk stNow">새로 맞추기</button><button type="button" class="lnk stPick">다른 게임</button></span>`:''}</div>
     ${st?.total>0?`<div class="stb"><i style="width:${pc}%"></i></div>`:''}
@@ -2280,8 +2282,11 @@ function dcMine(g){const hr=h=>h<1?'1시간 미만':Math.floor(h)+'시간',has=h
   if(sc.length)o.push(`메타크리틱에서는 ${sc.join(', ')}을 받았어요.`);
   if(my!=null&&mt!=null)o.push(my===mt?'평론가들과 똑같이 준 셈이에요.':`평론가들보다 ${Math.abs(my-mt)}점 ${my>mt?'높게':'낮게'} 준 셈이에요.`);
   return o.length?`<p class="r" style="--k:4">${o.join(' ')}</p>`:''}
-function dcTro(L,st){if(!(st?.total>0))return st?`${L.what}가 없는 게임이에요.`:'';const all=st.done>=st.total,k=Object.entries(TRO).filter(([k])=>st.kinds?.[k]>0).map(([k,n])=>`${n} ${+st.kinds[k]}개`);
-  return `${L.what}는 ${hl(all?`${+st.total}개를 모두`:`${+st.total}개 가운데 ${+st.done}개`)} 모았어요${all?'':`(${Math.floor(st.done/st.total*100)}%)`}.${k.length?` 종류별로는 ${k.join(', ')}예요.`:''}${st.last?.length?` 최근에 얻은 건 ${st.last.map(a=>`‘${esc(a.n)}’${+a.t>0?`(${linkDay(+a.t)})`:''}`).join(', ')} 순이에요.`:''}`}
+/* 트로피·도전과제는 가볍게: 한마디 + 마리 펜으로 그은 진척도 줄 + 모은 컵 수(스팀은 종류가 없어 줄까지만) */
+const CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4c0 4-1.6 6.6-4.7 7.2A5.6 5.6 0 0 1 13.2 14.6V17H16l1 4H7l1-4h2.8v-2.4a5.6 5.6 0 0 1-3.1-2.4C4.6 11.6 3 9 3 5h4z"/></svg>';
+function dcTro(L,st){if(!(st?.total>0))return st?`<p>${L.what}가 없는 게임이에요.</p>`:'';const pc=Math.min(100,Math.floor(st.done/st.total*100)),all=st.done>=st.total,ln='M6 11C70 6 128 13 196 9S330 6 402 10S530 13 594 8';
+  const k=Object.entries(TRO).filter(([k])=>st.kinds?.[k]>0);
+  return `<p>${L.what}${all?'를 모두':`는 ${pc}%`} ${L.key==='psn'?'모았어요':'달성했어요'}.</p><svg class="trb" viewBox="0 0 600 20" aria-hidden="true"><path d="${ln}"/>${pc?`<path class="on" pathLength="100" style="--pc:${pc}" d="${ln}"/>`:''}</svg>${k.length?`<ul class="trk">${k.map(([k,n])=>`<li class="t${k}">${CUP}${n} ${+st.kinds[k]}개</li>`).join('')}</ul>`:''}`}
 /* 원판: 글자는 게임 이름을 띄엄띄엄 한 바퀴. 너무 길면 짧은 쪽 이름으로 */
 function dcDisc(g){const a=[g.titleEn,g.titleKo].filter(Boolean),t=(a[0]||'').length>34&&a[1]?a[1]:a[0]||'',w=wEm(t)*92+110,n=Math.max(1,Math.round(1980/w));
   return `<div class="dci" aria-hidden="true"><i class="dk" style="--q:0"></i><i class="dk" style="--q:1"></i><svg class="dcr" viewBox="0 0 760 760"><path id="dcP" fill="none" d="M380 77a303 303 0 1 1-.01 0"/><text><textPath href="#dcP" textLength="1895" lengthAdjust="spacing">${Array(n).fill(esc(t)+'  ·  ').join('').replace(/ /g,'\u00a0')}</textPath></text></svg><div class="dcn" style="--q:3"><div class="sky"><i></i></div></div></div>${[[56,44,7,0],[60,30,9,-3],[52,58,8,-5.5],[64,50,10,-7.5],[48,24,8.5,-2]].map(([x,y,t,w],i)=>`<i class="ptl" style="--x:${x};--y:${y};--t:${t}s;--w:${w}s${i%2?';--c:#ffc400':''}"></i>`).join('')}`}
@@ -2675,7 +2680,10 @@ app.addEventListener('contextmenu',e=>{if(e.target.closest('.tc'))e.preventDefau
 dlg.addEventListener('close',()=>{if(dlg.open)return;   // 닫자마자 다시 열면 닫힘 신호가 늦게 와서 새 내용을 지우던 것 막음
   editing=null;if(dlg.querySelector(':scope>.pv'))dlg.innerHTML='';dlg.removeAttribute('data-lib')});
 dlg.addEventListener('cancel',e=>{if(e.target===dlg&&dlg.querySelector(':scope>.pv')){e.preventDefault();pvRead(false)||pvClose()}});
-dlg.addEventListener('click',e=>{if(e.target.matches('.pv .in,.pv .stg,.pv .pl,.dcs,.dcs>div'))pvRead(false)||pvClose()});
+/* 빈 곳을 눌러 닫기: 글을 긁다가 손을 뗀 것(누른 곳·자리가 다름), 긁어 둔 글자를 푸는 클릭은 닫기가 아님. 글 단(.dcs) 안의 빈 곳도 안 닫음 */
+const pvDn={};dlg.addEventListener('pointerdown',e=>{pvDn.t=e.target;pvDn.x=e.clientX;pvDn.y=e.clientY;pvDn.s=!getSelection().isCollapsed},true);
+dlg.addEventListener('click',e=>{if(!e.target.matches('.pv .in,.pv .stg,.pv .pl')||pvDn.t!==e.target||pvDn.s||!getSelection().isCollapsed||Math.hypot(e.clientX-pvDn.x,e.clientY-pvDn.y)>6)return;pvRead(false)||pvClose()});
+dlg.addEventListener('dragstart',e=>{if(e.target.nodeType===3||e.target.closest?.('.pv'))e.preventDefault()});   // 긁은 글자·그림이 끌려가지 않게
 dlg.addEventListener('wheel',e=>{const p=dlg.querySelector(':scope>.pv .pin');if(!p||e.ctrlKey)return;if(p.contains(e.target)&&p.scrollHeight>p.clientHeight)return;e.preventDefault();p.scrollTop+=e.deltaY*(e.deltaMode?40:1)},{passive:false});   // 어디서 굴려도 왼쪽 정보가 움직이고 뒤의 라이브러리는 그대로
 // 상세 창: 바깥(어두운 부분)을 누르면 닫힘. 편집 중에는 입력이 사라지지 않게 닫지 않음
 let downOut=false;
