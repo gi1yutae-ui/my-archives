@@ -558,7 +558,7 @@ body[data-view=list] header .tabs{display:none}body[data-view=list] header .wrap
 .wp{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
 /* 티어리스트: 물속(art/sea.webm) 위에. --sv = 영상 폭의 1% (화면을 덮는 크기, 왼쪽 맞춤) */
 .wv{pointer-events:auto;background:#fff;animation:wvIn .5s cubic-bezier(.4,0,.6,1) both}.wv.out{pointer-events:none;animation:wvOut var(--wo,.55s) ease-out both}@keyframes wvIn{from{opacity:0}}@keyframes wvOut{to{opacity:0}}
-#sea{position:fixed;inset:0;z-index:0;overflow:hidden;background:#fff url(art/sea.webp) 0 50%/cover}#sea[hidden]{display:none}#sea video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 50%}#sea video[hidden]{display:none}
+#sea{position:fixed;inset:0;z-index:0;overflow:hidden;background:#fff url(art/sea.webp?v=2) 0 50%/cover}#sea[hidden]{display:none}#sea video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 50%}#sea video[hidden]{display:none}
 body[data-view=tier]{background:#fff;overflow:hidden;min-height:100vh}body[data-view=tier] header{display:none}
 /* ---------- 티어리스트·게임 정보·편집: 페르소나 3 리로드 메뉴처럼 (2026-12-24 사용자가 메뉴 영상을 줌) ----------
    굵은 기울임 글자(Arch), 검정·하양 사선 띠, 하늘색 글자, 고른 것엔 하얀 쐐기 + 빨강. 배경은 늘 물속 영상(#sea) */
@@ -617,9 +617,9 @@ body[data-view=tier] .tc{position:relative;width:var(--cw,88px);border-radius:0;
 .t3 .ar{position:absolute;z-index:0;inset:0;background:#fff;overflow:hidden}
 .t3 .ar i{position:absolute;left:calc(50% + 690*var(--g));top:calc(500*var(--g));width:max(calc(800*var(--g)),calc(100vw - 1360*var(--g)));aspect-ratio:2/3;translate:-50% -50%;filter:grayscale(1) contrast(1.2);opacity:.5;background:var(--im) 50%/cover;-webkit-mask:linear-gradient(90deg,transparent,#000 14%);mask:linear-gradient(90deg,transparent,#000 14%)}
 .t3 .scn{z-index:1}.t3 .scn,.t3 .scn canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.t3 .scn::before,.t3 .scn::after{content:"";position:absolute;inset:0;background:url(art/p3-scene.webp) 50%/cover}
+.t3 .scn::before,.t3 .scn::after{content:"";position:absolute;inset:0;background:url(art/p3-scene.webp?v=2) 50%/cover}
 .t3 .scn::before{clip-path:polygon(0 0,calc(50% + 820*var(--g)) 0,calc(50% - 760*var(--g)) 100%,calc(50% + 680*var(--g)) 100%,calc(50% + 2260*var(--g)) 0,calc(50% + 2260*var(--g)) 100%,0 100%)}
-.t3 .scn::after{-webkit-mask:url(art/p3-coat.webp) calc(50% - 40*var(--g)) 0/calc(1080*var(--g)) calc(1080*var(--g)) no-repeat;mask:url(art/p3-coat.webp) calc(50% - 40*var(--g)) 0/calc(1080*var(--g)) calc(1080*var(--g)) no-repeat;-webkit-mask-position:calc(50vw - 580*var(--g)) 0;mask-position:calc(50vw - 580*var(--g)) 0}
+.t3 .scn::after{-webkit-mask:url(art/p3-coat.webp?v=2) calc(50% - 40*var(--g)) 0/calc(1080*var(--g)) calc(1080*var(--g)) no-repeat;mask:url(art/p3-coat.webp?v=2) calc(50% - 40*var(--g)) 0/calc(1080*var(--g)) calc(1080*var(--g)) no-repeat;-webkit-mask-position:calc(50vw - 580*var(--g)) 0;mask-position:calc(50vw - 580*var(--g)) 0}
 .t3 .scn:has(canvas)::before,.t3 .scn:has(canvas)::after{display:none}
 .t3 .shs{position:absolute;z-index:1;inset:0;clip-path:polygon(0 0,calc(50% + 820*var(--g)) 0,calc(50% - 760*var(--g)) 100%,0 100%)}
 /* 왼쪽 위 판 */
@@ -644,8 +644,8 @@ body[data-view=tier] .tc{position:relative;width:var(--cw,88px);border-radius:0;
 .t3 .bk3 b{display:grid;place-items:center;width:calc(27*var(--v));height:calc(27*var(--v));border-radius:50%;background:#101014;border:calc(2.5*var(--v)) solid #fff;box-shadow:0 0 0 calc(2.5*var(--v)) #101014;font:800 calc(20*var(--v))/1 Pretendard,sans-serif;-webkit-text-stroke:0}
 .t3 .bk3:is(:hover,:focus-visible){outline:0;color:#38f4ff;translate:0 calc(-3*var(--v))}html.ro .t3 .bk3{display:none}
 /* 주인공: 몸(.hbd)·손(.hhn)은 게임이 바뀌어도 그대로 있고 카드(.cv)만 돎. 자리는 영상 그대로(그림 왼쪽 끝 = 영상 x 380) */
-.t3 .hbd{position:absolute;z-index:2;left:calc(50% - 580*var(--g));top:0;width:calc(1040*var(--g));aspect-ratio:1040/1080;background:url(art/p3-body.webp?v=2) 0 0/100% 100%;pointer-events:none}
-.t3 .hhn{position:absolute;z-index:5;left:calc(50% - 136*var(--g));top:calc(122*var(--g));width:calc(590*var(--g));aspect-ratio:720/680;background:url(art/p3-hand.webp) 100% 100%/500% 300%;pointer-events:none;transform-origin:62% 95%;animation:t3h 5s 1.2s ease-in-out infinite alternate}@keyframes t3h{to{translate:0 calc(7*var(--g));rotate:-1.6deg}}
+.t3 .hbd{position:absolute;z-index:2;left:calc(50% - 580*var(--g));top:0;width:calc(1040*var(--g));aspect-ratio:1040/1080;background:url(art/p3-body.webp?v=3) 0 0/100% 100%;pointer-events:none}
+.t3 .hhn{position:absolute;z-index:5;left:calc(50% - 136*var(--g));top:calc(122*var(--g));width:calc(590*var(--g));aspect-ratio:720/680;background:url(art/p3-hand.webp?v=2) 100% 100%/500% 300%;pointer-events:none;transform-origin:62% 95%;animation:t3h 5s 1.2s ease-in-out infinite alternate}@keyframes t3h{to{translate:0 calc(7*var(--g));rotate:-1.6deg}}
 .t3 .cv{position:absolute;left:calc(50% - 72*var(--g));top:calc(178*var(--g));width:calc(246*var(--g));border:0;border-radius:0;box-shadow:none;background:none;overflow:visible;perspective:calc(1200*var(--g));transform-origin:50% 0;z-index:4}
 .t3 .cd{position:relative;transform-style:preserve-3d;border-radius:0;box-shadow:none}.t3 :is(.cfa,.cbk){background:#04061f;padding:calc(8*var(--g));border:calc(3*var(--g)) solid #6db7d8;box-shadow:0 0 0 calc(4*var(--g)) #04061f;backface-visibility:hidden}.t3 .cfa .thumb{display:grid;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:0;font-size:calc(110*var(--g))}
 .t3 .cfa+.cfa{position:absolute;inset:0}.t3 .cbk{position:absolute;inset:0;transform:rotateY(180deg);background:#04061f url(art/card-back-b.webp) 50%/cover}
@@ -696,7 +696,7 @@ html.calm .t3 *{animation:none!important}
 #tk,.tkg{--sv:max(1vw,1.7778vh)}html.calm #tk *{animation:none!important}
 /* 편집 = 장비 화면(2026-12-24 사용자가 영상을 줌: 오른쪽 아래에 캐릭터가 떠 있게). 숫자는 영상(1920x1080) px. 배경 .eqb = 교실 + 하얀 마름모 + 회색 EDIT + 캐릭터 영상(FL, 영상의 오른쪽 절반 그대로) */
 #dlg[data-t3] .eq{--v:min(calc(100vw/1920),calc(100vh/1080));--rf:Ros,'Gowun Dodum',Pretendard,sans-serif;--nv:#0f1b5c;position:absolute;inset:0;overflow:hidden;isolation:isolate;margin:0;padding:0;color:#0b0b10;font:600 calc(26*var(--v))/1.2 var(--rf);font-variant-numeric:lining-nums}
-#dlg[data-t3] .eq .eqb{position:absolute;inset:0;z-index:-1;background:url(art/p3-scene.webp) 0 0/cover;pointer-events:none}
+#dlg[data-t3] .eq .eqb{position:absolute;inset:0;z-index:-1;background:url(art/p3-scene.webp?v=2) 0 0/cover;pointer-events:none}
 #dlg[data-t3] .eq .eqb::before{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(calc(445*var(--v)) 0,100% 0,100% 100%,calc(120*var(--v)) 100%,0 calc(958*var(--v)),0 calc(447*var(--v)))}
 #dlg[data-t3] .eq .eqb b{position:absolute;left:calc(150*var(--v));bottom:calc(-19*var(--v));font:italic 900 calc(338*var(--v))/1 Arch,sans-serif;font-stretch:92%;letter-spacing:-.05em;color:#b1b1b3}
 #dlg[data-t3] .eq .eqb::after{content:"";position:absolute;left:calc(100vw - 961*var(--v));top:0;bottom:0;width:calc(56*var(--v));background:linear-gradient(90deg,#fff,#fff0);z-index:1}
@@ -1837,7 +1837,7 @@ function vTier(){
 const TQN='어떤 게임을 볼까요?';
 /* 물속 배경: 들어올 때 sea-in.webm(하얀 화면에서 물보라, 4초) → 끝나면 sea.webm(끝없이 이어짐, 9초). 다시 그려도 끊기지 않게 #app 밖에 둠 */
 const SEA={fresh:''};
-function seaLoad(){return SEA.p||=Promise.all(['sea-in','sea'].map(n=>fetch(`art/${n}.webm`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>new Promise((ok,no)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.oncanplay=()=>ok(v);v.onerror=no;v.src=URL.createObjectURL(b);v.load()})))).then(([a,b])=>{b.loop=true;SEA.a=a;SEA.b=b;seaEl().append(b,a);a.hidden=true;return 1}).catch(()=>{SEA.p=null})}
+function seaLoad(){return SEA.p||=Promise.all(['sea-in','sea'].map(n=>fetch(`art/${n}.webm?v=2`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>new Promise((ok,no)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.oncanplay=()=>ok(v);v.onerror=no;v.src=URL.createObjectURL(b);v.load()})))).then(([a,b])=>{b.loop=true;SEA.a=a;SEA.b=b;seaEl().append(b,a);a.hidden=true;return 1}).catch(()=>{SEA.p=null})}
 function seaEl(){if(!SEA.el){SEA.el=document.createElement('div');SEA.el.id='sea';SEA.el.hidden=true;SEA.el.setAttribute('aria-hidden','true');document.body.prepend(SEA.el)}return SEA.el}
 function seaShow(on){const e=seaEl();if(e.hidden===!on)return;e.hidden=!on;SEA.a?.pause();SEA.b?.pause();
   if(!on)return;if(still())return;const intro=SEA.intro&&SEA.a;SEA.intro=0;
@@ -1863,7 +1863,7 @@ const TKP=[-10.1,-19.2,-0.04,-10.5,-19.1,-0.03,-11.0,-18.8,-0.02,-11.3,-18.8,-0.
 const TKS=`#version 300 es
 precision mediump float;in vec2 q;out vec4 o;uniform sampler2D v;uniform float w;
 void main(){vec3 c=texture(v,vec2(q.x,q.y*.5)).rgb;float m=smoothstep(.12,.88,texture(v,vec2(q.x,.5+q.y*.5)).g);float f=clamp(w*1.7-(q.x-.18)*1.35,0.,1.);float a=1.-m*(1.-f);o=vec4(mix(c,vec3(1.),m)*a,a);}`;
-function tkLoad(){if(TK.p||still())return TK.p;return TK.p=Promise.all([mlGL('cnv',TKS,[],['v','w']),fetch('art/tier-hold.webm').then(r=>r.ok?r.blob():Promise.reject(Error('영상')))]).then(async([m,b])=>{const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(b);await new Promise((y,n)=>{v.oncanplay=y;v.onerror=n;v.load()});
+function tkLoad(){if(TK.p||still())return TK.p;return TK.p=Promise.all([mlGL('cnv',TKS,[],['v','w']),fetch('art/tier-hold.webm?v=2').then(r=>r.ok?r.blob():Promise.reject(Error('영상')))]).then(async([m,b])=>{const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(b);await new Promise((y,n)=>{v.oncanplay=y;v.onerror=n;v.load()});
   const g=m.gl;g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,g.createTexture());for(const [k,x] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,x);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.uniform1i(m.U.v,0);
   m.c.width=v.videoWidth;m.c.height=v.videoHeight/2;g.viewport(0,0,m.c.width,m.c.height);m.c.addEventListener('webglcontextlost',()=>{m.c.remove();TK.p=TK.m=null},{once:true});TK.m={...m,v};if(TK.on)tkRun()}).catch(e=>{TK.bad=1;console.warn('[티어]',e)})}
 function tkRun(){if(TK.r||!TK.on||!TK.m)return;const {gl:g,U,v,c}=TK.m,p=TK.el.querySelector('.tkp');v.play().catch(()=>{});let last=-1,lw=-1;
@@ -1889,7 +1889,7 @@ function tkPick(id){if(TK.id===id)return;TK.id=id;const g=S.games[id],E=TK.el;E.
   const i=new Image,t=performance.now(),ok=()=>setTimeout(show,Math.max(0,70-performance.now()+t),g.thumb);i.src=g.thumb;i.decode().then(ok,()=>setTimeout(show,0))}
 function tkGo(d){const L=tkTiers();TK.t=L[(L.indexOf(TK.t)+d+L.length)%L.length];TK.id='';tkPaint(1)}
 function tkEl(){if(TK.el)return TK.el;const E=TK.el=document.createElement('section');E.id='tk';E.hidden=true;E.setAttribute('aria-label','티어별 게임');
-  E.innerHTML='<div class="tkp" aria-hidden="true"><div class="cvr" style="transform:translate(-1.9%,-2.4%) rotate(-8deg)"></div><img class="stl" src="art/tier-hold.webp" alt=""></div><h2 class="tkh"></h2><div class="tkl"></div><div class="tkn"></div><div class="tqg"><p class="tkt"></p><i></i></div>';
+  E.innerHTML='<div class="tkp" aria-hidden="true"><div class="cvr" style="transform:translate(-1.9%,-2.4%) rotate(-8deg)"></div><img class="stl" src="art/tier-hold.webp?v=2" alt=""></div><h2 class="tkh"></h2><div class="tkl"></div><div class="tkn"></div><div class="tqg"><p class="tkt"></p><i></i></div>';
   TK.cv=E.querySelector('.cvr');document.body.append(E);
   E.addEventListener('pointermove',e=>{const r=e.target.closest('.tkr');if(r&&(e.movementX||e.movementY))tkPick(r.dataset.id)});
   E.addEventListener('click',e=>{const r=e.target.closest('.tkr'),b=e.target.closest('.lr');if(r){tkPick(r.dataset.id);openView(r.dataset.id)}else if(b)tkGo(+b.dataset.d);else if(!e.target.closest('.tkn,.tkh'))tkClose()});return E}
@@ -2656,7 +2656,7 @@ const T3E={O:['엔딩 봤음','CLEAR'],'진행중':['하는 중','PLAYING'],'드
 const t3Order=()=>{const a=inYear(ui.year);return (TK.on?[TK.t]:[...TIERS,'']).flatMap(t=>tierSorted(a.filter(g=>g.tier===t)).map(g=>g.id))};
 function t3Cam(on){document.body.classList.toggle('t3c',on)}
 /* 주인공 그림은 티어리스트를 보는 동안 미리 풀어 둠 */
-function t3Pre(){return t3Pre.p||=Promise.all(['p3-body','p3-hand','card-back-b','p3-scene','p3-coat'].map(n=>{const i=new Image;i.src=`art/${n}.webp${n==='p3-body'?'?v=2':''}`;return i.decode().then(()=>i,()=>0)}))}
+function t3Pre(){return t3Pre.p||=Promise.all(['p3-body','p3-hand','card-back-b','p3-scene','p3-coat'].map(n=>{const i=new Image;i.src=`art/${n}.webp${n==='p3-body'?'?v=3':n==='card-back-b'?'':'?v=2'}`;return i.decode().then(()=>i,()=>0)}))}
 /* 살아 있는 주인공: 그림 한 장(p3-body, 1040x1080 좌표)과 편 손(p3-palm, 720x680)을 자리마다 밀어 움직임. 크기·빠르기는 사용자가 준 소셜 링크 영상에서 잰 것
    (머리 ±25·목 ±8·셔츠 끝 ±10px가 8초에 한 번, 이어폰 줄 ±20px, 안감은 물결). 그림을 바꾸면 좌표를 다시 잴 것 */
 const T3S=k=>`#version 300 es
@@ -2676,13 +2676,13 @@ void main(){${[`vec2 p=vec2((q.x-.5)*z.x,q.y*z.y)*1080./z.y;float f=max(1.,z.x/z
   o=texture(im,(p-d)/vec2(1040,1080));`,
 `vec2 p=q*vec2(720,680),d=vec2(0);float w=1.-S(110.,470.,p.y),f=1.-S(110.,330.,p.y);d.x+=r*(15.*sin(t*.95)*w*w+8.*f*sin(t*1.45+p.x*.017));d.y+=r*(7.*f*sin(t*1.45+1.+p.x*.02)+3.*w*sin(t*.95));o=texture(im,(p-d)/vec2(720,680));`][k]}}`;
 const T3L={k:{}};
-function t3Load(){if(T3L.p||still())return;T3L.p=Promise.all([['p3-scene.webp','p3-coat.webp'],['p3-body.webp?v=2'],['p3-palm.webp']].map((f,i)=>mlGL('t3v',T3S(i),f,['t','s','l','c','r','z']).then(m=>{m.c.addEventListener('webglcontextlost',()=>{m.c.remove();T3L.p=T3L.m=null},{once:true});return m}))).then(m=>{T3L.m=m;t3Live()}).catch(e=>{T3L.bad=1;console.warn('[주인공]',e)})}
+function t3Load(){if(T3L.p||still())return;T3L.p=Promise.all([['p3-scene.webp?v=2','p3-coat.webp?v=2'],['p3-body.webp?v=3'],['p3-palm.webp?v=2']].map((f,i)=>mlGL('t3v',T3S(i),f,['t','s','l','c','r','z']).then(m=>{m.c.addEventListener('webglcontextlost',()=>{m.c.remove();T3L.p=T3L.m=null},{once:true});return m}))).then(m=>{T3L.m=m;t3Live()}).catch(e=>{T3L.bad=1;console.warn('[주인공]',e)})}
 function t3Live(){const e=dlg.querySelector(':scope>.t3');if(!e||!T3L.m||still()||T3L.e===e)return;T3L.e=e;const Q=['.scn','.hbd','.hhn'].map(x=>e.querySelector(x)),C=e.querySelector('.cv'),t0=performance.now(),open=t3Live.o;t3Live.o=0;T3L.k={};let last=t0;
   const f=now=>{if(T3L.e!==e)return;if(!e.isConnected||!dlg.open||!T3L.m){T3L.e=null;return}requestAnimationFrame(f);if(document.hidden)return;
     const T=(now-t0)/1e3,t=T+T3L.t0,dt=Math.min(.033,(now-last)/1e3),r=Math.min(1,T/1.4);last=now;
     const s=r*Math.sin(t*.785),l=r*Math.sin(t*.785-.6),k=mlSp(T3L.k,0,38,2.6,dt),c=r*.8*Math.sin(t*2.05)+k;
     const z=innerWidth+'x'+innerHeight;
-    T3L.m.forEach((m,i)=>{const P=Q[i],pm=i===2;if(pm&&open&&T<.68)return;if(m.c.parentNode!==P||m.z!==z){m.z=z;P.append(m.c);const w=Math.min([1920,1560,720][i],Math.round(P.clientWidth*Math.min(1.5,devicePixelRatio||1)));m.c.width=w;m.c.height=Math.round(w*P.clientHeight/P.clientWidth);m.gl.viewport(0,0,m.c.width,m.c.height);m.gl.uniform2f(m.U.z,m.c.width,m.c.height)}
+    T3L.m.forEach((m,i)=>{const P=Q[i],pm=i===2;if(pm&&open&&T<.68)return;if(m.c.parentNode!==P||m.z!==z){m.z=z;P.append(m.c);const w=Math.min([2560,2080,1080][i],Math.round(P.clientWidth*Math.min(1.5,devicePixelRatio||1)));m.c.width=w;m.c.height=Math.round(w*P.clientHeight/P.clientWidth);m.gl.viewport(0,0,m.c.width,m.c.height);m.gl.uniform2f(m.U.z,m.c.width,m.c.height)}
       const {gl,U}=m,v={t,s,l,c,r:pm&&open?Math.min(1,Math.max(0,T-.68)/1.2):r};for(const n in v)gl.uniform1f(U[n],v[n]);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3)});
     C.style.marginLeft=`calc(${(s*13.9).toFixed(2)}*var(--g))`};T3L.t0=Math.random()*8;T3L.e=e;requestAnimationFrame(f)}
 /* 처음 열 때: 손이 카드를 가리고 있다가 펴지고, 카드가 앞으로 나오며 뒷면에서 표지로 돎(손 장면 15장 = 60장/초) */
