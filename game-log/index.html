@@ -431,6 +431,8 @@ body[data-view=recap]{background:#fb0000;overflow:hidden;min-height:100vh}body[d
 #aoa button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:0;border-radius:0;cursor:pointer;letter-spacing:0}#aoa button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 #aoa .aa{position:absolute;left:var(--ax);top:var(--ay);width:1920px;height:1080px;transform:scale(var(--kc));transform-origin:0 0}
 #aoa .aa>:is(video,img.bg){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 돌진 장면: 후타바 대사창이 위 끝에 있어 그동안만 그림을 위에 맞춤 */
+#aoa .in5 .aa{top:0}#aoa .in5 .pg5{opacity:0}#aoa .fu5{position:absolute;left:975px;top:62px;width:690px;height:94px;margin:0;display:grid;place-items:center;font:700 46px/1 NSR,sans-serif;color:#fff;white-space:nowrap;visibility:hidden}#aoa .fu .fu5{visibility:visible}#aoa .fu5 span{overflow:hidden;clip-path:inset(0 100% 0 0)}#aoa .fu .fu5 span{animation:fu5 .28s steps(9) both}@keyframes fu5{to{clip-path:inset(0)}}
 #aoa .ab{position:absolute;left:0;bottom:0;width:calc(100vw/var(--kc));height:calc(100vh/var(--kc));transform:scale(var(--kc));transform-origin:0 100%;pointer-events:none}#aoa .ab button{pointer-events:auto}
 #aoa .an{position:absolute;left:0;top:0;width:calc(100vw/var(--kn));height:calc(100vh/var(--kn));transform:scale(var(--kn));transform-origin:0 0}
 #aoa .bk5{position:absolute;z-index:9;left:18px;top:14px;width:44px;height:36px;font:22px/1 Pretendard,sans-serif;color:#fff;background:#000!important;clip-path:polygon(10% 0,100% 6%,90% 100%,0 92%);opacity:.8}#aoa .bk5:hover{opacity:1;background:#fff!important;color:#000}
@@ -464,7 +466,7 @@ body[data-view=recap]{background:#fb0000;overflow:hidden;min-height:100vh}body[d
 #aoa .lb5 em{position:absolute;right:64px;bottom:38px;font-style:normal;font-size:40px;color:#0c0506;background:#fff;padding:4px 26px 8px;rotate:3deg;clip-path:polygon(0 6%,98% 0,100% 92%,3% 100%);animation:a5ln .16s cubic-bezier(.16,.9,.3,1) 1.8s both}
 #aoa .lt.bye .fl5{animation:a5by .26s cubic-bezier(.6,0,.9,.4) both}@keyframes a5by{to{transform:translate(1500px,-900px) rotate(200deg) scale(.5)}}
 /* 나오는 차례: 마무리 컷이 뜨고(.on) 표지 → 띠 → 숫자 */
-#aoa .sc5 :is(.cv5,.st5,.n5 span){animation-play-state:paused}#aoa .sc5.on :is(.cv5,.st5,.n5 span){animation-play-state:running}
+#aoa .sc5:not(.on) .ab button{pointer-events:none}#aoa .sc5 :is(.cv5,.st5,.n5 span){animation-play-state:paused}#aoa .sc5.on :is(.cv5,.st5,.n5 span){animation-play-state:running}
 #aoa .sc5 .cv5{animation:a5cv .2s cubic-bezier(.16,.9,.3,1) calc(var(--i,0)*var(--g,.06s)) both}@keyframes a5cv{from{opacity:0;scale:2.2}1%{opacity:1}to{opacity:1;scale:1}}
 #aoa .sc5 .st5{animation:a5st .26s cubic-bezier(.12,.9,.25,1) .16s both}@keyframes a5st{from{transform:translateX(-1700px)}}
 #aoa .sc5 .n5 span{animation:a5n .14s cubic-bezier(.16,.9,.3,1) calc(.34s + var(--i,0)*.05s) both}@keyframes a5n{from{opacity:0;scale:1.8}1%{opacity:1}to{opacity:1;scale:1}}
@@ -2055,7 +2057,7 @@ addEventListener('keydown',e=>{const L=document.activeElement;if(ui.view==='tier
 
 /* ---------- 결산(RECAP) = 페르소나 5 총공격 ---------- 입구(조커가 내려앉음)에서 돌아보기 · 결과 · 통계로. 자리 숫자는 1920x1080 그림의 px(.aa .ab .an은 CSS 참고).
    돌아보기 = 괴도단 한 명의 마무리 컷 하나에 올해 기록 하나(A5S). 영상 art/aoa/*.mp4는 A5T초에 컷이 뜨고(그 A5P초 앞부터 틂) 마지막 장면에서 멈춤 — 만든 코드 /mnt/project-files/site/redesign/recap/allout/build/ */
-const A5={s:'home',i:0,b:new Map(),t:0},A5T=1.1,A5P=.43,A5K=['mona','futaba','kasumi','yusuke','crow','makoto','ryuji','haru','ann','joker'];
+const A5={s:'home',i:0,b:new Map(),t:0},A5T=1.1,A5P=.43,A5R=5.75,A5K=['mona','futaba','kasumi','yusuke','crow','makoto','ryuji','haru','ann','joker'];
 function vRecap(){return '<section id="aoa" aria-label="연말 결산"></section>'}
 const a5Fit=()=>{const e=$('#aoa');if(!e)return;const W=innerWidth,H=innerHeight,c=Math.max(W/1920,H/1080);for(const [k,v] of [['--kc',c],['--kn',Math.min(W/1920,H/1080)],['--ax',(W-1920*c)/2+'px'],['--ay',(H-1080*c)*.7+'px']])e.style.setProperty(k,v);a5ShFit(e,W,H)};
 addEventListener('resize',a5Fit);
@@ -2094,9 +2096,11 @@ const A5S={
   joker:D=>D.goty&&a5Cv(D.goty,330,285,430,-5)+a5St((D.goty.myScore!=null?a5N(Math.round(D.goty.myScore),'점'):'')+a5Tx(`……${D.y}년은, 이걸로 하지.`,D.T(D.goty)),'left:200px;--b:40px;--c:#ff2a3c;--f:84px;--e:0px'),   // The show's over
 };
 /* 영상: 파일을 한 번 받아 두고(Map) 볼 때마다 새 <video>에. 다음 장면은 미리 준비 */
-const a5Blob=k=>{let p=A5.b.get(k);if(!p){p=fetch(`art/aoa/${k}.mp4?v=${A5V[k]?2:1}`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b));p.catch(()=>A5.b.delete(k));A5.b.set(k,p)}return p};
-const a5Vid=k=>a5Blob(k).then(u=>new Promise((ok,no)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.onloadeddata=()=>{v.onloadeddata=null;if(A5V[k])return ok(v);v.onseeked=()=>{v.onseeked=null;ok(v)};v.currentTime=A5T-A5P};v.onerror=no;v.src=u;v.load()}));
-function a5Load(){if(A5.ld)return;A5.ld=1;(async()=>{for(const k of [...Object.keys(A5V),...A5K])await a5Blob(k).catch(()=>{});A5.ld=0})()}
+/* 모르가나 영상(mona.mp4)만 앞에 A5R초짜리 돌진이 붙어 있음(소리도 그 안에). 예고장에서 넘어올 때만 처음부터, 아니면 다른 장면처럼 컷 직전부터 */
+const a5Ct=k=>A5T+(k==='mona'?A5R:0);
+const a5Blob=k=>{let p=A5.b.get(k);if(!p){p=fetch(`art/aoa/${k}.mp4?v=${A5V[k]||k==='mona'?2:1}`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b));p.catch(()=>A5.b.delete(k));A5.b.set(k,p)}return p};
+const a5Vid=(k,rush)=>a5Blob(k).then(u=>new Promise((ok,no)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.onloadeddata=()=>{v.onloadeddata=null;if(A5V[k])return ok(v);v.onseeked=()=>{v.onseeked=null;ok(v)};v.currentTime=rush?0:a5Ct(k)-A5P};v.onerror=no;v.src=u;v.load()}));
+function a5Load(){sfxLoad('cut');if(A5.ld)return;A5.ld=1;(async()=>{for(const k of [...Object.keys(A5V),...A5K])await a5Blob(k).catch(()=>{});A5.ld=0})()}
 const a5Yr=(c,d)=>YEARS.length>1?`<button type="button" data-a5y="${d}" aria-label="${d>0?'다음':'이전'} 연도">${c}</button>`:'';
 const A5B='<button type="button" class="bk5" data-a5="back" aria-label="뒤로">←</button>',a5M=(k,l,i=0,r=0)=>`<button type="button" class="m5" data-a5="${k}" style="--i:${i};--r:${r}deg">${l}</button>`;
 /* 띠가 오른쪽 인물을 너무 가리지 않게 글자를 줄임 */
@@ -2131,16 +2135,18 @@ async function a5Go(s,i=0){const R=$('#aoa');if(!R)return;const t=++A5.t,D=A5.D=
   if(s==='home'){e.className='hm6';e.innerHTML=a5Home();[...R.children].forEach(c=>{c.querySelector('video')?.pause();c.remove()});R.append(e);a5Fit();a5Shops(e);a5Pre();return a5Load()}
   if(s==='play'){const [k,h]=A5.L[i];e.className='sc5 play'+(k==='card'?' lt':'');e.innerHTML=`${k==='card'?h:`<div class="aa"></div><div class="ab">${h}</div>`}<div class="pg5">${A5.L.map((x,j)=>`<button type="button" data-a5i="${j}" aria-label="${j+1}번째 장면"${j===i?' aria-current="true"':''}></button>`).join('')}<button type="button" class="nx" data-a5="next">${i<A5.L.length-1?'다음':'결과'} ▶</button></div>${A5B}`}
   else e.innerHTML=(s==='result'?a5Result:a5Stats)(D),e.className=s==='result'?'rs5':'sa5';
-  let v=null;
+  let v=null;const K=s==='play'?A5.L[i][0]:'',T=a5Ct(K),rush=K==='mona'&&!calm&&!!R.querySelector('.lt');
   const old=R.querySelector('.lt');if(old&&s==='play'&&i&&!calm)old.classList.add('bye');   // 예고장을 휙 날리고 첫 장면으로
   if(s==='play'&&A5.L[i][0]==='card'){a5Pre();await Promise.race([Promise.all([A5.pi.at(-1).decode().catch(()=>{}),document.fonts.load('40px "Black Han Sans"','가').catch(()=>{}),document.fonts.load('900 40px "Noto Serif KR"',e.textContent).catch(()=>{})]),new Promise(r=>setTimeout(r,1500))])}
-  else if(s==='play')v=await Promise.race([Promise.all([a5Vid(A5.L[i][0]).catch(()=>null),new Promise(r=>setTimeout(r,old&&i&&!calm?260:0))]).then(x=>x[0]),new Promise(r=>setTimeout(r,6000,null))]);
+  else if(s==='play')v=await Promise.race([Promise.all([a5Vid(K,rush).catch(()=>null),new Promise(r=>setTimeout(r,old&&i&&!calm?260:0))]).then(x=>x[0]),new Promise(r=>setTimeout(r,6000,null))]);
   if(t!==A5.t||!e||$('#aoa')!==R)return;
-  if(v){v.setAttribute('aria-hidden','true');e.querySelector('.aa').prepend(v)}
+  if(v){v.setAttribute('aria-hidden','true');e._T=T;const A=e.querySelector('.aa');A.prepend(v);if(rush){e.classList.add('in5');v.muted=false;v.volume=.27;A.insertAdjacentHTML('beforeend',`<p class="fu5"><span>${D.arr.length>9?`게임이 ${D.arr.length}개?`:'올해 게임들?'} 싹 다 해치워!</span></p>`)}}
   [...R.children].forEach(c=>{c.querySelector('video')?.pause();c.remove()});R.append(e);a5Fit();if(s==='play')v||!e.matches('.lt')?a5Trim(e,1400):a5Fit5(e);if(s==='stats')a5Pick(e.querySelector('.on5'));
   const on=()=>{if(e.classList.contains('on'))return;e.classList.add('on');A5.ot=setTimeout(()=>e.classList.add('ok'),calm?0:e.matches('.lt')?1950:700)};
   if(!v||calm){if(v)v.currentTime=Math.max(0,v.duration-.02);on()}
-  else{v.play().catch(on);const w=()=>{if(t!==A5.t)return;v.currentTime>=A5T?on():requestAnimationFrame(w)};w()}
+  else{let hit=0;v.play().catch(()=>{v.muted=true;return v.play()}).catch(on);
+    const w=()=>{if(t!==A5.t||e.classList.contains('on'))return;const c=v.currentTime;if(rush){e.classList.toggle('fu',c>1.92&&c<3.25);if(c>4.32)e.classList.remove('in5')}   // 대사창이 떠 있는 동안만 새 대사. 화면이 하얘진 사이에 그림 자리를 되돌림
+      if(!hit&&c>=T-.05){hit=1;sfx('cut')}c>=T?on():requestAnimationFrame(w)};w()}
   if(s==='play'&&i+1<A5.L.length)a5Blob(A5.L[i+1][0]).catch(()=>{});a5Load()}
 const a5Tt=(w,y)=>`<div class="tt5">${a5N(w).slice(0,-6)}<div class="yy5">${a5Yr('◀',-1)}${y}${a5Yr('▶',1)}</div></div></div>`;
 function a5Result(D){const l=D.my.slice(0,5);if(D.goty&&l[0]!==D.goty){const i=l.indexOf(D.goty);if(i>0)l.splice(i,1);else l.length=Math.min(l.length,4);l.unshift(D.goty)}
@@ -2162,7 +2168,7 @@ function a5Stats(D){const G=A5.G={},key=(k,l,t)=>(G[k]=[t,l],`data-a5g="${k}"`),
 function a5Pick(b){const G=A5.G?.[b?.dataset.a5g],e=$('#aoa .bt5');if(!G||!e)return;document.querySelectorAll('#aoa .on5').forEach(x=>x.classList.toggle('on5',x===b));b.classList.add('on5');
   e.querySelector('span').innerHTML=`<b>${G[1].length}</b>${esc(G[0])}`;e.querySelector('div').innerHTML=[...G[1]].sort((a,b)=>(b.myScore??-1)-(a.myScore??-1)).map(g=>`<button type="button" class="tc5" data-id="${g.id}" title="${esc(g.titleKo||g.titleEn)}">${a5Img(g)}</button>`).join('')}
 function a5Next(d){const e=$('#aoa>.play');if(!e||A5.s!=='play')return;   // 아직 나오는 중이면 먼저 다 보여 주고, 한 번 더 누르면 다음
-  if(d>0&&!e.classList.contains('ok')){clearTimeout(A5.ot);const v=e.querySelector('video');if(v&&v.currentTime<A5T)v.currentTime=A5T+.15;e.classList.add('on','end','ok');return}
+  if(d>0&&!e.classList.contains('ok')){clearTimeout(A5.ot);const v=e.querySelector('video');if(v&&v.currentTime<e._T){if(v.currentTime<e._T-.05)sfx('cut');v.muted=true;v.currentTime=e._T+.15}e.classList.remove('in5','fu');e.classList.add('on','end','ok');return}
   if(d<0&&!A5.i)return a5Go('home',0,1);a5Go('play',A5.i+d)}
 function a5Year(d){const y=[...YEARS].sort(),i=y.indexOf(ui.year)+d;if(!y[i])return;ui.year=y[i];saveUi();a5Go(A5.s==='play'?'home':A5.s,0,1)}
 function a5Back(){A5.s==='home'?recapExit():a5Go('home',0,1)}
@@ -2589,8 +2595,8 @@ async function smCover0(g){const c=document.createElement('canvas');c.width=480;
   return c}
 /* 소환 소리 둘(2026-12-24 사용자가 준 영상의 같은 장면에서 따옴): start = 눈이 나오고 캐릭터가 튀어나올 때(.37초에 튀어나옴), break = 카드가 부서질 때.
    영상에 세 번 나오는 같은 장면을 겹쳐 셋에 똑같이 든 소리만 남겨서 노래·목소리는 빠져 있음 */
-const SFX={g:{start:.27,break:.31}};
-function sfxLoad(){if(SFX.p)return;SFX.p=1;for(const k of ['start','break'])fetch(`art/sm-${k}.mp3?v=1`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b)).then(b=>SFX[k]=b).catch(()=>{SFX.p=0})}
+const SFX={g:{start:.27,break:.31,cut:.23}};   // cut = 결산 총공격의 마무리 컷이 뜰 때
+function sfxLoad(...ks){for(const k of ks.length?ks:['start','break']){if(SFX.p?.[k])continue;(SFX.p||={})[k]=1;fetch(k==='cut'?'art/aoa/cut.mp3?v=1':`art/sm-${k}.mp3?v=1`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b)).then(b=>SFX[k]=b).catch(()=>{SFX.p[k]=0})}}
 function sfx(k){if(!SFX[k])return;try{const ac=SFX.ac||=new AudioContext();ac.resume();const n=ac.createBufferSource(),v=ac.createGain();n.buffer=SFX[k];v.gain.value=SFX.g[k];n.connect(v).connect(ac.destination);n.start();
   return()=>{try{v.gain.setTargetAtTime(0,ac.currentTime,.04);n.stop(ac.currentTime+.25)}catch{}}}catch{}}   // 돌려주는 함수 = 건너뛸 때 스르르 끄기
 async function summon(id){const g=S.games[id];if(!g||document.querySelector('.sm'))return;
