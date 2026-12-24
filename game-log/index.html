@@ -658,9 +658,10 @@ body[data-view=list] header h1{padding-right:0}
 .pfs{overflow-x:auto;max-width:100%}.pfs button{flex:none}}
 html.calm{.fan.pre .pp{transform:none;opacity:1}.fan.pre .ln{clip-path:none}.gh,.gh *,.gh *::before,.gh *::after,.gk,.fan *{animation:none!important;transition:none!important}}
 /* ---- 라이브러리 게임 상세(2026-12-23 사용자: 페르소나 소환 모션 → 오른쪽에 뜬 표지, 왼쪽에 게임 정보). 단위 --u는 화면 맞춤 ---- */
-/* 소환 장면: 배경이 빈 캐릭터 영상 뒤로, 라이브러리의 노랑(고리는 계속 퍼짐)이 상세 화면의 갈색으로 서서히 바뀜 */
-.sm{--u:min(1vh,.5625vw);position:fixed;inset:0;z-index:70;overflow:hidden;cursor:pointer}.sm:before{content:'';position:absolute;inset:0;background:#d98a00;animation:smIn .55s .2s ease-in-out both}.sm .pbg{animation:smIn .85s .45s cubic-bezier(.45,0,.4,1) both}
-body:has(>.sm) .fan>:not(.rgs){opacity:0!important;transition:opacity .2s!important}
+/* 소환 장면: 배경이 빈 캐릭터 영상 */
+.sm{--u:min(1vh,.5625vw);position:fixed;inset:0;z-index:70;overflow:hidden;cursor:pointer}.sm:before{content:'';position:absolute;inset:0;background:#d98a00;opacity:0}.sm .pbg{opacity:0}
+/* 눈이 나오는 동안은 라이브러리가 그대로(멈춘 채) 보이고, 캐릭터가 튀어나오며 노랑이 쓸고 지나간 뒤(.on)부터 갈색으로 */
+.sm.on{background:#ffe900}.sm.on:before{opacity:1;animation:smIn .32s .05s ease-in-out both}.sm.on .pbg{opacity:1;animation:smIn .5s .16s cubic-bezier(.45,0,.4,1) both}
 @keyframes smIn{from{opacity:0}}
 .sm canvas{position:absolute;left:0;top:0}.sm .v{inset:0;width:100%;height:100%;object-fit:cover}
 #dlg>.v{position:absolute;inset:0;z-index:5;width:100%;height:100%;object-fit:cover;cursor:pointer}   /* 노란 고리가 열리는 동안은 상세 화면 위에 */
@@ -702,15 +703,14 @@ body:has(>.sm) .fan>:not(.rgs){opacity:0!important;transition:opacity .2s!import
 .phd small{display:block;font:700 calc(2.3*var(--u))/1.2 var(--hf);color:#e9cf95;min-height:1.2em}
 .phd h2{margin:calc(.9*var(--u)) 0 0;font:800 calc(6.6*var(--u))/1.2 var(--sf);letter-spacing:-.045em;color:#fff6d8;overflow-wrap:anywhere}.phd h2.l{font-size:calc(5*var(--u))}
 .phd p{display:flex;flex-wrap:wrap;align-items:center;gap:calc(.8*var(--u)) calc(2*var(--u));margin:calc(1.5*var(--u)) 0 0;font:700 calc(2.1*var(--u))/1.3 var(--hf);color:#e9cf95}.phd p span{display:inline-flex;align-items:center;gap:.45em}.phd p i{display:inline-grid;width:1.35em;height:1.35em}.phd p :is(svg,img){width:100%;height:100%;border-radius:28%}
-/* 내 점수 = 큰 노란 동그라미(둘레가 점수만큼 참), 티어는 모서리에 붙인 딱지, 한줄평은 그 옆 말풍선 */
-.psc{display:flex;align-items:center;gap:calc(4.6*var(--u));margin-top:calc(3.4*var(--u))}
-.psc .pmy{position:relative;flex:none;width:calc(27*var(--u));aspect-ratio:1;border-radius:50%;background:conic-gradient(#ffd42a calc(var(--p)*1%),#ffffff1f 0)}
+/* 내 점수 = 큰 노란 동그라미(둘레가 점수만큼 참), 티어는 모서리에 붙인 딱지. 한줄평은 제목 아래 글자만 한 줄로(길면 --f로 줄이고, 그래도 넘치면 두 줄) */
+.psc{display:flex;align-items:center;gap:calc(4.6*var(--u));margin-top:calc(3*var(--u))}
+.psc .pmy{position:relative;flex:none;width:calc(25*var(--u));aspect-ratio:1;border-radius:50%;background:conic-gradient(#ffd42a calc(var(--p)*1%),#ffffff1f 0)}
 .psc .pmy::before{content:'';position:absolute;inset:calc(1*var(--u));border-radius:50%;background:#ffcb1f;border:calc(.9*var(--u)) solid #1d1107}
-.psc .pmy>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.7*var(--u));color:#2a1704;font:800 calc(2.2*var(--u))/1 var(--hf)}.psc .pmy b{font:800 calc(11.6*var(--u))/.9 var(--sf);letter-spacing:-.05em}.psc .pmy b.t{font-size:calc(5.2*var(--u))}
+.psc .pmy>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.7*var(--u));color:#2a1704;font:800 calc(2.2*var(--u))/1 var(--hf)}.psc .pmy b{font:800 calc(11.6*var(--u))/.9 var(--sf);letter-spacing:-.05em}.psc .pmy b.h{font-size:calc(9.6*var(--u))}.psc .pmy b.t{font-size:calc(5.2*var(--u))}
 .psc .tr{position:absolute;right:calc(-2.2*var(--u));top:calc(-1.4*var(--u));width:calc(10*var(--u));aspect-ratio:1;border-radius:50%;padding:calc(.45*var(--u));background:linear-gradient(135deg,var(--m1),var(--m3) 28%,var(--m2) 50%,var(--m4) 68%,var(--m1));rotate:8deg}.psc .tr em{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#1d1107;color:var(--gd);font:800 calc(5.6*var(--u))/1 var(--sf);font-style:normal}
-.psc .sd{display:grid;gap:calc(2*var(--u));justify-items:start}
-.pon{position:relative;margin:0;padding:calc(1.9*var(--u)) calc(3*var(--u));border-radius:calc(3.4*var(--u));background:#fff4d2;color:#2a1704;font:800 calc(2.9*var(--u))/1.4 var(--hf);letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:pretty}.pmy+.sd .pon::before{content:'';position:absolute;left:calc(-2.2*var(--u));top:50%;translate:0 -50%;border:calc(1.5*var(--u)) solid #0000;border-left:0;border-right:calc(2.8*var(--u)) solid #fff4d2}
-.pbb{display:flex;align-items:flex-start;gap:calc(1.6*var(--u))}.pbb span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.6*var(--u));width:calc(12*var(--u));aspect-ratio:1;border-radius:50%;background:#00000061;box-shadow:inset 0 0 0 max(1px,calc(.18*var(--u))) #ffd98a59;color:#e9cf95;font:700 calc(1.8*var(--u))/1 var(--hf)}.pbb b{font:800 calc(4.6*var(--u))/1 var(--sf);letter-spacing:-.04em;color:#fff6d8}.pbb span+span{margin-top:calc(1.6*var(--u))}
+.pon{margin:calc(3*var(--u)) 0 0;font:800 calc(var(--f)*var(--u))/1.35 var(--hf);letter-spacing:-.025em;color:var(--gd);white-space:nowrap}.pon.w{white-space:normal;text-wrap:balance}
+.pbb{display:flex;align-items:flex-start;gap:calc(1.6*var(--u))}.pbb span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.6*var(--u));width:calc(14*var(--u));aspect-ratio:1;border-radius:50%;background:#00000061;box-shadow:inset 0 0 0 max(1px,calc(.18*var(--u))) #ffd98a59;color:#e9cf95;font:700 calc(2*var(--u))/1 var(--hf)}.pbb b{font:800 calc(5.4*var(--u))/1 var(--sf);letter-spacing:-.04em;color:#fff6d8}.pbb span+span{margin-top:calc(1.6*var(--u))}
 /* 시작 → 시간 → 엔딩을 한 줄기 길로 */
 .pjr{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:calc(2*var(--u));width:min(100%,calc(74*var(--u)));margin-top:calc(3.4*var(--u));padding-top:calc(6*var(--u));font:700 calc(2.1*var(--u))/1.3 var(--hf);color:#e9cf95}
 .pjr svg.w{position:absolute;left:calc(1.2*var(--u));right:calc(1.2*var(--u));top:0;width:calc(100% - 2.4*var(--u));height:calc(5*var(--u));overflow:visible}.pjr path{fill:none;stroke:#ffcf3d;stroke-width:calc(.42*var(--u));stroke-linecap:round;stroke-dasharray:0 calc(1.35*var(--u));vector-effect:non-scaling-stroke}
@@ -1980,14 +1980,15 @@ const smQuad=n=>{const a=SMQ[Math.floor(n)],b=SMQ[Math.ceil(n)];return a&&b?a.ma
 function quadInv(q){const [x0,y0,x1,y1,x2,y2,x3,y3]=q,a=x1-x2,b=x3-x2,c=x0-x1+x2-x3,d=y1-y2,e=y3-y2,f=y0-y1+y2-y3,D=a*e-b*d,g=(c*e-b*f)/D,h=(a*f-c*d)/D,
   A=x1-x0+g*x1,B=x3-x0+h*x3,C=x0,E=y1-y0+g*y1,F=y3-y0+h*y3,G=y0,m=[F-G*h,G*g-E,E*h-F*g,C*h-B,A-C*g,B*g-A*h,B*G-C*F,C*E-A*G,A*F-B*E],s=A*F-B*E+B*G*g-A*G*h+C*(E*h-F*g);return m.map(v=>v/s)}
 const SMS=`#version 300 es
-precision highp float;in vec2 p;out vec4 o;uniform sampler2D v,c;uniform mat3 h;uniform float q,s,e;uniform vec3 t;
+precision highp float;in vec2 p;out vec4 o;uniform sampler2D v,c;uniform mat3 h;uniform float q,s,e,m;uniform vec3 t;
 vec4 ch(vec2 p){if(p.x>1.)return vec4(0.);float y=clamp(p.y,.001,.999)*.5;vec3 r=texture(v,vec2(p.x,y)).rgb,d=texture(v,vec2(p.x,y+.5)).rgb;float a=clamp((d.r-.115)/.72,0.,1.);
-  vec2 u=(p*vec2(1280.,720.)/1.6-t.xy)/t.z/vec2(480.,720.);float m=s*smoothstep(.3,.7,(d.b-d.r)/.13);r=mix(r,textureLod(c,fract(u),0.).rgb,m);
+  vec2 u=(p*vec2(1280.,720.)/1.6-t.xy)/t.z/vec2(480.,720.);float n=s*smoothstep(.3,.7,(d.b-d.r)/.13);r=mix(r,textureLod(c,fract(u),0.).rgb,n);
   vec3 w=h*vec3(p*vec2(1920.,1080.),1.);vec2 k=w.xy/w.z,e=min(k,1.-k)/max(fwidth(k),1e-6);float g=q*clamp(min(e.x,e.y)+.5,0.,1.);
   vec3 z=texture(c,k).rgb;vec2 b=min(k,1.-k)*vec2(480.,720.);z=mix(vec3(1.,.953,.722),z,smoothstep(9.,11.,min(b.x,b.y)));
   r=mix(r,z,g);a=max(a,g);return vec4(r*a,a);}
 // e = 카드가 부서진 뒤 지난 시간(초, 그 전엔 -1). 주먹 자리에서 노랑이 터져 화면을 덮고 → 캐릭터가 왼쪽으로 휙 빠지고 → 그 자리에서 고리가 열리며 상세 화면이 드러남
-void main(){if(e<0.){o=ch(p);return;}
+void main(){if(e<0.){o=ch(p);if(m>0.){if(m>1.65&&m<3.1){if(p.x>.45)o=vec4(0.);else if(min(o.r,o.g)>.85&&o.b<.35)o.rgb=vec3(1.,.914,0.)*o.a;}   /* 영상에 남은 노란 원(장면 32~35)은 이쪽 노랑으로 */
+    float d=length((p-vec2(.33,.5))*vec2(1.7778,1.)),w=fwidth(d);o+=vec4(mix(vec3(1.,.914,0.),vec3(1.,.98,.72),smoothstep(.09,0.,m-d)),1.)*smoothstep(w,-w,d-m)*(1.-o.a);}return;}
   float d=length((p-vec2(.664,.165))*vec2(1.7778,1.)),w=fwidth(d);
   float R=1.7*(1.-pow(1.-clamp(e/.13,0.,1.),2.4)),k=clamp((e-.25)/.36,0.,1.),H=1.9*(1.-pow(1.-k,1.9))-.02;
   float y=smoothstep(w,-w,d-R);vec3 Y=mix(vec3(1.,.914,.0),vec3(1.,.98,.72),smoothstep(.16,.0,R-d)*step(R,1.69));
@@ -1995,8 +1996,9 @@ void main(){if(e<0.){o=ch(p);return;}
   vec4 c=vec4(0.);float u=clamp((e-.16)/.15,0.,1.),X=1.12*u*u;
   if(u<=0.)c=ch(p);else if(u<1.){float b=1.12*2.*u/.15*.013,j=fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5);for(int i=0;i<12;i++)c+=ch(p+vec2(X+b*((float(i)+j)/12.-.5),0.));c/=12.;}
   o=c+vec4(Y*y,y)*(1.-c.a);}`;
-/* 끝맺음 박자(초, 셰이더 안 숫자와 한 벌): at = 부서지는 장면, cut = 노랑이 다 덮여 상세 화면을 뒤에 까는 때, end = 고리가 다 빠짐 */
-const SMF={at:67,cut:.13,end:.62};
+/* 앞부분(장면 번호): pop = 눈 뒤에서 노랑이 번지기 시작, on = 다 덮여 라이브러리를 치우는 때.
+   끝맺음 박자(초, 셰이더 안 숫자와 한 벌): at = 부서지는 장면, cut = 노랑이 다 덮여 상세 화면을 뒤에 까는 때, end = 고리가 다 빠짐 */
+const SMF={pop:23,on:33,at:67,cut:.13,end:.62};
 const SMV={};
 /* 라이브러리에 들어와 쉬는 동안 영상·셰이더·첫 장면까지 다 준비해 둠(누르는 순간엔 할 일이 없게) */
 function smLoad(){return SMV.p||=(async()=>{
@@ -2004,7 +2006,7 @@ function smLoad(){return SMV.p||=(async()=>{
   const cv=document.createElement('canvas');cv.className='v';const gl=cv.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'high-performance'});if(!gl)throw Error('webgl2');
   const P=gl.createProgram();for(const [k,x] of [[gl.VERTEX_SHADER,'#version 300 es\nout vec2 p;void main(){vec2 a=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;p=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}'],[gl.FRAGMENT_SHADER,SMS]]){const S=gl.createShader(k);gl.shaderSource(S,x);gl.compileShader(S);gl.attachShader(P,S)}
   gl.linkProgram(P);if(!await new Promise(y=>glDone(gl,P,gl.getExtension('KHR_parallel_shader_compile'),y)))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
-  const U={};for(const n of ['v','c','h','q','s','t','e'])U[n]=gl.getUniformLocation(P,n);gl.uniform1i(U.v,0);gl.uniform1i(U.c,1);
+  const U={};for(const n of ['v','c','h','q','s','t','e','m'])U[n]=gl.getUniformLocation(P,n);gl.uniform1i(U.v,0);gl.uniform1i(U.c,1);
   const X=[0,1].map(i=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);for(const [a,b] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,i?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);return x});
   const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
   // 화면이 크고 그래픽카드가 큰 영상을 가볍게 풀 수 있을 때만 2560, 아니면 1920
@@ -2015,7 +2017,7 @@ function smLoad(){return SMV.p||=(async()=>{
   cv.addEventListener('webglcontextlost',()=>{SMV.v=SMV.p=null},{once:true});
   SMV.cover=c=>{gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D)};
   SMV.up=f=>{const n=smAt(f),q=smQuad(n),i=n-35,z=.42+i*.035;gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);
-    gl.uniform1f(U.q,q?1:0);if(q)gl.uniformMatrix3fv(U.h,false,quadInv(q));gl.uniform1f(U.s,i>=0?1:0);gl.uniform3f(U.t,590-240*z+i*5,150-360*z,z)};
+    gl.uniform1f(U.q,q?1:0);if(q)gl.uniformMatrix3fv(U.h,false,quadInv(q));gl.uniform1f(U.s,i>=0?1:0);gl.uniform1f(U.m,f>SMF.pop&&f<SMF.on+4?2.1*((f-SMF.pop)/10)**2:0);gl.uniform3f(U.t,590-240*z+i*5,150-360*z,z)};
   SMV.draw=e=>{gl.uniform1f(U.e,e);gl.drawArrays(gl.TRIANGLES,0,3)};
   SMV.clear=()=>{gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)};
   // 한 장 그리는 데 오래 걸리는 컴퓨터(그래픽카드를 못 쓰는 등)는 그림판을 반으로 줄여 끊기지 않는 쪽을 고름
@@ -2040,7 +2042,7 @@ async function summon(id){const g=S.games[id];if(!g||document.querySelector('.sm
   const burst=()=>{if(over||fe>=0)return;fe=0;last=performance.now();requestAnimationFrame(fin)};
   try{const cd=await smCover(g);if(document.querySelector('.sm'))return;SMV.cover(cd);SMV.clear();o.innerHTML=PBG;o.append(cv);document.body.append(o);
     addEventListener('keydown',skip,true);o.onclick=end;o.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
-    const hit=t=>{const f=Math.min(SMN-1,Math.round(t*60));SMV.up(f);if(fe<0)SMV.draw(-1);if(f>=SMF.at)burst();return f<SMN-1};   // 화면에 새로 나온 장면만 올림
+    const hit=t=>{const f=Math.min(SMN-1,Math.round(t*60));SMV.up(f);if(fe<0)SMV.draw(-1);if(f>=SMF.on)o.classList.add('on');if(f>=SMF.at)burst();return f<SMN-1};   // 화면에 새로 나온 장면만 올림
     if(v.requestVideoFrameCallback){const f=(_,i)=>{if(!over&&hit(i.mediaTime))v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
     else{const f=()=>{if(!over&&hit(v.currentTime))requestAnimationFrame(f)};requestAnimationFrame(f)}
     v.onended=burst;setTimeout(()=>end(),4000);if(v.currentTime)v.currentTime=0;await v.play()}catch(e){if(over)return;console.warn('[summon]',e);end()}}
@@ -2049,7 +2051,7 @@ const PBG='<div class="pbg" aria-hidden="true"><i class="a"></i><i class="b"></i
 const PCS=(()=>{const J=[[0,0],[4,-3],[-5,4],[3,5],[-4,-4],[5,2]],pt=(c,r)=>{const j=J[(c*2+r*3)%6];return `${c*100/3+(c%3?j[0]:0)}% ${r*25+(r%4?j[1]:0)}%`};
   return Array.from({length:12},(_,i)=>{const c=i%3,R=Math.floor(i/3),a=i*2.4,d=14+(i*7%5)*5;return `clip-path:polygon(${[[c,R],[c+1,R],[c+1,R+1],[c,R+1]].map(p=>pt(...p)).join(',')});--x:${(-17+Math.cos(a)*d*1.3-(c-1)*15).toFixed(1)};--y:${(-22+Math.sin(a)*d-(R-1.5)*17).toFixed(1)};--r:${(i*83%240)-120}deg`})})();
 function pvHtml(g,how){const t=g.titleKo||g.titleEn,go=how==='go',rk=tierL(g),st=stWord(g),my=g.myScore,big=my!=null||rk||st,tr=rk&&my!=null;
-  const [ew,es]={O:['엔딩','봤어요'],진행중:['아직','하는 중'],드랍:['여기서','멈췄어요'],X:['엔딩은','아직이에요']}[g.ending]||[],h=g.playtime,hrs=h==null||h===''?'':h<1?'1시간 미만':Math.floor(h)+'시간',ps=g.plays.filter(p=>p.label),way=(g.startDate?1:0)+(ew?1:0)+(hrs?1:0)>1;
+  const [ew,es]={O:['엔딩','봤어요'],진행중:['아직','하는 중'],드랍:['여기서','멈췄어요'],X:['엔딩은','아직이에요']}[g.ending]||[],h=g.playtime,hrs=h==null||h===''?'':h<1?'1시간 미만':Math.floor(h)+'시간',ps=g.plays.filter(p=>p.label),of=Math.min(3.8,80/[...String(g.oneLiner||' ')].reduce((a,c)=>a+(c===' '?.28:c>'\u2e7f'?.88:.58),0)),way=(g.startDate?1:0)+(ew?1:0)+(hrs?1:0)>1;
   const mt=(TM[g.tier]||TM.N).map((c,i)=>`--m${i+1}:${c}`).join(';');
   return `<div class="pv${go?' go':''}" style="--d:${go?'.5s':'.12s'};--i:${go?'.26s':'.02s'};${mt}"><div class="in">
     ${PBG}
@@ -2057,8 +2059,9 @@ function pvHtml(g,how){const t=g.titleKo||g.titleEn,go=how==='go',rk=tierL(g),st
     <div class="pin" tabindex="-1">
       <div class="phd"><small>${g.titleKo&&g.titleEn&&g.titleEn!==t?esc(g.titleEn):''}</small><h2${t.length>12?' class="l"':''}>${esc(t)}</h2>
         ${ps.length||g.releaseDate?`<p>${ps.map(p=>`<span><i>${ICON[kindOf(p.label)]}</i>${esc(p.label)}${p.hours!=null&&g.plays.length>1?` ${esc(p.hours)}시간`:''}</span>`).join('')}${g.releaseDate?`<span>${esc(fmtRel(g.releaseDate))} 출시</span>`:''}</p>`:''}</div>
-      ${big||g.oneLiner||g.score!=null||g.userScore!=null?`<div class="psc" style="--k:1">${big?`<div class="pmy" style="--p:${my??0}"><span>${my!=null?`내 점수<b>${Math.round(my)}</b>`:rk?`티어<b>${esc(rk)}</b>`:`<b class="t">${esc(st)}</b>`}</span>${tr?`<div class="tr" role="img" aria-label="${esc(rk)} 티어"><em>${esc(rk)}</em></div>`:''}</div>`:''}
-        <div class="sd">${g.oneLiner?`<p class="pon">${esc(g.oneLiner)}</p>`:''}${g.score!=null||g.userScore!=null?`<div class="pbb">${g.score!=null?`<span><b>${Math.round(g.score)}</b>메타</span>`:''}${g.userScore!=null?`<span><b>${fmtUser(g.userScore)}</b>유저</span>`:''}</div>`:''}</div></div>`:''}
+      ${g.oneLiner?`<p class="pon${of<2.5?' w':''}" style="--k:1;--f:${Math.max(2.5,of).toFixed(2)}">${esc(g.oneLiner)}</p>`:''}
+      ${big||g.score!=null||g.userScore!=null?`<div class="psc" style="--k:1">${big?`<div class="pmy" style="--p:${my??0}"><span>${my!=null?`내 점수<b${my>99?' class="h"':''}>${Math.round(my)}</b>`:rk?`티어<b>${esc(rk)}</b>`:`<b class="t">${esc(st)}</b>`}</span>${tr?`<div class="tr" role="img" aria-label="${esc(rk)} 티어"><em>${esc(rk)}</em></div>`:''}</div>`:''}
+        ${g.score!=null||g.userScore!=null?`<div class="pbb">${g.score!=null?`<span><b>${Math.round(g.score)}</b>메타</span>`:''}${g.userScore!=null?`<span><b>${fmtUser(g.userScore)}</b>유저</span>`:''}</div>`:''}</div>`:''}
       ${g.startDate||ew||hrs?`<div class="pjr${way?'':' n'}" style="--k:2">${way?'<svg class="w" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7.6C20 7.6 28 3 50 3S80 7.6 100 7.6"/></svg>':''}${g.startDate?`<div class="s"><b>${esc(fmtRel(g.startDate))}</b>시작</div>`:way?'<div></div>':''}${hrs?`<div class="h">${hrs}</div>`:way?'<div></div>':''}${ew?`<div class="e${g.ending==='O'?' ok':''}"><b>${ew}</b>${es}</div>`:way?'<div></div>':''}</div>`:''}
       ${g.reviewTitle||g.review.trim()?`<article class="art" style="--k:4">${g.reviewTitle?`<h3>${esc(g.reviewTitle)}</h3>`:''}${reviewHtml(g.review)}</article>`:''}
       ${g.blog?`<a class="blogl" style="--k:4" href="${esc(g.blog)}" target="_blank" rel="noopener noreferrer"><i>${/naver\.com/i.test(g.blog)?'N':'B'}</i>${/naver\.com/i.test(g.blog)?'네이버 블로그':'블로그'} 리뷰 <span aria-hidden="true">↗</span></a>`:''}
