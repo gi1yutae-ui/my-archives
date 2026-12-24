@@ -880,7 +880,7 @@ html.calm{.fan.pre .pp{transform:none;opacity:1}.fan.pre .ln{clip-path:none}.gh,
 /* 눈이 나오는 동안은 라이브러리가 그대로(멈춘 채) 보이고, 캐릭터가 튀어나오며 노랑이 쓸고 지나간 뒤(.on)부터 갈색으로 */
 .sm.on{background:#ffe900}.sm.on:before{opacity:1;animation:smIn .32s .05s ease-in-out both}.sm.on .pbg{opacity:1;animation:smIn .5s .16s cubic-bezier(.45,0,.4,1) both}
 @keyframes smIn{from{opacity:0}}
-.sm canvas{position:absolute;left:0;top:0}.sm .v{inset:0;width:100%;height:100%;object-fit:cover}
+.sm canvas{position:absolute;left:0;top:0}.sm .cvi{position:absolute;left:0;top:0;width:480px;height:720px;max-width:none;box-sizing:border-box;border:10px solid #fff3b8;object-fit:cover;transform-origin:0 0;pointer-events:none}.sm .v{inset:0;width:100%;height:100%;object-fit:cover}
 .sm.cut{background:none}.sm.cut:before,.sm.cut .pbg{display:none}   /* 노란 고리가 열리는 동안은 그림판만 상세 화면 위에 */
 .pv.wait{opacity:.003;pointer-events:none}.pv.wait *,.pv.wait *::before,.pv.wait *::after{animation-play-state:paused!important}
 #dlg:has(>.pv){width:100vw;height:100vh;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:0;overflow:hidden;background:none;color:#f8ecd0}
@@ -1410,8 +1410,10 @@ const pal=['#2b2d42','#3d5a80','#6d597a','#355c4b','#8d5a3b','#4a4e69','#264653'
 const hasImg=t=>typeof t==='string'&&/^(data:image\/|https:\/\/)/.test(t);
 /* 고화질 표지(2026-12-24): art/hd/<해시>.webp = 기록의 표지(주소 끝의 해시)를 가로세로 2배로 키운 것.
    표지를 바꾸면 해시가 달라져 저절로 새 표지가 그대로 나옴. 크게 보이는 곳에서만 쓰고, 받는 동안엔 원래 표지가 뒤에 보임 */
-const HDC=new Set('0c51a38c732748a90d2f 0cada3175893a6500523 14ef737ff940fba4b542 186b3a169892f649a064 1883e1f8bddac7f1127b 1891253ed82e2249bf1f 2f37fc25425ae433e27f 305cf4e05e49a2c6a7b9 3c6a5a0e6ad80bef68e4 6f88b9a2f8c5bcdade0e 713b11168b45e3c2fe90 78b5a404371be9a3a5ed 7fe8dada316d3d13b230 82000c9dc90f03bb8d68 8240dcb69aea51902c11 946aed1a06fc283196df 98e8beb86ae5eb3019ab a1b616b5ae59f4c4f532 a1de69a143eda154af04 a31209aa3c3f65543ce3 b244c7b528ec34c01a11 bc859c57332bef0cf2f0 c18109b6e34bd48d982c c4bccf51fd45e7711ea6 c9fa97de79b71a794613 d77d61b6a3afd9cd9932 e12644a1dc3980950057 e58f948855665df23aa1 e9a7785586b8dadd4047 edf325c7d78809e46fa4 efac669427b5b72c2d62 f2318a02d5cd3997996c fafb6451dd54b9bb4283 fe184df181e2ad812bf4'.split(' '));
-const big=g=>{const h=/\/([0-9a-f]{20})\.\w+$/.exec(g?.thumb||'')?.[1];return h&&HDC.has(h)?`art/hd/${h}.webp`:g?.thumb||''};
+const HDC=new Set('0c51a38c732748a90d2f 0cada3175893a6500523 14ef737ff940fba4b542 186b3a169892f649a064 1883e1f8bddac7f1127b 1891253ed82e2249bf1f 2f37fc25425ae433e27f 305cf4e05e49a2c6a7b9 3c6a5a0e6ad80bef68e4 6f88b9a2f8c5bcdade0e 713b11168b45e3c2fe90 78b5a404371be9a3a5ed 7fe8dada316d3d13b230 82000c9dc90f03bb8d68 8240dcb69aea51902c11 946aed1a06fc283196df 98e8beb86ae5eb3019ab a1b616b5ae59f4c4f532 a1de69a143eda154af04 a31209aa3c3f65543ce3 b244c7b528ec34c01a11 bc859c57332bef0cf2f0 c18109b6e34bd48d982c c4bccf51fd45e7711ea6 c9fa97de79b71a794613 d77d61b6a3afd9cd9932 e12644a1dc3980950057 e58f948855665df23aa1 e9a7785586b8dadd4047 edf325c7d78809e46fa4 efac669427b5b72c2d62 f2318a02d5cd3997996c fafb6451dd54b9bb4283 fe184df181e2ad812bf4 niMUubpU9y1PxNvYmDfb8QFD w48z6bzefZPrRcJHc7L8SO66'.split(' '));
+const PSU=/^https:\/\/image\.api\.playstation\.com\//;   // 플스 그림: 다른 사이트의 캔버스·WebGL이 읽는 걸 막아 둠(CORS 없음). 파일 이름을 해시 대신 씀
+const big=g=>{const u=g?.thumb||'',h=/\/(\w{20,})\.\w+(?:\?.*)?$/.exec(u)?.[1];return h&&HDC.has(h)?`art/hd/${h}.webp`:PSU.test(u)?u.replace('?w=440',''):u};
+const lookU=g=>PSU.test(g.thumb)?big(g):g.thumb;   // 조각 자리를 읽을 그림
 function thumb(g,hd){
   if(hasImg(g.thumb))return `<img class="thumb" src="${esc(hd?big(g):g.thumb)}" alt="" ${/^data:|\/storage\/v1\//.test(g.thumb)?'crossorigin="anonymous" ':''}${hd&&big(g)!==g.thumb?`style="background:url(&quot;${esc(g.thumb)}&quot;) 50%/cover" `:''}decoding="async">`;
   const ch=(g.titleKo||g.titleEn||'?').trim()[0]||'?';
@@ -1890,10 +1892,10 @@ function tkPaint(anim){const E=TK.el,L=tkTiers();if(!L.includes(TK.t))TK.t=L[0];
 function tkPick(id){if(TK.id===id)return;TK.id=id;const g=S.games[id],E=TK.el;E.querySelectorAll('.tkr').forEach(r=>r.classList.toggle('on',r.dataset.id===id));
   E.querySelector('.tkt').innerHTML=g?`<small>${esc(g.titleKo&&g.titleEn?g.titleEn:g.titleKo||g.titleEn)}</small>${esc(g.oneLiner||(g.titleKo||g.titleEn))}`:'';
   const show=(u,L)=>{if(TK.id!==id)return;TK.look=u?L:null;TK.cv.style.backgroundImage=u?`url("${big(g)}"),url("${u}")`:'none';if(L)L.at=shPut(L);TK.wait=0;TK.w0=performance.now()};TK.wait=1;if(!g||!hasImg(g.thumb))return setTimeout(show,60);
-  const i=new Image,t=performance.now();i.src=g.thumb;Promise.all([shLook(g),i.decode()]).then(([L])=>setTimeout(show,Math.max(0,70-performance.now()+t),g.thumb,{...L,at:[...L.at]}),()=>setTimeout(show,0))}
+  const i=new Image,t=performance.now();i.src=lookU(g);Promise.all([shLook(g),i.decode()]).then(([L])=>setTimeout(show,Math.max(0,70-performance.now()+t),lookU(g),{...L,at:[...L.at]}),()=>setTimeout(show,0))}
 /* 조각에 보일 자리(2026-12-24 사용자: 표지의 아무것도 아닌 부분이 나옴): [가로, 세로, 크기] = 표지의 어느 점을 조각 한가운데에, 몇 배로.
    순서: 직접 끌어 맞춘 것(ext.shard, 표지가 그대로일 때만) → 눈으로 보고 정한 SHF(표지 그림의 지문 → 자리) → 살색·또렷함·색으로 어림한 자리. 조각은 표지 칸(540x810)의 x 46~534, y 186~390 */
-const SHF={'0c268671834ed2d6':[.48,.41,.93],'364e8d0f1752a395':[.47,.15,1],'307070c85cccabe5':[.74,.45,1.3],'23a7cf0723272763':[.53,.59,1.5],'cc6d32596963ea4a':[.42,.81,1.25],'1b33865b172b2721':[.5,.21,.97],'5dab9b6351d1dddd':[.34,.53,1.35],'3371d0b1926a2f55':[.5,.225,1.05],'a734591916342922':[.5,.6,.93],'1270b0e381314382':[.72,.33,1.3],'616964e08db67287':[.5,.24,1.05],'249cf0703c2c2e84':[.42,.64,1.3],'7cd868d8c8a84e8c':[.5,.52,1.25],'b861612317371535':[.6,.23,1.15],'30b23fa7e77df16d':[.47,.41,1.75],'115195c98d0d7173':[.52,.37,1.15],'ade8348d171c2f8a':[.47,.43,1.05],'70f8beacd7170f17':[.45,.34,1],'13f1f2aa70d51b8f':[.5,.45,1.05],'8147916ccc000101':[.5,.5,.93],'144c8ee73ce81b4d':[.42,.62,1.2],'4f4dc5666660f174':[.47,.24,1],'4c5bf30e515cd3d7':[.5,.56,1.05],'0c45272dba582d03':[.45,.43,1.15],'0a2217460e8c5d3c':[.32,.45,1.2],'5575a9e82a0b5e4c':[.5,.6,1],'1713533228614162':[.35,.39,1.15],'908ede4c35828dae':[.27,.42,1.25],'01811130b2b08a92':[.5,.43,1.4],'d01077315ad6870e':[.52,.32,1.2],'a8ac9ea2869a76f5':[.5,.385,.95],'851d3b0fad6f2eac':[.5,.36,1.05],'030364a9b5a16907':[.52,.33,1.05],'8e9191b1c02bc85e':[.55,.3,1.15]};
+const SHF={'fdfbf93ddbf8a449':[.5,.24,1.3],'8383c14667c70103':[.62,.47,1],'0c268671834ed2d6':[.48,.41,.93],'364e8d0f1752a395':[.47,.15,1],'307070c85cccabe5':[.74,.45,1.3],'23a7cf0723272763':[.53,.59,1.5],'cc6d32596963ea4a':[.42,.81,1.25],'1b33865b172b2721':[.5,.21,.97],'5dab9b6351d1dddd':[.34,.53,1.35],'3371d0b1926a2f55':[.5,.225,1.05],'a734591916342922':[.5,.6,.93],'1270b0e381314382':[.72,.33,1.3],'616964e08db67287':[.5,.24,1.05],'249cf0703c2c2e84':[.42,.64,1.3],'7cd868d8c8a84e8c':[.5,.52,1.25],'b861612317371535':[.6,.23,1.15],'30b23fa7e77df16d':[.47,.41,1.75],'115195c98d0d7173':[.52,.37,1.15],'ade8348d171c2f8a':[.47,.43,1.05],'70f8beacd7170f17':[.45,.34,1],'13f1f2aa70d51b8f':[.5,.45,1.05],'8147916ccc000101':[.5,.5,.93],'144c8ee73ce81b4d':[.42,.62,1.2],'4f4dc5666660f174':[.47,.24,1],'4c5bf30e515cd3d7':[.5,.56,1.05],'0c45272dba582d03':[.45,.43,1.15],'0a2217460e8c5d3c':[.32,.45,1.2],'5575a9e82a0b5e4c':[.5,.6,1],'1713533228614162':[.35,.39,1.15],'908ede4c35828dae':[.27,.42,1.25],'01811130b2b08a92':[.5,.43,1.4],'d01077315ad6870e':[.52,.32,1.2],'a8ac9ea2869a76f5':[.5,.385,.95],'851d3b0fad6f2eac':[.5,.36,1.05],'030364a9b5a16907':[.52,.33,1.05],'8e9191b1c02bc85e':[.55,.3,1.15]};
 const shBits=h=>{let n=0;for(let i=0;i<16;i+=4){let v=parseInt(h.slice(i,i+4),16);while(v){n+=v&1;v>>=1}}return n},shDiff=(a,b)=>{let s='';for(let i=0;i<16;i+=4)s+=(parseInt(a.slice(i,i+4),16)^parseInt(b.slice(i,i+4),16)).toString(16).padStart(4,'0');return shBits(s)};
 function shRead(i){const W=60,H=90,c=document.createElement('canvas');c.width=180;c.height=270;const x=c.getContext('2d',{willReadFrequently:true}),r=Math.max(180/i.naturalWidth,270/i.naturalHeight),w=i.naturalWidth*r,h=i.naturalHeight*r;x.imageSmoothingQuality='high';x.drawImage(i,(180-w)/2,(270-h)/2,w,h);
   const d=x.getImageData(0,0,180,270).data,p=new Float32Array(W*H*3);for(let y=0;y<270;y++)for(let q=0;q<180;q++)for(let k=0;k<3;k++)p[((y/3|0)*W+(q/3|0))*3+k]+=d[(y*180+q)*4+k]/9;
@@ -1905,7 +1907,7 @@ function shRead(i){const W=60,H=90,c=document.createElement('canvas');c.width=18
     v[n]=.5*e+(R>G&&G>B*.95&&R>70&&R-B>15&&R-B<140&&sat>.12&&sat<.6?2*(1-.4*e):0)+Math.hypot(R-m[0],G-m[1],B-m[2])/255}
   let bv=-1,bx=.5,by=.4;blur(v).forEach((a,n)=>{const X=n%W/W,Z=(n/W|0)/H,t=(.3+a)*Math.exp(-(((Z-.36)/.35)**2)-((X-.5)/.35)**2);if(t>bv){bv=t;bx=X;by=Z}});return {id,at:[bx,by,1.1]}}
 const shMem={};
-async function shLook(g){const u=g.thumb;let m=shMem[u];if(!m){try{const i=new Image;if(/^data:|\/storage\/v1\//.test(u))i.crossOrigin='anonymous';i.src=u;await i.decode();m={r:i.naturalWidth/i.naturalHeight,id:'',at:[.5,.4,1.05]};try{Object.assign(m,shRead(i));for(const h in SHF)if(shDiff(h,m.id)<7){m.at=SHF[h];break}}catch{}}catch{return {r:2/3,id:'',at:[.5,.4,1.05]}}shMem[u]=m}
+async function shLook(g){const u=lookU(g);let m=shMem[u];if(!m){try{const i=new Image;if(/^data:|\/storage\/v1\//.test(u))i.crossOrigin='anonymous';i.src=u;await i.decode();m={r:i.naturalWidth/i.naturalHeight,id:'',at:[.5,.4,1.05]};try{Object.assign(m,shRead(i));for(const h in SHF)if(shDiff(h,m.id)<7){m.at=SHF[h];break}}catch{}}catch{return {r:2/3,id:'',at:[.5,.4,1.05]}}shMem[u]=m}
   const s=g.ext?.shard;return {...m,at:Array.isArray(s)&&s[3]===m.id?s:m.at}}
 /* 표지 칸(540x810) 안에 표지를 놓음. 조각에 빈 곳이 생기지 않는 데까지만 */
 function shPut(L){const [fx,fy]=L.at,s=Math.min(3,Math.max(.905,L.at[2])),w=Math.max(540,810*L.r)*s,h=w/L.r,ox=(w-540*s)/2,oy=(h-810*s)/2,l=Math.min(44,Math.max(536-w,262-ox-fx*540*s)),t=Math.min(184,Math.max(392-h,318-oy-fy*810*s)),k=n=>`calc(${n.toFixed(1)}*var(--k))`,c=TK.cv.style;
@@ -2388,6 +2390,9 @@ const smQuad=n=>{const i=Math.floor(n),a=SMQ[i],b=SMQ[i+1]||a,t=n-i;return a&&n<
 /* 가로·세로 0~1인 네모를 네 귀퉁이 q에 맞추는 3x3 행렬의 역행렬(세로 우선) */
 function quadInv(q){const [x0,y0,x1,y1,x2,y2,x3,y3]=q,a=x1-x2,b=x3-x2,c=x0-x1+x2-x3,d=y1-y2,e=y3-y2,f=y0-y1+y2-y3,D=a*e-b*d,g=(c*e-b*f)/D,h=(a*f-c*d)/D,
   A=x1-x0+g*x1,B=x3-x0+h*x3,C=x0,E=y1-y0+g*y1,F=y3-y0+h*y3,G=y0,m=[F-G*h,G*g-E,E*h-F*g,C*h-B,A-C*g,B*g-A*h,B*G-C*F,C*E-A*G,A*F-B*E],s=A*F-B*E+B*G*g-A*G*h+C*(E*h-F*g);return m.map(v=>v/s)}
+/* 480x720 그림을 네 귀퉁이 q(화면 px)에 맞추는 matrix3d */
+function quad3d(q){const [x0,y0,x1,y1,x2,y2,x3,y3]=q,a=x1-x2,b=x3-x2,c=x0-x1+x2-x3,d=y1-y2,e=y3-y2,f=y0-y1+y2-y3,D=a*e-b*d,g=(c*e-b*f)/D,h=(a*f-c*d)/D;
+  return `matrix3d(${[(x1-x0+g*x1)/480,(y1-y0+g*y1)/480,0,g/480,(x3-x0+h*x3)/720,(y3-y0+h*y3)/720,0,h/720,0,0,1,0,x0,y0,0,1].map(v=>+v.toFixed(8)).join()})`}
 const SMS=`#version 300 es
 precision highp float;in vec2 p;out vec4 o;uniform sampler2D v,c,w,g;uniform mat3 h;uniform float q,s,e,m;uniform vec3 t;
 vec4 ch(vec2 p){if(p.x>1.)return vec4(0.);float y=texture(v,p).r;vec4 d=texture(w,p);d.xy-=.502;vec3 r=clamp(vec3(y+1.402*d.y,y-.3441*d.x-.7141*d.y,y+1.772*d.x),0.,1.);float a=clamp((d.z-.5)*1.3+.5,0.,1.);
@@ -2443,7 +2448,7 @@ function smLoad(){sfxLoad();return SMV.p||=(async()=>{
   cv.width=W;cv.height=H;SMV.n=-1;
   SMV.cover=c=>{gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D)};
   SMV.up=f=>{let j=f;while(j>0&&!T[j])j--;if(!T[j])return;const n=SMX[f],q=smQuad(n),i=n-35,z=.42+i*.035;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[j][0]);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,T[j][1]);
-    gl.uniform1f(U.q,q?1:0);if(q)gl.uniformMatrix3fv(U.h,false,quadInv(q));gl.uniform1f(U.s,i>=0?1:0);gl.uniform1f(U.m,f>SMF.pop&&f<SMF.on+4?2.1*((f-SMF.pop)/10)**2:0);gl.uniform3f(U.t,590-240*z+i*5,150-360*z,z)};
+    gl.uniform1f(U.q,q&&!SMV.lay?1:0);if(q)gl.uniformMatrix3fv(U.h,false,quadInv(q));gl.uniform1f(U.s,i>=0?1:0);gl.uniform1f(U.m,f>SMF.pop&&f<SMF.on+4?2.1*((f-SMF.pop)/10)**2:0);gl.uniform3f(U.t,590-240*z+i*5,150-360*z,z)};
   const gx=tex(5);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,960,540);
   SMV.draw=e=>{if(e>.185&&e<.41){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,gx,0);gl.viewport(0,0,960,540);gl.uniform1f(U.e,-2);gl.drawArrays(gl.TRIANGLES,0,3);
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,gx);gl.viewport(0,0,cv.width,cv.height)}
@@ -2461,8 +2466,9 @@ function smLoad(){sfxLoad();return SMV.p||=(async()=>{
 /* 표지를 그림판에(고화질이면 720x1080, 아니면 480x720)(표지가 없으면 글자). 가운데 카드에 손을 올리면 미리 만들어 둠 */
 function smCover(g){const k=g.id+g.updatedAt;return SMV.ck===k?SMV.cp:(SMV.ck=k,SMV.cp=smCover0(g))}
 async function smCover0(g){const c=document.createElement('canvas');c.width=480;c.height=720;const x=c.getContext('2d');let ok=0;
-  if(hasImg(g.thumb))try{const m=new Image();if(/^data:|\/storage\/v1\//.test(g.thumb))m.crossOrigin='anonymous';m.src=big(g);await m.decode();if(m.naturalWidth>=720){c.width=720;c.height=1080;x.scale(1.5,1.5)}x.imageSmoothingQuality='high';const k=Math.max(480/m.naturalWidth,720/m.naturalHeight),w=m.naturalWidth*k,h=m.naturalHeight*k;x.drawImage(m,(480-w)/2,(720-h)/2,w,h);x.getImageData(0,0,1,1);ok=1}catch{c.width=480;c.height=720}
-  if(!ok){const t=document.createElement('div');t.innerHTML=thumb({...g,thumb:''});x.fillStyle=t.firstChild.style.background||'#c98a08';x.fillRect(0,0,480,720);x.fillStyle='#fff';x.font='900 240px "Noto Serif KR",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t.textContent,240,370)}
+  let seen='';if(hasImg(g.thumb))try{const m=new Image();if(/^data:|\/storage\/v1\//.test(g.thumb))m.crossOrigin='anonymous';m.src=big(g);await m.decode();seen=m.src;if(m.naturalWidth>=720){c.width=720;c.height=1080;x.scale(1.5,1.5)}x.imageSmoothingQuality='high';const k=Math.max(480/m.naturalWidth,720/m.naturalHeight),w=m.naturalWidth*k,h=m.naturalHeight*k;x.drawImage(m,(480-w)/2,(720-h)/2,w,h);x.getImageData(0,0,1,1);ok=1}catch{c.width=480;c.height=720}
+  if(!ok&&seen){c.src=seen;x.fillStyle='#4a4038';x.fillRect(0,0,480,720)}   // 셰이더가 읽을 수 없는 그림(플스): summon이 그림판 위에 진짜 그림을 얹음
+  else if(!ok){const t=document.createElement('div');t.innerHTML=thumb({...g,thumb:''});x.fillStyle=t.firstChild.style.background||'#c98a08';x.fillRect(0,0,480,720);x.fillStyle='#fff';x.font='900 240px "Noto Serif KR",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t.textContent,240,370)}
   return c}
 /* 소환 소리 둘(2026-12-24 사용자가 준 영상의 같은 장면에서 따옴): start = 눈이 나오고 캐릭터가 튀어나올 때(.37초에 튀어나옴), break = 카드가 부서질 때.
    영상에 세 번 나오는 같은 장면을 겹쳐 셋에 똑같이 든 소리만 남겨서 노래·목소리는 빠져 있음 */
@@ -2477,12 +2483,13 @@ async function summon(id){const g=S.games[id];if(!g||document.querySelector('.sm
   const quit=()=>{if(!over)hush?.();end()};   // 사람이 건너뜀
   const skip=e=>{if(/^(Control|Shift|Alt|Meta)$/.test(e.key))return;e.preventDefault();e.stopPropagation();quit()};
   // 시계 하나로 끝까지: 화면이 새로 그려질 때마다 한 칸(60Hz면 딱 한 장). 잠깐 멈칫해도 건너뛰지 않게 한 번에 최대 .04초, 아직 못 푼 장면은 기다림
+  let im;const lay=f=>{const q=smQuad(SMX[f]),k=Math.max(o.clientWidth/1920,o.clientHeight/1080),X=(o.clientWidth-1920*k)/2,Y=(o.clientHeight-1080*k)/2;im.style.visibility=q?'':'hidden';if(q)im.style.transform=quad3d(q.map((v,i)=>v*k+(i%2?Y:X)))};
   const tick=t=>{if(over)return;if(!cv.isConnected)return end();let d=last?Math.min(2.4,(t-last)*.06):0;last=t;const r=Math.round(d);if(r&&Math.abs(d-r)<.2)d=r;x=Math.min(x+d,SMV.n<SMN-1?Math.max(SMV.n,0):1e3);
     const f=Math.min(SMN-1,Math.floor(x+.01)),e=(x-SMF.at)/60;if(!rung&&f>=2){rung=1;hush=sfx('start')}if(rung<2&&e>=0){rung=2;hush=sfx('break')}
-    SMV.up(f);SMV.draw(e<0?-1:e);if(!on&&f>=SMF.on){on=1;o.classList.add('on')}
+    SMV.up(f);SMV.draw(e<0?-1:e);if(im)lay(f);if(!on&&f>=SMF.on){on=1;o.classList.add('on')}
     if(!op&&e>=SMF.cut){op=1;o.classList.add('cut');dlg.querySelector('.pv.wait')?.classList.remove('wait')}
     if(e>=SMF.end)return end();requestAnimationFrame(tick)};
-  try{const cd=await smCover(g);if(document.querySelector('.sm'))return;SMV.on=1;if(!v.paused)v.playbackRate=1;SMV.cover(cd);SMV.clear();o.innerHTML=PBG;o.append(cv);
+  try{const cd=await smCover(g);if(document.querySelector('.sm'))return;SMV.on=1;if(!v.paused)v.playbackRate=1;SMV.cover(cd);SMV.clear();o.innerHTML=PBG;o.append(cv);SMV.lay=!!cd.src;if(cd.src){im=new Image;im.className='cvi';im.alt='';im.src=cd.src;im.style.visibility='hidden';o.append(im)}
     openView(id,'go');dlg.querySelector('.pv').classList.add('wait');dlg.append(o);   // 상세 화면은 시작할 때 안 보이게 미리 만들어 둠(끝맺음 도중엔 만들 것이 없게)
     addEventListener('keydown',skip,true);o.onclick=e=>{e.stopPropagation();quit()};o.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation()},{passive:false});
     setTimeout(()=>end(),5000);requestAnimationFrame(tick)}catch(e){if(over)return;console.warn('[summon]',e);end()}}
