@@ -2,3 +2,4 @@
 나눔스퀘어라운드 (NanumSquareRound) © NAVER Corp.
 SIL Open Font License 1.1 — https://openfontlicense.org
 출처: npm @kfonts/nanum-square-round 0.2.0
+- Archivo Italic(ArchivoItalic.woff2, 라틴 글자만): SIL OFL 1.1, Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
