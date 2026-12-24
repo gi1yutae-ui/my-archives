@@ -2140,13 +2140,13 @@ async function a5Go(s,i=0){const R=$('#aoa');if(!R)return;const t=++A5.t,D=A5.D=
   if(s==='play'&&A5.L[i][0]==='card'){a5Pre();await Promise.race([Promise.all([A5.pi.at(-1).decode().catch(()=>{}),document.fonts.load('40px "Black Han Sans"','가').catch(()=>{}),document.fonts.load('900 40px "Noto Serif KR"',e.textContent).catch(()=>{})]),new Promise(r=>setTimeout(r,1500))])}
   else if(s==='play')v=await Promise.race([Promise.all([a5Vid(K,rush).catch(()=>null),new Promise(r=>setTimeout(r,old&&i&&!calm?260:0))]).then(x=>x[0]),new Promise(r=>setTimeout(r,6000,null))]);
   if(t!==A5.t||!e||$('#aoa')!==R)return;
-  if(v){v.setAttribute('aria-hidden','true');e._T=T;const A=e.querySelector('.aa');A.prepend(v);if(rush){e.classList.add('in5');v.muted=false;v.volume=.27;A.insertAdjacentHTML('beforeend',`<p class="fu5"><span>${D.arr.length>9?`게임이 ${D.arr.length}개?`:'올해 게임들?'} 싹 다 해치워!</span></p>`)}}
+  if(v){v.setAttribute('aria-hidden','true');e._T=T;const A=e.querySelector('.aa');A.prepend(v);if(rush){e.classList.add('in5');v.muted=false;v.volume=.13;e._sf=1;A.insertAdjacentHTML('beforeend',`<p class="fu5"><span>올해 게임 ${D.arr.length}개, 이걸로 마무리다!</span></p>`)}}
   [...R.children].forEach(c=>{c.querySelector('video')?.pause();c.remove()});R.append(e);a5Fit();if(s==='play')v||!e.matches('.lt')?a5Trim(e,1400):a5Fit5(e);if(s==='stats')a5Pick(e.querySelector('.on5'));
   const on=()=>{if(e.classList.contains('on'))return;e.classList.add('on');A5.ot=setTimeout(()=>e.classList.add('ok'),calm?0:e.matches('.lt')?1950:700)};
   if(!v||calm){if(v)v.currentTime=Math.max(0,v.duration-.02);on()}
   else{let hit=0;v.play().catch(()=>{v.muted=true;return v.play()}).catch(on);
     const w=()=>{if(t!==A5.t||e.classList.contains('on'))return;const c=v.currentTime;if(rush){e.classList.toggle('fu',c>1.92&&c<3.25);if(c>4.32)e.classList.remove('in5')}   // 대사창이 떠 있는 동안만 새 대사. 화면이 하얘진 사이에 그림 자리를 되돌림
-      if(!hit&&c>=T-.05){hit=1;sfx('cut')}c>=T?on():requestAnimationFrame(w)};w()}
+      if(!hit&&c>=T-.05){hit=1;if(rush)sfx('cut')}c>=T?on():requestAnimationFrame(w)};w()}
   if(s==='play'&&i+1<A5.L.length)a5Blob(A5.L[i+1][0]).catch(()=>{});a5Load()}
 const a5Tt=(w,y)=>`<div class="tt5">${a5N(w).slice(0,-6)}<div class="yy5">${a5Yr('◀',-1)}${y}${a5Yr('▶',1)}</div></div></div>`;
 function a5Result(D){const l=D.my.slice(0,5);if(D.goty&&l[0]!==D.goty){const i=l.indexOf(D.goty);if(i>0)l.splice(i,1);else l.length=Math.min(l.length,4);l.unshift(D.goty)}
@@ -2168,7 +2168,7 @@ function a5Stats(D){const G=A5.G={},key=(k,l,t)=>(G[k]=[t,l],`data-a5g="${k}"`),
 function a5Pick(b){const G=A5.G?.[b?.dataset.a5g],e=$('#aoa .bt5');if(!G||!e)return;document.querySelectorAll('#aoa .on5').forEach(x=>x.classList.toggle('on5',x===b));b.classList.add('on5');
   e.querySelector('span').innerHTML=`<b>${G[1].length}</b>${esc(G[0])}`;e.querySelector('div').innerHTML=[...G[1]].sort((a,b)=>(b.myScore??-1)-(a.myScore??-1)).map(g=>`<button type="button" class="tc5" data-id="${g.id}" title="${esc(g.titleKo||g.titleEn)}">${a5Img(g)}</button>`).join('')}
 function a5Next(d){const e=$('#aoa>.play');if(!e||A5.s!=='play')return;   // 아직 나오는 중이면 먼저 다 보여 주고, 한 번 더 누르면 다음
-  if(d>0&&!e.classList.contains('ok')){clearTimeout(A5.ot);const v=e.querySelector('video');if(v&&v.currentTime<e._T){if(v.currentTime<e._T-.05)sfx('cut');v.muted=true;v.currentTime=e._T+.15}e.classList.remove('in5','fu');e.classList.add('on','end','ok');return}
+  if(d>0&&!e.classList.contains('ok')){clearTimeout(A5.ot);const v=e.querySelector('video');if(v&&v.currentTime<e._T){if(e._sf&&v.currentTime<e._T-.05)sfx('cut');v.muted=true;v.currentTime=e._T+.15}e.classList.remove('in5','fu');e.classList.add('on','end','ok');return}
   if(d<0&&!A5.i)return a5Go('home',0,1);a5Go('play',A5.i+d)}
 function a5Year(d){const y=[...YEARS].sort(),i=y.indexOf(ui.year)+d;if(!y[i])return;ui.year=y[i];saveUi();a5Go(A5.s==='play'?'home':A5.s,0,1)}
 function a5Back(){A5.s==='home'?recapExit():a5Go('home',0,1)}
@@ -2595,7 +2595,7 @@ async function smCover0(g){const c=document.createElement('canvas');c.width=480;
   return c}
 /* 소환 소리 둘(2026-12-24 사용자가 준 영상의 같은 장면에서 따옴): start = 눈이 나오고 캐릭터가 튀어나올 때(.37초에 튀어나옴), break = 카드가 부서질 때.
    영상에 세 번 나오는 같은 장면을 겹쳐 셋에 똑같이 든 소리만 남겨서 노래·목소리는 빠져 있음 */
-const SFX={g:{start:.27,break:.31,cut:.23}};   // cut = 결산 총공격의 마무리 컷이 뜰 때
+const SFX={g:{start:.27,break:.31,cut:.11}};   // cut = 결산 모르가나의 마무리 컷이 뜰 때(돌진부터 볼 때만)
 function sfxLoad(...ks){for(const k of ks.length?ks:['start','break']){if(SFX.p?.[k])continue;(SFX.p||={})[k]=1;fetch(k==='cut'?'art/aoa/cut.mp3?v=1':`art/sm-${k}.mp3?v=1`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b)).then(b=>SFX[k]=b).catch(()=>{SFX.p[k]=0})}}
 function sfx(k){if(!SFX[k])return;try{const ac=SFX.ac||=new AudioContext();ac.resume();const n=ac.createBufferSource(),v=ac.createGain();n.buffer=SFX[k];v.gain.value=SFX.g[k];n.connect(v).connect(ac.destination);n.start();
   return()=>{try{v.gain.setTargetAtTime(0,ac.currentTime,.04);n.stop(ac.currentTime+.25)}catch{}}}catch{}}   // 돌려주는 함수 = 건너뛸 때 스르르 끄기
