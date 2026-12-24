@@ -1782,11 +1782,11 @@ function fanInit(){grdInit();const f=$('#fan');if(!f||f===FAN.f)return fanDraw()
   $('#fdeck').addEventListener('mouseenter',e=>{FAN.hold=1;const c=e.target.closest?.('.fc.on');if(c&&SMV.v)smCover(fanAt(c._k))},true);$('#fdeck').addEventListener('mouseleave',()=>FAN.hold=0,true);
   f.addEventListener('click',e=>{const c=e.target.closest('.fc');if(c){e.stopPropagation();const d=c._k-FAN.i;d?fanGo(d):summon(fanAt(c._k).id);return}
     const b=e.target.closest('[data-fgo]');if(b)b.dataset.fgo==='exit'?libExit():chanGo(2)})}
-/* 배경음악(lib/bgm.js). TIER LIST(BgmT)·RECAP(BgmR) 노래는 메뉴에서 그 인물에 올릴 때와 그 화면에서. 라이브러리 노래는 메뉴에서 LIBRARY에 올리면 아주 작게 켜져 서서히 커지고, TV가 켜진 동안은 거의 안 들리게, 빨려들면 돌아와 라이브러리 내내 깔림 */
+/* 배경음악(lib/bgm.js). TIER LIST(BgmT)·RECAP(BgmR) 노래는 메뉴에서 그 인물에 올릴 때와 그 화면에서. 라이브러리 노래는 메뉴에서 LIBRARY에 올리면 아주 작게 켜져 서서히 커지고, TV가 켜진 동안은 아주 조금만(약 -4dB, 뒤에 깔린 잡음을 알아챌 만큼만) 줄고, 빨려들면 돌아와 라이브러리 내내 깔림 */
 function bgmTick(){const tv=document.querySelector('.tvo'),on=ui.view==='list'?$('#gh')?.dataset.on:'';
   for(const [B,k] of [[Bgm,'lib'],[BgmT,'tier'],[BgmR,'recap']]){if(!B.ready)continue;
     if(document.hidden){B.to(0,.3);continue}
-    if(tv&&k==='lib'){tv._in?B.to(1,1.4):B.to(.1,.35);continue}
+    if(tv&&k==='lib'){tv._in?B.to(1,1.4):B.to(.65,.6);continue}
     const p=!tv&&(ui.view===k||on===k);B.to(p?1:0,p?(B.level?1.2:.7):.9)}}
 /* 주인으로 로그인돼 있으면 비공개 보관함의 노래를 저절로 받음(다른 컴퓨터에서 로그인만 하면 나오게). 이미 틀 노래가 있으면 새 노래는 다음에 들어올 때부터 */
 if(window.Bgm){const go=ok=>{if(ok&&!go.on){go.on=1;setInterval(bgmTick,150);document.addEventListener('visibilitychange',bgmTick)}};
