@@ -2517,8 +2517,8 @@ function blogUrl(u){u=String(u||'').trim();if(!u)return '';if(!/^[a-z][a-z0-9+.-
    영상은 위 = 캐릭터·손·카드, 아래 = 투명도(밝기)+부서진 조각 자리(파랑기). 표지는 셰이더가 카드 자리(SMQ: 장면마다 네 귀퉁이, 1920x1080)와 조각 자리에 붙임
    → 캐릭터가 사라지며 상세 화면, 오른쪽에 표지가 찡 하고 다시 생김. 누르거나 아무 키면 건너뜀 */
 const SMQ={19:[1275,-1462,1963,-128,1374,1887,686,554],20:[1502,-1167,2337,-107,1532,1614,697,554],21:[1481,-920,2284,-97,1506,1358,703,535],22:[1294,-717,2118,-527,1782,801,894,593],23:[1072,-344,1679,-478,1704,622,1092,756],24:[1123,-174,1548,-267,1592,632,1195,723],25:[1170,-219,1387,-274,1508,618,1293,673],26:[1186,-240,1319,-270,1465,618,1336,647],27:[1183,-258,1218,-267,1402,614,1374,622],28:[1132,-275,1238,-295,1449,580,1344,600],29:[984,-266,1293,-339,1532,529,1247,595],30:[853,-270,1370,-371,1621,493,1134,585],31:[811,-290,1403,-372,1646,495,1080,569],32:[802,-341,1424,-356,1635,519,1034,529],33:[822,-371,1409,-344,1605,534,1034,504],34:[815,-390,1411,-364,1609,528,1030,498]};
-/* 1초 60장의 f번째에 원본 장면 몇 번이 나오는지(소수 = 사이 장면). 원본은 장면마다 움직인 거리가 들쭉날쭉해서 거리가 고르게 이어지도록 다시 나눈 표. 부서진 뒤(35~43)는 느린 화면처럼 동작이 끝날 때까지 — summon/cast/cstack3.py가 만듦, 영상과 한 벌 */
-const SMX=[1,1.5,2,2.5,3,3.5,4,4.5,5,6.12,6.54,6.96,7.26,7.55,7.83,8.21,8.79,9.2,9.51,9.8,10.15,10.61,11.1,12.07,12.55,13,13.5,14,14.5,15,15.5,16,17,17.5,18,18.5,19,19.36,19.72,20.08,20.44,20.8,21.16,21.52,21.88,22.24,22.6,22.96,23.32,23.68,24.04,24.36,24.68,25,25.32,25.64,25.96,26.28,26.6,26.92,27.24,27.56,27.88,28.2,28.52,28.84,29.16,29.46,29.76,30.06,30.36,30.66,30.96,31.26,31.56,31.86,32.16,32.46,32.76,33.06,33.36,33.66,33.96,34.25,34.5,34.75,35,35.24,35.48,35.71,35.94,36.18,36.41,36.63,36.86,37.08,37.3,37.52,37.74,37.95,38.16,38.37,38.58,38.78,38.99,39.19,39.38,39.58,39.77,39.96,40.14,40.32,40.5,40.68,40.85,41.02,41.18,41.35,41.5,41.66,41.81,41.95,42.09,42.22,42.35,42.47,42.59,42.7,42.79,42.88,42.95,43],SMN=SMX.length;
+/* 1초 60장의 f번째에 원본 장면 몇 번이 나오는지(소수 = 사이 장면). 원본은 장면마다 움직인 거리가 들쭉날쭉해서 거리가 고르게 이어지도록 다시 나눈 표. 빠르기는 원본 그대로, 부서진 뒤(35~43)도 동작이 끝날 때까지 — summon/cast/cstack4.py가 만듦, 영상과 한 벌 */
+const SMX=[1,1.5,2,2.5,3,3.5,4,4.5,5,6.12,6.54,6.96,7.26,7.55,7.83,8.21,8.79,9.2,9.51,9.8,10.15,10.61,11.1,12.07,12.55,13,13.5,14,14.5,15,15.5,16,17,17.5,18,18.5,19,19.54,20.09,20.63,21.18,21.72,22.27,22.81,23.36,23.9,24.45,24.99,25.54,26.08,26.62,27.17,27.71,28.26,28.8,29.35,29.89,30.44,30.98,31.53,32.07,32.62,33.16,33.71,34.25,34.5,34.75,35,35.49,35.97,36.44,36.9,37.35,37.8,38.23,38.65,39.07,39.47,39.86,40.24,40.61,40.96,41.3,41.62,41.92,42.2,42.46,42.69,42.88,43],SMN=SMX.length;
 const smQuad=n=>{const i=Math.floor(n),a=SMQ[i],b=SMQ[i+1]||a,t=n-i;return a&&n<35?a.map((v,k)=>v+(b[k]-v)*t):null};
 /* 가로·세로 0~1인 네모를 네 귀퉁이 q에 맞추는 3x3 행렬의 역행렬(세로 우선) */
 function quadInv(q){const [x0,y0,x1,y1,x2,y2,x3,y3]=q,a=x1-x2,b=x3-x2,c=x0-x1+x2-x3,d=y1-y2,e=y3-y2,f=y0-y1+y2-y3,D=a*e-b*d,g=(c*e-b*f)/D,h=(a*f-c*d)/D,
@@ -2533,17 +2533,17 @@ vec4 ch(vec2 p){if(p.x>1.)return vec4(0.);float y=texture(v,p).r;vec4 d=texture(
   vec3 w=h*vec3(p*vec2(1920.,1080.),1.);vec2 k=w.xy/w.z,e=min(k,1.-k)/max(fwidth(k),1e-6);float g=q*clamp(min(e.x,e.y)+.5,0.,1.);
   vec3 z=texture(c,k).rgb;vec2 b=min(k,1.-k)*vec2(480.,720.);z=mix(vec3(1.,.953,.722),z,smoothstep(9.,11.,min(b.x,b.y)));
   r=mix(r,z,g);a=max(a,g);return vec4(r*a,a);}
-// e = 카드가 부서진 뒤 지난 시간(초, 그 전엔 -1). 주먹 자리에서 노랑이 터져 화면을 덮었다가 고리로 열리고 → 캐릭터는 동작을 끝까지 보여 준 뒤(.74초) 왼쪽으로 휙 빠짐
+// e = 카드가 부서진 뒤 지난 시간(초, 그 전엔 -1). 주먹 자리에서 노랑이 터져 화면을 덮었다가 고리로 열리고 → 캐릭터는 동작을 끝까지 보여 준 뒤(.42초) 왼쪽으로 휙 빠짐
 // 빠지는 동안은 캐릭터를 반 크기로 한 번만 그려 두고(e = -2) 그걸 옆으로 번지게 함 — 내장 그래픽에서도 가볍게
 void main(){if(e<-1.5){o=ch(p);return;}if(e<0.){o=ch(p);if(m>0.){if(m>1.65&&m<3.1){if(p.x>.45)o=vec4(0.);else if(min(o.r,o.g)>.85&&o.b<.35)o.rgb=vec3(1.,.914,0.)*o.a;}   /* 영상에 남은 노란 원(장면 32~35)은 이쪽 노랑으로 */
     float d=length((p-vec2(.33,.5))*vec2(1.7778,1.)),w=fwidth(d);o+=vec4(mix(vec3(1.,.914,0.),vec3(1.,.98,.72),smoothstep(.09,0.,m-d)),1.)*smoothstep(w,-w,d-m)*(1.-o.a);}return;}
   float d=length((p-vec2(.664,.165))*vec2(1.7778,1.)),w=fwidth(d);
   // 앞 노랑 F: 주먹에서 번져 화면을 다 덮었다가(여기서 자세가 바뀜) 동그랗게 열리고, 왼쪽 아래에 초승달만 남아 끝까지 있다가 캐릭터와 같이 빠짐(원본 영상 그대로)
-  float u=clamp((e-.74)/.26,0.,1.),R=1.7*(1.-pow(1.-clamp(e/.1,0.,1.),2.4)),k=clamp((e-.1)/.42,0.,1.),H=1.2*(1.-pow(1.-k,2.6))-.01+.7*u*u;
+  float u=clamp((e-.42)/.18,0.,1.),R=1.7*(1.-pow(1.-clamp(e/.1,0.,1.),2.4)),k=clamp((e-.09)/.27,0.,1.),H=1.2*(1.-pow(1.-k,2.6))-.01+.7*u*u;
   float y=smoothstep(w,-w,d-R),F=smoothstep(w,-w,d-1.7*(1.-pow(1.-clamp((e-.03)/.07,0.,1.),2.)));vec3 Y=mix(vec3(1.,.914,.0),vec3(1.,.98,.72),smoothstep(.16,.0,R-d)*step(R,1.69));
   if(k>0.){F=smoothstep(-w,w,d-H);float s2=smoothstep(-w,w,d-H*.8),s3=smoothstep(w*.5,-w*.5,abs(d-H*.66)-.006);y=max(s2*.5,s3*.7)*(1.-k*k)*(1.-u);Y=vec3(1.,.77,.05);}
   vec4 c=vec4(0.);float X=1.14*u*u*(.35+.65*u);
-  if(u<=0.)c=ch(p);else if(u<1.){float b=1.14*u*(.7+1.95*u)/.26*.012,j=fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5);for(int i=0;i<12;i++){float x=p.x+X+b*((float(i)+j)/12.-.5);if(x<1.)c+=texture(g,vec2(x,1.-p.y));}c/=12.;}
+  if(u<=0.)c=ch(p);else if(u<1.){float b=1.14*u*(.7+1.95*u)/.18*.01,j=fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5);for(int i=0;i<12;i++){float x=p.x+X+b*((float(i)+j)/12.-.5);if(x<1.)c+=texture(g,vec2(x,1.-p.y));}c/=12.;}
   if(e<.17){vec2 q=(p-vec2(.75,.41))*vec2(1.7778,1.);float r=.72*(1.-pow(1.-clamp((e+.017)/.09,0.,1.),2.5)),f=length(q*vec2(1.,.95)),g=smoothstep(r,r*.7,f)*smoothstep(.16,.062,e);c=mix(c,vec4(mix(vec3(1.,.914,0.),vec3(1.,.97,.6),smoothstep(r*.7,0.,f)*smoothstep(.1,.02,e)),1.),g);}
   c=mix(c,vec4(1.,.914,0.,1.),F);o=c+vec4(Y*y,y)*(1.-c.a);}`;
 /* 앞부분(장면 번호): pop = 눈 뒤에서 노랑이 번지기 시작, on = 다 덮여 라이브러리를 치우는 때.
@@ -2553,8 +2553,12 @@ const SMK=`#version 300 es
 precision highp float;in vec2 p;out vec4 o;uniform sampler2D v;uniform int z;
 void main(){float y=clamp(p.y,.001,.999)*.5;vec3 r=texture(v,vec2(p.x,y)).rgb;float l=dot(r,vec3(.299,.587,.114));if(z==0){o=vec4(l,0.,0.,1.);return;}
   vec3 d=texture(v,vec2(p.x,y+.5)).rgb;o=vec4((r.b-l)/1.772+.502,(r.r-l)/1.402+.502,clamp((d.r-.115)/.72,0.,1.),clamp((d.b-d.r)/.13,0.,1.));}`;
-const SMF={pop:23,on:33,at:83,cut:.74,end:1.02};
+const SMF={pop:23,on:33,at:64,cut:.42,end:.62};
 const SMV={};
+/* webm에서 영상 조각(장면마다 하나)만 차례로 꺼냄 */
+function webmPk(b){const u=new Uint8Array(b),o=[],num=(p,m)=>{let n=1,h=128;while(n<9&&!(u[p]&h)){n++;h>>=1}let v=m?u[p]&(h-1):u[p],un=m&&v===h-1;for(let i=1;i<n;i++){v=v*256+u[p+i];un&&=u[p+i]===255}return [un?Infinity:v,n]};
+  const go=(p,z)=>{while(p<z){const [id,a]=num(p),[s,c]=num(p+a,1),q=p+a+c,e=Math.min(z,q+s);if(id===0x18538067||id===0x1F43B675||id===0xA0)go(q,e);else if(id===0xA3||id===0xA1)o.push(u.subarray(q+num(q,1)[1]+3,e));p=e}};go(0,u.length);
+  if(o.length!==SMN)throw Error('webm '+o.length);return o}
 /* 라이브러리에 들어와 쉬는 동안 영상·셰이더·첫 장면까지 다 준비해 둠(누르는 순간엔 할 일이 없게) */
 function smLoad(){sfxLoad();if(SMV.v&&!SMV.seen&&SMV.who&&!SMV.on)SMV.get('').catch(()=>{});return SMV.p||=(async()=>{
   for(const w of [400,700,800])document.fonts.load(w+' 20px NSR','가A1');   // 상세 화면 글꼴도 미리
@@ -2572,41 +2576,43 @@ function smLoad(){sfxLoad();if(SMV.v&&!SMV.seen&&SMV.who&&!SMV.on)SMV.get('').ca
   const gi=gl.getExtension('WEBGL_debug_renderer_info'),gn=String(gl.getParameter(gi?gi.UNMASKED_RENDERER_WEBGL:gl.RENDERER)),dis=/NVIDIA|GeForce|Radeon.*RX|Arc/i.test(gn)&&(navigator.deviceMemory||8)>=8;
   let big=dis&&innerWidth*devicePixelRatio>2000;if(big)try{const c=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/webm; codecs="vp09.00.51.08"',width:2560,height:2880,bitrate:4e7,framerate:60}});big=c.smooth&&c.powerEfficient}catch{big=false}
   let W=big?2048:dis?1920:1600,H=W*9/16;
-  const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';
   // 인물마다 영상 하나(CAST, 빈 이름 = 주인공). 받아 둔 파일은 주인공과 다음 차례만 들고 있음
-  const B={},file=k=>B[k]||=fetch(k?`art/cast/${k}${big?'':'-s'}.webm?v=2`:`art/summon${big?'':'-s'}.webm?v=7`).then(r=>{if(!r.ok)throw Error('summon '+k);return r.blob()}).catch(e=>{delete B[k];throw e});
-  cv.addEventListener('webglcontextlost',()=>{over=1;v.pause();SMV.v=SMV.p=null},{once:true});
-  const src=tex(3),fb=gl.createFramebuffer(),T=[],ok=new Set;let over=0;
-  const put=f=>{if(ok.has(f)||over)return;ok.add(f);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,src);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);gl.useProgram(K);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  const B={},file=k=>B[k]||=fetch(k?`art/cast/${k}${big?'':'-s'}.webm?v=3`:`art/summon${big?'':'-s'}.webm?v=8`).then(r=>{if(!r.ok)throw Error('summon '+k);return r.arrayBuffer()}).then(webmPk).catch(e=>{delete B[k];throw e});
+  cv.addEventListener('webglcontextlost',()=>{over=1;SMV.v=SMV.p=null},{once:true});
+  const src=tex(3),fb=gl.createFramebuffer(),T=[];let over=0;
+  const put=(f,v)=>{if(over)return;gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,src);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);gl.useProgram(K);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
     T[f]=[[W,H,gl.R8],[W/2,H/2,gl.RGBA8]].map(([w,h,k],z)=>{let x=T[f]?.[z];if(!x){x=tex(4);gl.texStorage2D(gl.TEXTURE_2D,1,k,w,h)}   // 인물을 바꿀 땐 같은 자리에 덮어 그림(메모리를 더 안 씀)
       gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,x,0);gl.viewport(0,0,w,h);gl.uniform1i(kz,z);gl.drawArrays(gl.TRIANGLES,0,3);return x});
-    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(P);SMV.n=Math.max(SMV.n,f)};
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(P);SMV.n=f};
   cv.width=W;cv.height=H;SMV.n=-1;
   SMV.cover=c=>{gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D)};
-  SMV.up=f=>{let j=f;const B=SMF.at+3,s=f<B;for(let i=1;!ok.has(j)&&i<SMN;i++)j=[f-i,f+i].find(z=>ok.has(z)&&(z<B)===s)??j;if(!ok.has(j))return;   // 아직 못 올린 장면이면 가장 가까운 장면(부서지기 전·후는 안 섞음)
+  SMV.up=f=>{const j=Math.min(f,SMV.n);if(j<0)return;
     const n=SMX[f],q=smQuad(n),i=n-35,z=.42+i*.035;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[j][0]);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,T[j][1]);
     gl.uniform1f(U.q,q&&!SMV.lay?1:0);if(q)gl.uniformMatrix3fv(U.h,false,quadInv(q));gl.uniform1f(U.s,i>=0?1:0);gl.uniform1f(U.m,f>SMF.pop&&f<SMF.on+4?2.1*((f-SMF.pop)/10)**2:0);gl.uniform3f(U.t,590-240*z+i*5,150-360*z,z)};
   const gx=tex(5);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,960,540);
-  SMV.draw=e=>{if(e>.735&&e<1.01){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,gx,0);gl.viewport(0,0,960,540);gl.uniform1f(U.e,-2);gl.drawArrays(gl.TRIANGLES,0,3);
+  SMV.draw=e=>{if(e>.415&&e<.61){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,gx,0);gl.viewport(0,0,960,540);gl.uniform1f(U.e,-2);gl.drawArrays(gl.TRIANGLES,0,3);
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,gx);gl.viewport(0,0,cv.width,cv.height)}
     gl.uniform1f(U.e,e);gl.drawArrays(gl.TRIANGLES,0,3)};
   SMV.clear=()=>{gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)};
-  /* 인물 k의 장면을 그래픽카드에 올림. 천천히 틀면서 한 장씩 옮기고(그 사이 누르면 summon이 제 속도로 올림), 빠진 장면은 그 자리로 가서 채움.
-     파일을 다 받을 때까지는 앞 인물을 그대로 두므로 바로 또 눌러도 틀 것이 있음. 컴퓨터가 바빠 늦게 불린 장면은 다른 장면이 담길 수 있어 버리고 뒤에서 다시 채움. 첫 장면이 올라오면 끝(나머지는 뒤에서 계속) */
-  const at=t=>Math.min(SMN-1,Math.round(t*60)),rv=v.requestVideoFrameCallback?.bind(v);let gen=0,going=null;
+  /* 인물 k의 장면을 그래픽카드에 올림. 파일에서 한 장씩 차례로 풀어(VideoDecoder) 쉬는 동안엔 화면 두 번 그릴 때 한 장씩만 옮기므로 다른 움직임을 방해하지 않음.
+     그 사이 누르면(SMV.on) 서둘러 옮김. 파일을 다 받을 때까지는 앞 인물을 그대로 두므로 바로 또 눌러도 틀 것이 있음. 첫 장면이 올라오면 끝(나머지는 뒤에서 계속) */
+  const raf=()=>new Promise(requestAnimationFrame);let gen=0,going=null;
   SMV.get=async k=>{if(SMV.who===k&&(going===k||SMV.n===SMN-1)){if(going!==k){going=k;gen++}return}going=k;if(k)await SMV.full;if(going!==k)return;   // 앞 인물을 다 올리기 전이면 마저 올린 뒤에
-    const my=++gen,b=await file(k),no=()=>over||my!==gen;if(no())return;
-    v.pause();v.onended=v.onseeked=null;const url=URL.createObjectURL(b);await new Promise((y,n)=>{v.oncanplaythrough=y;v.onerror=()=>n(Error('video'));v.src=url});v.onerror=null;if(no()||SMV.on){if(!no())going=SMV.who;return URL.revokeObjectURL(url)}   // 소환이 도는 중엔 안 바꿈
-    ok.clear();SMV.n=-1;put(0);SMV.who=k;
-    SMV.full=(async()=>{for(let c=0,h=SMN;c<3&&!no();c++){if(c){const m=SMN-ok.size;if(m<8||m>h*.8)break;h=m;v.currentTime=0}   // 많이 빠졌으면 한 번 더 틀어 채움(한 장씩 찾아가는 것보다 빠름)
-      await new Promise(y=>{const f=(_,i)=>{if(no())return y();if(!i||performance.now()-i.expectedDisplayTime<(v.playbackRate<1?42:15))put(at(i?i.mediaTime:v.currentTime));if(!v.ended)rv?rv(f):requestAnimationFrame(f)};v.onended=y;rv?rv(f):requestAnimationFrame(f);v.playbackRate=SMV.on?1:.35;v.play().catch(y);setTimeout(y,2e4)})}if(no())return;v.pause();
-      for(let f=0;f<SMN&&!no();f++)if(!ok.has(f)){for(let c=0,t=-1;c<4&&t!==f&&!no();c++)t=await new Promise(y=>{if(rv)rv((_,i)=>y(at(i.mediaTime)));else v.onseeked=()=>setTimeout(y,60,f);v.currentTime=(f+.5-c*.2)/60;setTimeout(y,1500,-1)});if(!no())put(f)}
-      if(!no()){SMV.n=SMN-1;v.removeAttribute('src');v.load();URL.revokeObjectURL(url);for(const x in B)if(x&&x!==SMV.nx)delete B[x];SMV.nx??=smPick();file(SMV.nx).catch(()=>{})}})()};   // 다음 인물도 미리 받아 둠
+    const my=++gen,pk=await file(k),no=()=>over||my!==gen;if(no())return;if(SMV.on){going=SMV.who;return}   // 소환이 도는 중엔 안 바꿈
+    let Q=[],i=0,n=0,bad=null,tick=0;const D=new VideoDecoder({output:f=>Q.push(f),error:e=>bad=e});
+    D.configure({codec:'vp09.00.51.08',codedWidth:big?2560:1920,codedHeight:big?2880:2160,colorSpace:{primaries:'bt709',transfer:'bt709',matrix:'bt709',fullRange:false}});
+    const step=async()=>{while(i<SMN&&Q.length+D.decodeQueueSize<4)D.decode(new EncodedVideoChunk({type:i?'delta':'key',timestamp:i*1e6/60,data:pk[i++]}));if(i===SMN&&!step.f)step.f=D.flush().catch(()=>{});await raf()};
+    const stop=()=>{for(const f of Q)f.close();Q=[];if(D.state!=='closed')D.close()};
+    while(!Q.length&&!bad&&!no())await step();
+    if(bad||no()||SMV.on){stop();if(bad)throw bad;if(!no())going=SMV.who;return}
+    const take=()=>{const f=Q.shift();try{put(n++,f)}finally{f.close()}};SMV.n=-1;take();SMV.who=k;
+    SMV.full=(async()=>{try{while(n<SMN&&!no()&&!bad){await step();if(!SMV.on&&(++tick%2||document.querySelector('.wp')))continue;for(let c=SMV.on?3:1;c--&&Q.length&&!no();)take()}}finally{stop()}
+      if(bad){SMV.who=going=null;console.warn('[summon]',bad)}else if(!no()){for(const x in B)if(x&&x!==SMV.nx)delete B[x];SMV.nx??=smPick();file(SMV.nx).catch(()=>{})}})()};   // 다음 인물도 미리 받아 둠
   await SMV.get('');SMV.cover(document.createElement('canvas'));
   // 한 장 그리는 데 오래 걸리는 컴퓨터(그래픽카드를 못 쓰는 등)는 그림판을 반으로 줄여 끊기지 않는 쪽을 고름
   const px=new Uint8Array(4),one=()=>{const t=performance.now();SMV.up(0);SMV.draw(.2);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};one();
-  if(Math.min(one(),one())>11){W=960;H=540;cv.width=W;cv.height=H;gl.viewport(0,0,W,H);T.length=0;ok.clear();SMV.n=-1;put(at(v.currentTime))}
-  SMV.clear();SMV.cv=cv;SMV.v=v;
+  if(Math.min(one(),one())>11){W=960;H=540;cv.width=W;cv.height=H;gl.viewport(0,0,W,H);for(const x of T.flat())gl.deleteTexture(x);T.length=0;SMV.who=null;gen++;going=null;await SMV.get('')}
+  SMV.clear();SMV.cv=cv;SMV.v=1;
   })().catch(e=>{SMV.p=null;console.warn('[summon]',e)})}
 /* 소환하는 인물: 라이브러리에 들어와 처음 누르면 늘 주인공(''), 그다음부터는 여덟 명을 섞어 한 바퀴씩(같은 인물이 잇달아 나오지 않게) — 2026-12-24 사용자 */
 const CAST=['','yos','chi','yuk','kan','ris','ted','nao'],SMB=[];
@@ -2628,7 +2634,7 @@ function sfx(k){if(!SFX[k])return;try{const ac=SFX.ac||=new AudioContext();ac.re
   return()=>{try{v.gain.setTargetAtTime(0,ac.currentTime,.04);n.stop(ac.currentTime+.25)}catch{}}}catch{}}   // 돌려주는 함수 = 건너뛸 때 스르르 끄기
 async function summon(id){const g=S.games[id];if(!g||document.querySelector('.sm'))return;
   if(still())return openView(id,'card');if(!SMV.v){smLoad();return openView(id,'card')}
-  const {v,cv}=SMV,o=document.createElement('div');let hush,over=0,op=0,on=0,last=0,x=0,rung=0;o.className='sm wp';o.style.pointerEvents='auto';
+  const {cv}=SMV,o=document.createElement('div');let hush,over=0,op=0,on=0,last=0,x=0,rung=0;o.className='sm wp';o.style.pointerEvents='auto';
   const end=()=>{if(over)return;over=1;SMV.on=0;removeEventListener('keydown',skip,true);o.remove();cv.remove();if(!op)openView(id,'card');SMV.clear?.();clearTimeout(SMV.t);SMV.t=setTimeout(()=>{if(!SMV.on&&SMV.seen)smNext()},1200)};   // 상세 화면이 다 나타난 뒤에
   const quit=()=>{if(!over)hush?.();end()};   // 사람이 건너뜀
   const skip=e=>{if(/^(Control|Shift|Alt|Meta)$/.test(e.key))return;e.preventDefault();e.stopPropagation();quit()};
@@ -2639,7 +2645,7 @@ async function summon(id){const g=S.games[id];if(!g||document.querySelector('.sm
     SMV.up(f);SMV.draw(e<0?-1:e);if(im)lay(f);if(!on&&f>=SMF.on){on=1;o.classList.add('on')}
     if(!op&&e>=SMF.cut){op=1;o.classList.add('cut');dlg.querySelector('.pv.wait')?.classList.remove('wait')}
     if(e>=SMF.end)return end();requestAnimationFrame(tick)};
-  try{clearTimeout(SMV.t);const cd=await smCover(g);if(!SMV.seen&&SMV.who)await SMV.get('');if(document.querySelector('.sm')||dlg.open)return;SMV.seen=SMV.on=1;if(!v.paused)v.playbackRate=1;SMV.cover(cd);SMV.clear();o.innerHTML=PBG;o.append(cv);SMV.lay=!!cd.src;if(cd.src){im=new Image;im.className='cvi';im.alt='';im.src=cd.src;im.style.visibility='hidden';o.append(im)}
+  try{clearTimeout(SMV.t);const cd=await smCover(g);if(!SMV.seen&&SMV.who)await SMV.get('');if(document.querySelector('.sm')||dlg.open)return;SMV.seen=SMV.on=1;SMV.cover(cd);SMV.clear();o.innerHTML=PBG;o.append(cv);SMV.lay=!!cd.src;if(cd.src){im=new Image;im.className='cvi';im.alt='';im.src=cd.src;im.style.visibility='hidden';o.append(im)}
     openView(id,'go');dlg.querySelector('.pv').classList.add('wait');dlg.append(o);   // 상세 화면은 시작할 때 안 보이게 미리 만들어 둠(끝맺음 도중엔 만들 것이 없게)
     addEventListener('keydown',skip,true);o.onclick=e=>{e.stopPropagation();quit()};o.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation()},{passive:false});
     setTimeout(()=>end(),8000);requestAnimationFrame(tick)}catch(e){if(over)return;console.warn('[summon]',e);end()}}
@@ -2660,7 +2666,7 @@ function pvHtml(g,how){const t=g.titleKo||g.titleEn,go=how==='go',rk=tierL(g),st
   const facts=[ps.length?['플랫폼',`<div class="two">${ps.map(plat).join('')}</div>`]:0,hrs?['플레이',`<b>${hrs}</b>`]:0,end?['엔딩',`<b>${end}</b>`]:0,g.startDate?['시작',`<b>${esc(fmtRel(g.startDate))}</b>`]:0,g.releaseDate?['출시',`<b>${esc(fmtRel(g.releaseDate))}</b>`]:0].filter(Boolean);
   const star=c=>`<svg class="${c}" viewBox="0 0 78 7" aria-hidden="true">${Array.from({length:10},(_,i)=>`<path transform="translate(${3.5+i*7.8} 3.75)" d="M0-3.6 .87-1.13 3.42-1.11 1.4.46 2.12 2.91 0 1.45-2.12 2.91-1.4.46-3.42-1.11-.87-1.13z"/>`).join('')}</svg>`;
   const rv=g.reviewTitle||rev.replace(/^\s*(#+|>|-)\s*/gm,'').replace(/\*\*/g,'').replace(/\s+/g,' '),sc=[my!=null?['mm','내 점수',Math.round(my)]:0,g.score!=null?['','메타',Math.round(g.score)]:0,g.userScore!=null?['','유저',fmtUser(g.userScore)]:0].filter(Boolean);
-  return `<div class="pv${go?' go':''}" style="--d:${go?'.5s':'.12s'};--i:${go?'.16s':'.02s'};${mt}"><div class="in">
+  return `<div class="pv${go?' go':''}" style="--d:${go?'.3s':'.12s'};--i:${go?'.06s':'.02s'};${mt}"><div class="in">
     ${PBG}${PBL}
     <div class="stg" tabindex="-1">
       <div class="pcv"><div class="ri"></div>${go?`<div class="fl" aria-hidden="true">${PCS.map(s=>`<div class="pcs" style="${s}">${thumb(g,1)}</div>`).join('')}</div>`:''}<div class="ch"><div class="fl"><div class="sh"></div><div class="tl"><div class="cd">${thumb(g,1)}</div><div class="bk"></div></div></div></div><div class="st"></div>${[[-8,16,2.6,.9],[106,46,1.9,2.1],[4,88,2.1,3],[94,92,2.8,1.5]].map(([l,p,s,w])=>`<u style="left:${l}%;top:${p}%;--s:${s};--w:${w}s"></u>`).join('')}</div>
