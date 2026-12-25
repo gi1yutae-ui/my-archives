@@ -466,7 +466,17 @@ html.calm .wall.go .tkb{animation:none}
 .wall~.grid2 .panel{border-top:1px solid #333}.wall~.grid2 .panel h3{font-style:normal}.wall~.grid2 .hot{background:#fff}.wall~.grid2 .vbar i:not(.hot){background:#5a5a61}
 /* 티켓에서 포스터가 나와 커짐 */
 .lvw.fw .lvp{opacity:0;transition:opacity .15s,transform .75s cubic-bezier(.2,.8,.2,1)}.lvw.fw.on .lvp{opacity:1}.lvw.fw.bye .lvp{transition:opacity .2s .5s,transform .7s cubic-bezier(.3,.7,.2,1)}
+/* 입장: 불이 꺼지고 영사기가 켜지는 극장(cine) */
+html.cin{scrollbar-color:#000 #000;background:#000}html.cin body{background:#000}html.cin #nv{opacity:0;pointer-events:none}html.cin #app{opacity:0;position:relative;z-index:9001;pointer-events:none;will-change:transform,opacity}
+#nv.cinn{animation:cinn .5s both}@keyframes cinn{from{opacity:0}}
+.cinb,.cinf{position:fixed;inset:0;overflow:hidden;background:#000;z-index:9000}.cinf{z-index:9002;background:none}:is(.cinb,.cinf)>*{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform,opacity}
+.cinf .lt{background:radial-gradient(ellipse 75% 80% at 50% 45%,#fff6e4,#e9d9bd 70%,#b9a685)}
+.cinf .bm{-webkit-mask:linear-gradient(#000,rgba(0,0,0,.35));mask:linear-gradient(#000,rgba(0,0,0,.35))}
 </style>
+<script>
+/* 허브 등에서 새로 들어올 때만 입장 모션(새로고침·뒤로가기·다른 탭 주소는 바로) */
+try{const h=document.documentElement;if((performance.getEntriesByType('navigation')[0]||{}).type==='navigate'&&/^(#list)?$/.test(location.hash)&&!h.classList.contains('calm')&&innerWidth>=820&&!document.hidden){h.classList.add('cin');setTimeout(()=>window.cineEnd?cineEnd():h.classList.remove('cin'),9000)}}catch(e){}
+</script>
 </head>
 <body>
 <nav class="nv" id="nv" aria-label="메뉴"><a class="lg" href="#list" aria-label="처음으로"></a><span id="tabs" style="display:contents"><a class="t" href="#list">라이브러리</a><a class="t" href="#tier">티어리스트</a><a class="t" href="#recap">연말 결산</a></span><button class="ad" id="addTop" aria-label="영화 추가" title="영화 추가">+</button></nav>
@@ -844,6 +854,43 @@ function wallFit(){const w=$('#wall .tks');if(!w)return;const n=w.children.lengt
   for(let c=1;c<=12;c++){const r=Math.ceil(n/c),u=Math.min((W/c-14)/800,(H/r-20)/300,.62);if(u>b[0])b=[u,c]}
   if(b[0]<.2)b=[.3,Math.max(1,Math.floor(W/256))];w.style.setProperty('--tu',b[0].toFixed(4)+'px');w.style.setProperty('--n',b[1]);w.style.setProperty('--gy','20px');w.style.justifyContent=n<b[1]||b[0]>=.62?'start':'';w.style.columnGap=n<b[1]||b[0]>=.62?'22px':''}
 addEventListener('resize',wallFit);
+/* ---------- 극장 입장 (2026-12-26 사용자) ----------
+   A: 불 켜진 극장 → 불이 꺼짐(CN.a초) · 포스터가 준비될 때까지 어둠에서 기다림 · B: 영사기가 켜지고 스크린(=진짜 첫 화면)으로 다가감(CN.b초) */
+const CN={s0:.4,cy:.42,a:.95,b:1.45},sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};let cinE=null;
+function cinRoom(W,H,lit){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),{s0,cy}=CN,sw=W*s0,sh=H*s0,X=W/2,Y=H*cy,bw=sw*.62,t=Y-sh*.68,b=Y+sh*.74;
+  const poly=(f,...p)=>{x.fillStyle=f;x.beginPath();p.forEach(([a,d],i)=>i?x.lineTo(a,d):x.moveTo(a,d));x.fill()},g=(x0,y0,x1,y1,...st)=>{const l=x.createLinearGradient(x0,y0,x1,y1);st.forEach((q,i)=>l.addColorStop(i/(st.length-1),q));return l};
+  const E=(k)=>[X-bw-(X-bw)*k*1.05,X+bw+(W-X-bw)*k*1.05,t-t*k*1.3,b+(H-b)*k*1.25];   // 스크린 벽(0) → 내 자리(1)
+  const [l1,r1,t1,b1]=E(1);
+  poly(lit?g(0,t,0,b,'#2a1512','#3a1c17','#241110'):g(0,t,0,b,'#0b0a0b','#100e10','#090809'),[X-bw,t],[X+bw,t],[X+bw,b],[X-bw,b]);
+  poly(lit?g(0,t1,0,t,'#120a09','#24130f'):g(0,t1,0,t,'#020202','#0a090a'),[l1,t1],[r1,t1],[X+bw,t],[X-bw,t]);
+  poly(lit?g(0,b,0,b1,'#2b1412','#120707'):g(0,b,0,b1,'#0c0b0c','#020202'),[X-bw,b],[X+bw,b],[r1,b1],[l1,b1]);
+  for(const d of [-1,1]){const e=d<0?l1:r1,q=X+d*bw;poly(lit?g(q,0,e,0,'#451d19','#2c1210','#180a09'):g(q,0,e,0,'#100e10','#070607','#020202'),[q,t],[q,b],[e,b1],[e,t1]);
+    for(let i=0;i<4;i++){const k=.1+.9*(i/3.4)**1.7,v=E(k),lx=d<0?v[0]:v[1],k2=k+.045+.05*k,v2=E(k2),lx2=d<0?v2[0]:v2[1];   // 벽 기둥과 벽등
+      poly(lit?'rgba(0,0,0,.28)':'rgba(0,0,0,.5)',[lx,v[2]],[lx2,v2[2]],[lx2,v2[3]],[lx,v[3]]);
+      if(lit){const m=(lx+lx2)/2,h=v[3]-v[2],y=v[2]+h*.4,R=h*.42;x.save();x.globalCompositeOperation='screen';x.beginPath();x.moveTo(X+d*bw,t);x.lineTo(X+d*bw,b);x.lineTo(e,b1);x.lineTo(e,t1);x.clip();x.translate(m,y);x.scale(.5,1);const q2=x.createRadialGradient(0,0,0,0,0,R);q2.addColorStop(0,'rgba(255,205,140,.95)');q2.addColorStop(.08,'rgba(240,160,90,.55)');q2.addColorStop(.4,'rgba(170,80,40,.2)');q2.addColorStop(1,'rgba(120,40,20,0)');x.fillStyle=q2;x.fillRect(-R,-R,2*R,2*R);x.restore()}}}
+  x.fillStyle=lit?'#0a0505':'#000';x.fillRect(X-sw/2-W*.008,Y-sh/2-W*.008,sw+W*.016,sh+W*.016);x.fillStyle=lit?'#7d736a':'#0c0c0d';x.fillRect(X-sw/2,Y-sh/2,sw,sh);return c}
+function cinSeat(W,H,n,y,lit){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),w=W/n,h=w*1.25,row=(o,yy,w,h,f,rim)=>{for(let i=-1;i<=n+1;i++){const a=(i+o)*w+w*.05,z=w*.9,bend=((a+z/2-W/2)/W)**2*h*.45,Y=yy+bend;x.fillStyle=f(Y);x.beginPath();x.roundRect(a,Y,z,h*2,[z*.2,z*.2,0,0]);x.fill();x.strokeStyle=rim;x.lineWidth=Math.max(1,w*.012);x.beginPath();x.moveTo(a+z*.03,Y+z*.3);x.quadraticCurveTo(a+z*.03,Y+1,a+z*.22,Y+1);x.lineTo(a+z*.78,Y+1);x.quadraticCurveTo(a+z*.97,Y+1,a+z*.97,Y+z*.3);x.stroke()}};
+  row(.5*(n%2),y,w,h,Y=>{if(!lit)return '#030303';const l=x.createLinearGradient(0,Y,0,Y+h*.8);l.addColorStop(0,'#6b1d1c');l.addColorStop(.25,'#481312');l.addColorStop(1,'#1a0707');return l},lit?'rgba(255,170,130,.35)':'rgba(255,240,215,.34)');return c}
+function cine(){const R=document.documentElement;if(!R.classList.contains('cin')||cinE)return;const A=$('#app'),W=innerWidth,H=innerHeight,{s0,cy}=CN;
+  const mk=(c,...k)=>{const d=document.createElement('div');d.className=c;d.append(...k);document.body.append(d);return d},el=c=>{const d=document.createElement('div');d.className=c;return d};
+  const ra=cinRoom(W,H,0),rb=cinRoom(W,H,1),S=[[13,.79],[8,.88]].map(([n,y])=>[cinSeat(W,H,n,H*y,0),cinSeat(W,H,n,H*y,1)]),lt=el('lt'),bm=document.createElement('canvas');bm.className='bm';bm.width=W/2;bm.height=H/2;
+  const B=mk('cinb',ra,rb),F=mk('cinf',lt,bm,...S.flat()),dust=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()*6.3,.3+Math.random()]);
+  A.style.transformOrigin=`50% ${H/2}px`;A.style.clipPath='inset(0 calc(50% - 50vw) calc(100% - 100vh))';[ra,rb].forEach(c=>c.style.transformOrigin=`50% ${cy*H}px`);S.flat().forEach(c=>c.style.transformOrigin='50% 60%');
+  const bx=bm.getContext('2d'),d0=(cy-.5)*H;let t0=0,tb=0,fast=0,id=0,last=0,T=0;
+  const draw=(a,b)=>{   // a: 불 꺼지기까지, b: 영사기를 켠 뒤(초)
+    const z=Math.min(1,Math.max(0,(b-.4)/(CN.b-.4))),e=z<.5?4*z*z*z:1-(2-2*z)**3/2,s=s0**(1-e),k=s/s0,d=d0*(1-e),L=sm(0,.22,a)*(1-sm(.45,CN.a,a)),P=sm(0,.34,b)*(1-.16*Math.max(0,1-b/.8)*(.5+.5*Math.sin(b*75))),im=sm(.2,.6,b),out=1-sm(.55,.95,e);
+    A.style.transform=lt.style.transform=`translateY(${d.toFixed(2)}px) scale(${s.toFixed(5)})`;A.style.opacity=im;lt.style.opacity=(P*(1-im)*.8+P*im*.07*(1-e)).toFixed(3);
+    ra.style.transform=rb.style.transform=`translateY(${(d-d0).toFixed(2)}px) scale(${k.toFixed(5)})`;ra.style.opacity=(sm(0,.2,a)*(.55+.45*P)).toFixed(3);rb.style.opacity=(L+P*.1*out).toFixed(3);
+    S.forEach(([m,n],i)=>{m.style.transform=n.style.transform=`translateY(${(e*H*(.5+.35*i)).toFixed(1)}px) scale(${(k**(1.15+.35*i)).toFixed(4)})`;m.style.opacity=sm(0,.2,a);n.style.opacity=(L+P*.09).toFixed(3)});
+    bm.style.opacity=(P*out*.9).toFixed(3);
+    if(b>0&&out>0){const w=W/2,h=H/2,hw=w*s/2,y1=Math.min(h*1.1,h*(.5+s/2)+d/2),q=bx.createLinearGradient(0,0,0,y1);bx.clearRect(0,0,w,h);q.addColorStop(0,'rgba(255,240,212,.30)');q.addColorStop(.45,'rgba(255,238,210,.09)');q.addColorStop(1,'rgba(255,238,210,.015)');bx.fillStyle=q;
+      for(const f of [1,.72,.4]){bx.beginPath();bx.moveTo(w/2-w*.012*f,-2);bx.lineTo(w/2+w*.012*f,-2);bx.lineTo(w/2+hw*f,y1);bx.lineTo(w/2-hw*f,y1);bx.fill()}
+      for(const [u,v,ph,r] of dust){const vv=(v+b*.05*r)%1,xx=w/2+(u*2-1)*(w*.012+(hw-w*.012)*vv)*.95+Math.sin(ph+b*2)*2;bx.fillStyle=`rgba(255,246,228,${(.55*(1-vv*.7)*(.5+.5*Math.sin(ph+b*5))).toFixed(2)})`;bx.beginPath();bx.arc(xx,vv*y1,.5+r*.7,0,7);bx.fill()}}};
+  const rdy=()=>{const h=[...document.querySelectorAll('#rail .hc')].filter(c=>c.style.opacity!=='0').map(c=>c.querySelector('img.thumb')).filter(Boolean);return S0()&&h.every(i=>i.complete)&&!!GLC[car.items[car.i]?.id]},S0=()=>car.items.length>0;
+  const skip=ev=>{if(ev.type==='wheel')ev.preventDefault();fast=1};
+  const end=()=>{if(!cinE)return;cinE=null;cancelAnimationFrame(id);['wheel','pointerdown','keydown'].forEach(n=>removeEventListener(n,skip,true));B.remove();F.remove();R.classList.remove('cin');['transform','transformOrigin','clipPath','opacity'].forEach(k=>A.style[k]='');$('#nv').classList.add('cinn');if(ui.view==='list')carRun()};
+  const tick=n=>{const dt=Math.min(.08,(n-(last||n))/1000)*(fast?3.5:1);last=n;T+=dt;if(!tb&&T>=CN.a&&(rdy()||T>CN.a+2.5))tb=T;const b=tb?T-tb:0;draw(T,b);if(b>=CN.b)return end();id=requestAnimationFrame(tick)};
+  cinE={end};window.cineEnd=end;window.cineStop=()=>cancelAnimationFrame(id);window.cineDraw=draw;['wheel','pointerdown','keydown'].forEach(n=>addEventListener(n,skip,{capture:true,passive:false}));draw(0,0);id=requestAnimationFrame(tick)}
 function vRecap(){
   if(!YEARS.includes(ui.year))ui.year=YEARS.find(y=>inYear(y).length)||defYear;
   const y=ui.year,s=stats(y),arr=s.arr;
@@ -1315,7 +1362,7 @@ function render(){
   if(f==='q'){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   saveUi();
 }
-function route(){const h=location.hash.slice(1);ui.view=VIEWS.includes(h)?h:'list';render()}
+function route(){const h=location.hash.slice(1),was=ui.view;ui.view=VIEWS.includes(h)?h:'list';render();if(was!==ui.view)scrollTo({top:0,behavior:'instant'})}   // 탭을 바꾸면 늘 맨 위부터
 addEventListener('hashchange',route);
 // 앱 안 탭 이동은 방문 기록에 안 쌓음(사용자 요청 2026-12-21): 뒤로 가기 = 허브(playlist)로
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||a.target)return;const h=a.getAttribute('href');if(h.length<2)return;e.preventDefault();if(location.hash!==h){history.replaceState(history.state,'',h);route()}});
@@ -1405,7 +1452,7 @@ dlg.addEventListener('click',e=>{if(downOut&&e.target===dlg){if(editing){const f
 addEventListener('claude:export',e=>e.detail?.setRows?.('#app',sorted(list()).map(g=>Object.fromEntries(HDR.slice(0,17).map((h,i)=>[h,toRow(g)[i]])))));
 // 브라우저 캐시 읽기: norm()이 쓰는 numOr 등이 정의된 뒤라야 함(전엔 위에서 읽다 오류로 캐시를 못 씀)
 try{const raw=localStorage.getItem(LS);if(raw){const d=JSON.parse(raw);for(const [k,g] of Object.entries(d.movies||{}))S.movies[k]=norm(g);synced=!!d.synced}}catch(e){}
-route();connect();initLookup();
+route();cine();connect();initLookup();
 }
 </script>
 </body>
