@@ -442,7 +442,6 @@ html.calm{.lvp,.lvbg{transition:none}}
 .tk.im{--pa:#11151d;--in:#dfe5ee}.tk.sx{--pa:#1b1b1d;--in:#f1efe9}
 .tk .pp0{position:absolute;inset:0;background:var(--pa);color:var(--in);overflow:hidden;border-radius:calc(5*var(--u));--r:calc(13*var(--u));--x:calc(628*var(--u));-webkit-mask:radial-gradient(circle var(--r) at var(--x) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--r) at var(--x) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle var(--r) at var(--x) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--r) at var(--x) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
 .tk .pp0::before{content:"";position:absolute;z-index:3;left:var(--x);top:calc(22*var(--u));bottom:calc(22*var(--u));border-left:max(1px,calc(2*var(--u))) dashed currentColor;opacity:.35}
-.hin .tk .pp0::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.16;mix-blend-mode:overlay}
 .tk .ph{position:absolute;left:calc(270*var(--u));width:calc(358*var(--u));top:0;bottom:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000,#000 62%);mask:linear-gradient(90deg,#0000,#000 62%)}
 .tk .ph .thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 34%;border-radius:0;box-shadow:none;font-size:calc(120*var(--u))}
 .tk.sx .ph{left:0;width:calc(628*var(--u));-webkit-mask:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,.3) 40%,#000);mask:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,.3) 40%,#000)}
@@ -453,23 +452,20 @@ html.calm{.lvp,.lvbg{transition:none}}
 .tk .dt{position:absolute;left:calc(32*var(--u));bottom:calc(24*var(--u));display:flex;align-items:flex-end;gap:calc(16*var(--u))}.tk .dt strong{font:600 calc(78*var(--u))/.8 "Barlow Condensed",Anton,sans-serif;letter-spacing:-.01em}.tk .dt span{font-size:calc(19*var(--u));line-height:1.35;font-weight:600;opacity:.8}
 .tk .sb{position:absolute;left:calc(628*var(--u));right:0;top:0;bottom:0}.tk .sb i{position:absolute;left:calc(26*var(--u));top:calc(30*var(--u));font:600 calc(28*var(--u))/1 "Barlow Condensed",Anton,sans-serif}.tk .sb strong{position:absolute;left:calc(24*var(--u));bottom:calc(52*var(--u));font:600 calc(88*var(--u))/.8 "Barlow Condensed",Anton,sans-serif}.tk .sb small{position:absolute;left:calc(26*var(--u));bottom:calc(24*var(--u));font-size:calc(16*var(--u));line-height:1.3;font-weight:600;opacity:.75;white-space:nowrap}
 .tk .bar0{position:absolute;right:calc(20*var(--u));top:calc(30*var(--u));width:calc(34*var(--u));height:calc(240*var(--u));fill:currentColor;opacity:.85}
-/* 펼친 영화: 오른쪽 맨 위에 티켓 */
-.fh .hin{--cw:clamp(200px,min(24vw,46vh),380px)}.hin{container-type:inline-size}.hin>.tkw{flex:none;margin:0 0 22px}.hin>.tkw .tk{--u:min(calc((100cqw - 52px)/800),calc(var(--cw)*.76/300),.98px);rotate:-1.4deg}
-.hin .hd .ol{flex:1;margin:0;font-size:19px}.hin .hd{align-items:baseline;padding-right:0;margin-bottom:14px}.hin .hd .rt{padding:0}
-.hin .hd+.tb,.hin .tkw+.tb{margin-top:0}.hin .bd2:not(.tb+.bd2){padding-top:0}.hin dl.d2{grid-template-columns:62px minmax(0,1fr) 62px minmax(0,1fr)}.hin dl.d2 .w{grid-column:2/-1}.hin .rel h4{margin-top:16px}.hin .rel button{flex-basis:min(calc(var(--cw)*.19),68px)}
-@container (max-width:560px){.hin dl.d2{grid-template-columns:62px 1fr}}
+.fh .hin{--cw:clamp(200px,min(24vw,46vh),380px)} /* 첫 화면에서 '비슷한 영화' 그림이 안 보이던 것 */
 /* 결산 첫 화면: 올해의 티켓 벽 */
 .wall{position:relative;width:100vw;margin-left:calc(50% - 50vw);padding:14px 44px 40px;box-sizing:border-box}.wall .wh0{display:flex;align-items:baseline;gap:22px;margin:0 8px 26px;color:#fff}
 .wall .wh0 button{border:0;background:none;color:#5c5c63;padding:0;min-height:0;font:600 40px/1 "Barlow Condensed",Anton,sans-serif;transition:color .15s}.wall .wh0 button:hover{color:#bbb}.wall .wh0 button[aria-pressed=true]{font-size:84px;color:#fff}.wall .wh0 span{font-size:20px;font-weight:600;color:#b9b9be}
 .wall .tks{display:grid;grid-template-columns:repeat(var(--n,6),max-content);justify-content:space-between;gap:var(--gy,24px) 0;padding:0 8px}.wall .tkb{border:0;background:none;padding:0;min-height:0;color:inherit;rotate:var(--a);translate:var(--tx) var(--ty);transition:rotate .25s,scale .25s cubic-bezier(.2,.9,.3,1)}.wall .tkb .tk{--u:var(--tu,.36px);filter:drop-shadow(0 3px 6px rgba(0,0,0,.7))}
-.wall .tkb:is(:hover,:focus-visible){rotate:0deg;scale:1.12;z-index:2;position:relative;outline:none}.wall .tkb.lvh{visibility:hidden}
+.wall .tkb:is(:hover,:focus-visible){rotate:0deg;scale:1.12;z-index:2;position:relative;outline:none}
 .wall.go .tkb{animation:tkin .42s cubic-bezier(.2,.9,.3,1) calc(var(--i)*22ms) both}@keyframes tkin{from{opacity:0;transform:translateY(-26px) scale(1.18)}}
 html.calm .wall.go .tkb{animation:none}
 /* 벽 아래 통계는 같은 검은 바탕에 차분하게 */
 .wall~.hero{background:none;clip-path:none;padding:26px 0 6px;overflow:visible}.wall~.hero::before,.wall~.hero::after{display:none}.wall~.hero h2{font-style:normal;transform:none;font-size:30px;letter-spacing:-.03em;text-transform:none}
 .wall~.hero .kpis{grid-template-columns:repeat(8,1fr);gap:0}.wall~.hero .kpi{background:none;clip-path:none;padding:6px 0;color:#fff}.wall~.hero .kpi b{font:600 58px/1 "Barlow Condensed",Anton,sans-serif}
 .wall~.grid2 .panel{border-top:1px solid #333}.wall~.grid2 .panel h3{font-style:normal}.wall~.grid2 .hot{background:#fff}.wall~.grid2 .vbar i:not(.hot){background:#5a5a61}
-.lvw .tkf{transition:transform .75s cubic-bezier(.6,0,.25,1)}.lvw.fw .lvp{opacity:0;transition:opacity .5s .25s,transform .75s cubic-bezier(.2,.8,.2,1) .15s}.lvw.fw.on .lvp{opacity:1}.lvw.fw .hin>.tkw{opacity:1;transform:none;transition:none}
+/* 티켓에서 포스터가 나와 커짐 */
+.lvw.fw .lvp{opacity:0;transition:opacity .15s,transform .75s cubic-bezier(.2,.8,.2,1)}.lvw.fw.on .lvp{opacity:1}.lvw.fw.bye .lvp{transition:opacity .2s .5s,transform .7s cubic-bezier(.3,.7,.2,1)}
 </style>
 </head>
 <body>
@@ -685,17 +681,19 @@ function heroInner(){
     return `<div class="hc jump" data-j="${j}" data-id="${g.id}" role="button" tabindex="-1" aria-label="${T(g)}">${img}${g.myScore!=null?`<span class="sc" data-t="${myTone(g.myScore)}">${g.myScore}</span>`:''}${vi}${nw}</div>`}).join('')}</div>
   <div class="cap" id="cap" aria-live="polite"></div><div class="hin" id="hin" aria-live="polite">${car.open&&S.movies[car.open]?hinText(S.movies[car.open]):''}</div>`}
 function hinText(g,tab){tab=tab||car.tab||'ov';
-  const rows=[['감독',esc(g.director)],['장르',esc(g.genres.join(', '))],['개봉',esc(g.releaseDate||'')],['재개봉',g.rerelease?esc(g.rereleaseDate||'재개봉'):''],['평점',[g.score!=null?`평론가 ${g.score}`:'',g.userScore!=null?`관객 ${fmtUser(g.userScore)}`:''].filter(Boolean).join(', ')],['원제',g.titleKo&&g.titleEn&&g.titleEn!==g.titleKo?esc(g.titleEn):'',1]].filter(r=>r[1]);
+  const m=[rel(g),g.runtime?rt(g.runtime):'',g.watchDate?esc(fmtD(g.watchDate))+' 관람':'',g.format&&g.format!=='일반'?(fLogo(g,13)||esc(g.format)):'',g.rerelease?'재개봉':'',g.rewatch?'재관람':''].filter(Boolean);
+  const venue=VLOGO[g.venue]?vLogo(g,16):esc(g.venue||VT[g.venueType]||'');
+  const rows=[['감독',esc(g.director)],['장르',esc(g.genres.join(', '))],['관람처',venue],['개봉',esc(g.releaseDate||'')],['재개봉',g.rerelease?esc(g.rereleaseDate||'재개봉'):''],['평론가',g.score!=null?g.score+' / 100':''],['관객',g.userScore!=null?fmtUser(g.userScore)+' / 10':'']].filter(r=>r[1]);
   const hasRv=!!(g.review||'').trim();
   const rl=list().filter(x=>x.id!==g.id).map(x=>[x,(x.director&&x.director===g.director?3:0)+x.genres.filter(y=>g.genres.includes(y)).length]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]||byWatch(b[0],a[0])).slice(0,4).map(a=>a[0]);
   const nv=/naver\.com/i.test(g.blog);
   const body=tab==='rv'&&hasRv?`<div class="rv">${g.reviewTitle?`<h4 style="margin-top:0">${esc(g.reviewTitle)}</h4>`:''}${reviewHtml(g.review)}</div>`
-    :`<dl class="d2">${rows.map(([k,v,w])=>`<dt>${k}</dt><dd${w?' class="w"':''}>${v}</dd>`).join('')}</dl>
+    :`${g.oneLiner?`<p class="ol">${esc(g.oneLiner)}</p>`:''}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       ${rl.length?`<div class="rel"><h4>비슷한 영화</h4><div>${rl.map(x=>`<button type="button" data-hgo="${x.id}" title="${T(x)}" aria-label="${T(x)}">${thumb(x)}</button>`).join('')}</div></div>`:''}`;
   return `<button type="button" class="x" id="hinX" aria-label="닫기">✕</button>
-    <div class="tkw">${tkHtml(g)}</div>
-    ${g.oneLiner||g.myScore!=null?`<div class="hd"><p class="ol">${esc(g.oneLiner)}</p>${g.myScore!=null?`<div class="rt">${g.myScore}${g.tier?`<small>${g.tier}</small>`:''}</div>`:''}</div>`:''}
-    ${hasRv?`<div class="tb" role="tablist"><button type="button" role="tab" data-htab="ov" aria-selected="${tab!=='rv'}">개요</button><button type="button" role="tab" data-htab="rv" aria-selected="${tab==='rv'}">리뷰</button></div>`:''}
+    <div class="hd"><div style="flex:1"><h2>${T(g)}</h2>${g.titleKo&&g.titleEn?`<div class="en">${esc(g.titleEn)}</div>`:''}</div>${g.myScore!=null?`<div class="rt">${g.myScore}${g.tier?`<small>${g.tier}</small>`:''}</div>`:''}</div>
+    <div class="m">${m.map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="tb" role="tablist"><button type="button" role="tab" data-htab="ov" aria-selected="${tab!=='rv'||!hasRv}">개요</button>${hasRv?`<button type="button" role="tab" data-htab="rv" aria-selected="${tab==='rv'}">리뷰</button>`:''}</div>
     <div class="bd2">${body}</div>
     <div class="ac"><button type="button" id="hinEdit">편집</button>${g.blog?`<a class="nvb" href="${esc(g.blog)}" target="_blank" rel="noopener noreferrer"><i>${nv?'N':'B'}</i>${nv?'네이버 블로그':'블로그'} 리뷰 ↗</a>`:''}</div>`}
 function heroOpen(id){const f=$('#hero'),h=$('#hin');if(!f||!h)return;car.open=id;if(id)window.SiteBack?.open('hero',()=>heroOpen(null));else window.SiteBack?.done('hero');car.tab='ov';if(id){h.innerHTML=hinText(S.movies[id]);h.querySelector('.bd2').scrollTop=0}f.classList.toggle('open',!!id);carLayout();if(id)setTimeout(()=>$('#hinX')?.focus({preventScroll:true}),500)}
@@ -705,15 +703,13 @@ const lv={el:null,id:null};
 function lvGeo(){const H=Math.min(innerHeight*.72,620),W=H/1.5,L=Math.max(innerWidth*.05,innerWidth/2-640),T=Math.max(80,(innerHeight-H)/2+16);return {L,T,W,H}}
 function lvFrom(id){const im=document.querySelector(`.pc[data-id="${CSS.escape(id)}"] .im`);return im&&im.getBoundingClientRect().width?im:null}
 function lvT(r,G){return `translate(${(r.left-G.L).toFixed(1)}px,${(r.top-G.T).toFixed(1)}px) scale(${(r.width/G.W).toFixed(4)},${(r.height/G.H).toFixed(4)})`}
-function tkFrom(c,k){const t=c.querySelector('.tk'),a=t.getBoundingClientRect(),o=k.style.transform;k.style.transform='none';const b=k.getBoundingClientRect();k.style.transform=o;   // 벽의 티켓 자리(가운데 기준)로 옮기는 변환
-  return `rotate(1.4deg) translate(${(a.left+a.width/2-b.left-b.width/2).toFixed(1)}px,${(a.top+a.height/2-b.top-b.height/2).toFixed(1)}px) rotate(${getComputedStyle(c).getPropertyValue('--a')||'0deg'}) scale(${(t.offsetWidth/k.offsetWidth).toFixed(4)})`}
-function libOpen(card){const id=card.dataset.id,g=S.movies[id];if(!g||lv.el)return;const wl=card.matches('.tkb'),G=lvGeo(),r=wl?{left:G.L-40,top:G.T,width:G.W,height:G.H}:card.querySelector('.im').getBoundingClientRect();
+function tkRect(c){const b=c.querySelector('.ph').getBoundingClientRect(),h=c.querySelector('.tk').offsetHeight,w=h/1.5;return {left:b.left+(b.width-w)/2,top:b.top+(b.height-h)/2,width:w,height:h}}   // 벽의 티켓 그림 가운데, 포스터 비율
+function libOpen(card){const id=card.dataset.id,g=S.movies[id];if(!g||lv.el)return;const wl=card.matches('.tkb'),G=lvGeo(),r=wl?tkRect(card):card.querySelector('.im').getBoundingClientRect();
   lv.id=id;car.tab='ov';const w=document.createElement('div');w.className='lvw'+(wl?' fw':'');
   const gl=GLC[id]||$('#hero')?.style.getPropertyValue('--gl')||'';if(gl)w.style.setProperty('--gl',gl);
   w.innerHTML=`<div class="lvbg"></div><div class="lvp" style="left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;transform:${lvT(r,G)}"><div>${thumb(g)}</div></div>
     <div class="hin" style="--cw:${G.W}px;top:${G.T}px;height:${G.H}px;left:${G.L+G.W+Math.min(64,innerWidth*.04)}px;right:max(5vw,calc(50vw - 640px))">${hinText(g,'ov')}</div>`;
-  document.body.appendChild(w);lv.el=w;card.classList.add('lvh');window.SiteBack?.open('lib',libClose);document.documentElement.style.overflow='hidden';
-  if(wl){const k=w.querySelector('.tkw .tk');k.style.transform=tkFrom(card,k);k.getBoundingClientRect();k.classList.add('tkf');requestAnimationFrame(()=>k.style.transform='none')}
+  document.body.appendChild(w);lv.el=w;if(!wl)card.classList.add('lvh');window.SiteBack?.open('lib',libClose);document.documentElement.style.overflow='hidden';
   w.querySelector('.lvp').getBoundingClientRect();requestAnimationFrame(()=>{w.classList.add('on');w.querySelector('.lvp').style.transform='none'});
   setTimeout(()=>w.querySelector('.hin .x')?.focus({preventScroll:true}),800);
   w.addEventListener('click',e=>{const t=e.target;
@@ -723,14 +719,14 @@ function libOpen(card){const id=card.dataset.id,g=S.movies[id];if(!g||lv.el)retu
     const hg=t.closest('[data-hgo]');if(hg){libSwap(hg.dataset.hgo);return}
     if(!t.closest('.hin,.lvp'))libClose()})}
 function libSwap(id,keepTab){const w=lv.el,g=S.movies[id];if(!w||!g)return;const same=id===lv.id;
-  document.querySelector(':is(.pc,.tkb).lvh')?.classList.remove('lvh');lv.id=id;const c=document.querySelector(`.pg .pc[data-id="${CSS.escape(id)}"],.pc[data-id="${CSS.escape(id)}"],.tkb[data-id="${CSS.escape(id)}"]`);c?.classList.add('lvh');
+  document.querySelector('.pc.lvh')?.classList.remove('lvh');lv.id=id;const c=document.querySelector(`.pg .pc[data-id="${CSS.escape(id)}"],.pc[data-id="${CSS.escape(id)}"]`);c?.classList.add('lvh');
   if(!keepTab)car.tab='ov';w.classList.add('sw');const p=w.querySelector('.lvp');
   if(!same){const n=document.createElement('div');n.innerHTML=thumb(g);n.style.opacity=0;p.appendChild(n);requestAnimationFrame(()=>{n.style.opacity=1});setTimeout(()=>{while(p.children.length>1)p.firstChild.remove()},400)}
   if(GLC[id])w.style.setProperty('--gl',GLC[id]);
   setTimeout(()=>{w.querySelector('.hin').innerHTML=hinText(g,car.tab);w.classList.remove('sw')},same?0:180)}
 function libClose(){const w=lv.el;if(!w)return;lv.el=null;window.SiteBack?.done('lib');const id=lv.id;lv.id=null;const G=lvGeo(),p=w.querySelector('.lvp');
-  if(w.matches('.fw')){const c=document.querySelector(`.tkb[data-id="${CSS.escape(id)}"]`),k=w.querySelector('.tkw .tk');document.querySelectorAll('.tkb.lvh').forEach(x=>x!==c&&x.classList.remove('lvh'));if(c&&k){c.classList.add('lvh');k.classList.add('tkf');k.style.transform=tkFrom(c,k)}
-    w.classList.remove('on');w.classList.add('bye');setTimeout(()=>{c?.classList.remove('lvh');w.remove();document.documentElement.style.overflow=''},c&&k?760:400);return}
+  if(w.matches('.fw')){const c=document.querySelector(`.tkb[data-id="${CSS.escape(id)}"]`);w.classList.remove('on');w.classList.add('bye');if(c)p.style.transform=lvT(tkRect(c),G);
+    setTimeout(()=>{w.remove();document.documentElement.style.overflow=''},720);return}
   w.classList.remove('on');const im=lvFrom(id);document.querySelectorAll('.pc.lvh').forEach(c=>c.classList.remove('lvh'));im?.closest('.pc')?.classList.add('lvh');
   setTimeout(()=>{if(im)p.style.transform=lvT(im.getBoundingClientRect(),G);else{p.style.transition='transform .5s,opacity .5s';p.style.opacity=0}},120);
   setTimeout(()=>{im?.closest('.pc')?.classList.remove('lvh');w.remove();document.documentElement.style.overflow=''},900)}
