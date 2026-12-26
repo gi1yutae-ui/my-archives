@@ -554,6 +554,8 @@ html.calm #aoa :is(.sr5,.jk5){animation:none}
 .lk{display:grid;gap:8px}
 .lkb{justify-self:start;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:7px 14px 7px 12px;min-height:38px;font-weight:800;font-size:14px;transform:skewX(-8deg);box-shadow:4px 4px 0 #e10c04}
 .lkb>*{transform:skewX(8deg)}.lkb:hover{box-shadow:6px 6px 0 #e10c04}.lkb:disabled{opacity:.5}
+.ldw{position:relative}.ldb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ldg{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #ffffff3d;background:#17171a;color:#fff;font:700 14px/1 Pretendard,sans-serif;cursor:pointer}.ldg:hover{background:#fff;color:#0b0b0c}.ldg :is(svg,img){width:18px;height:18px;flex:none}.ldg i{font-style:normal}
+.ldo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:14px;color:var(--mute)}.ldo:empty{display:none}.ldo b{color:var(--ink)}.ldo .lnk{min-height:0;padding:4px 0;text-decoration:underline}.ldo a{color:var(--ink)}.ldo select{max-width:340px;min-height:40px}
 .lks{font-size:13px;color:var(--mute)}.lks p{margin:0 0 6px}
 .lkl{display:grid;gap:4px;max-height:260px;overflow:auto}
 .lkl button{display:grid;text-align:left;gap:2px;background:var(--bg);border:2px solid var(--line);color:var(--ink);padding:9px 12px;min-height:44px;font:inherit}
@@ -800,6 +802,8 @@ html.calm .t3 *{animation:none!important}
 #dlg[data-t3] .eq .eqf{display:flex;align-items:center;gap:calc(14*var(--v))}#dlg[data-t3] .eq .lk{display:contents}#dlg[data-t3] .eq .lk[hidden]{display:none}#dlg[data-t3] .eq .lkb{min-height:0;height:calc(42*var(--v));border:0;background:#000;color:#fff;box-shadow:none;transform:none;clip-path:polygon(0 0,100% 0,calc(100% - .5em) 100%,0 100%);font:italic 800 calc(20*var(--v))/1 Pretendard,sans-serif;padding:0 1.1em 0 .8em}#dlg[data-t3] .eq .lkb>*{transform:none}#dlg[data-t3] .eq .lkb:hover{background:#e5000f;box-shadow:none}
 #dlg[data-t3] .eq .lks{position:absolute;left:0;top:calc(48*var(--v));width:calc(440*var(--v));color:#33406f;font:600 calc(15*var(--v))/1.3 Pretendard,sans-serif;max-height:none;overflow:visible}
 #dlg[data-t3] .eq .lkl{position:absolute;z-index:20;left:calc(-276*var(--v));top:calc(-250*var(--v));width:calc(500*var(--v));max-height:calc(470*var(--v));overflow:auto;scrollbar-width:thin;background:#000;padding:calc(8*var(--v));gap:0}#dlg[data-t3] .eq .eqf:has(.lkl){z-index:20}#dlg[data-t3] .eq .lkl button{min-height:0;border:0;background:none;color:#fff;padding:calc(9*var(--v)) calc(14*var(--v));font:600 calc(22*var(--v))/1.25 Pretendard,sans-serif}#dlg[data-t3] .eq .lkl button span{color:#8fdcff;font-size:.74em}#dlg[data-t3] .eq .lkl button:hover{background:#fff;color:#000;box-shadow:inset calc(-4*var(--v)) calc(-4*var(--v)) 0 #e5000f}#dlg[data-t3] .eq .lkl button:hover span{color:#444}
+#dlg[data-t3] .eq .ldb{position:absolute;left:calc(230*var(--v));top:calc(-3*var(--v));margin:0;gap:calc(6*var(--v));flex-wrap:nowrap}#dlg[data-t3] .eq .ldg{min-height:0;height:calc(34*var(--v));padding:0 calc(16*var(--v)) 0 calc(11*var(--v));gap:calc(6*var(--v));border:0;background:#000;color:#fff;font:italic 800 calc(17*var(--v))/1 Pretendard,sans-serif;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - .5em) 100%,0 100%)}#dlg[data-t3] .eq .ldg:hover{background:#e5000f}#dlg[data-t3] .eq .ldg i{display:none}#dlg[data-t3] .eq .ldg :is(svg,img){width:calc(18*var(--v));height:calc(18*var(--v))}
+#dlg[data-t3] .eq .eqm:has(.ldo:not(:empty)) .plays{max-height:calc(102*var(--v))}#dlg[data-t3] .eq .ldo{flex-wrap:nowrap;white-space:nowrap;width:calc(500*var(--v));margin-top:calc(2*var(--v));gap:0 calc(10*var(--v));color:#33406f;font:600 calc(16*var(--v))/1.3 Pretendard,sans-serif}#dlg[data-t3] .eq .ldo b{color:#0b1450}#dlg[data-t3] .eq .ldo>span{overflow:hidden;text-overflow:ellipsis}#dlg[data-t3] .eq .ldo .lnk{flex:none;padding:0!important;font-size:inherit}#dlg[data-t3] .eq .ldo select{flex:1 1 0;min-width:calc(190*var(--v));height:calc(30*var(--v));padding:0 calc(8*var(--v));font-size:calc(17*var(--v));background:#ffffffd9;border-bottom:calc(2.5*var(--v)) solid var(--nv)}
 /* 오른쪽 아래: 영상의 안내 줄과 Confirm·Back 자리 */
 #dlg[data-t3] .eq .eqg{position:absolute;z-index:7;right:0;bottom:calc(20*var(--v));width:calc(716*var(--v));color:#fff;font:italic 800 calc(34*var(--v))/1 Pretendard,sans-serif;letter-spacing:-.03em;-webkit-text-stroke:calc(6*var(--v)) #101014;paint-order:stroke fill;animation:t3r .4s .1s cubic-bezier(.15,.9,.25,1) backwards}
 #dlg[data-t3] .eq .eqg p{margin:0;padding:0 0 calc(12*var(--v)) calc(4*var(--v));border-bottom:calc(3*var(--v)) solid #fff;box-shadow:0 calc(1.5*var(--v)) 0 #101014}#dlg[data-t3] .eq .eqg div{display:flex;justify-content:flex-end;gap:calc(20*var(--v));padding:calc(12*var(--v)) calc(50*var(--v)) 0 0}
@@ -3000,6 +3004,42 @@ async function infoSearch(title,year,titleEn,ref){
 {"titleKo":"한국 정식 제목(한국어 제목이 없으면 원제)","titleEn":"영문 원제","releaseDate":"첫 정식 출시일 YYYY-MM-DD (모르면 null)","platforms":["출시 플랫폼: Switch, PlayStation, Steam, Xbox 중 해당하는 것"],"metascore":메타크리틱 메타스코어 0~100 정수 또는 null,"userscore":메타크리틱 유저 점수 0~10 숫자 또는 null}
 메타스코어와 유저 점수는 metacritic.com에서 꼭 찾아 채우고(여러 기기판이 있으면 가장 대표적인 판), 확실하지 않은 값은 null로 두세요.`;
   return await SMP.json(prompt,{webSearch:true})}
+/* 편집 창 '스팀·플스에서 불러오기'(2026-12-26 사용자 요청): 칸에 적힌 제목으로 계정 기록을 찾아 플레이 시간·도전과제(트로피)·빈 시작일(플스)을 채움.
+   저장을 눌러야 남음. 시간은 적어 둔 것보다 길 때만 바꾸고, 못 찾으면 목록에서 직접 고름 */
+const ldHtml=()=>window.Site?.client?`<div class="ldb">${Object.values(LINKS).map(L=>`<button type="button" class="ldg" data-ld="${L.key}" aria-label="${L.name}에서 불러오기">${ICON[L.kind]}<span>${L.name}<i>에서 불러오기</i></span></button>`).join('')}</div><div class="ldo" role="status"></div>`:'';
+function bindLoad(isNew){
+  const out=dlg.querySelector('.ldo'),ed=editing,pl=$('#eplays');if(!out)return;
+  const LAB={steam:'Steam',psn:'PlayStation'},was={},day0=$('#e_startDate').value,here=()=>out.isConnected&&editing===ed;let seq=0;
+  const now=()=>({...ed,titleKo:$('#e_titleKo').value.trim(),titleEn:$('#e_titleEn').value.trim()});
+  // 시간 칸: 이 플랫폼 줄 → 빈 줄 → 새 줄. 다른 게임으로 다시 고르면 불러오기 전 시간부터 다시 견줌
+  const setHours=(L,min)=>{const rs=[...pl.querySelectorAll('.pr')],of=r=>r.querySelector('.psel').value;
+    let r=rs.find(x=>of(x)&&kindOf(of(x))===L.kind)||rs.find(x=>!of(x)&&!x.querySelector('.phrs').value);
+    if(!r){pl.insertAdjacentHTML('beforeend',playRow({label:LAB[L.key],hours:null}));r=pl.lastElementChild}
+    if(!of(r))r.querySelector('.psel').value=LAB[L.key];
+    const i=r.querySelector('.phrs'),w=was[L.key],base=w&&w.set===i.value?w.base:i.value,h=Math.round(min/6)/10;
+    i.value=h>(+base||0)?h:base;was[L.key]={base,set:i.value};pl.dispatchEvent(new Event('change'));if(r.offsetTop+r.offsetHeight>pl.scrollTop+pl.clientHeight)pl.scrollTop=r.offsetTop};
+  const setDay=first=>{const el=$('#e_startDate'),d=psnDay(first);if(d&&(!el.value||el.value===was.day||(isNew&&el.value===day0)))el.value=was.day=d};
+  const pick=(L,t)=>{out.innerHTML=`<span>${esc(t)}</span><select aria-label="${L.name} 게임 고르기"><option value="">${L.name} 게임 고르기</option>${[...L.list].sort((a,b)=>a.names[0].localeCompare(b.names[0])).map(x=>`<option value="${esc(x.id)}">${esc(x.names[0]+(x.plat?` (${x.plat})`:''))}</option>`).join('')}</select>`;
+    out.querySelector('select').onchange=e=>{const h=L.list.find(x=>String(x.id)===e.target.value);if(h)use(L,h,++seq)}};
+  const use=async(L,hit,my)=>{const ok=()=>here()&&my===seq;out.textContent=L.name+' 기록을 불러오는 중…';
+    if(L.more)hit=L.more(hit,now());
+    let a=null,bad='';try{a=await L.detail(hit)}catch(e){bad=linkMsg(L,e)}
+    if(!ok())return;
+    setHours(L,hit.min);if(L.key==='psn')setDay(psnPlay([...hit.names,...gNames(now())],hit.id).first);
+    if(a)ed.ext={...ed.ext,[L.key]:{id:hit.id,name:hit.names[0],min:hit.min,done:a.done,total:a.total,kinds:a.kinds,last:a.last,rev:hit.rev,at:Date.now()}};
+    out.innerHTML=`<span><b>${esc(hit.names[0])}</b> · ${hit.min>0?Math.round(hit.min/6)/10+'시간':'플레이 시간 없음'}${a?.total>0?` · ${L.what} ${+a.done}/${+a.total}`:''}${bad?' · '+esc(bad):''}</span><button type="button" class="lnk">다른 게임</button>`;
+    out.querySelector('.lnk').onclick=()=>pick(L,'')};
+  dlg.querySelectorAll('[data-ld]').forEach(b=>b.onclick=async()=>{const L=LINKS[b.dataset.ld],g=now(),my=++seq;
+    if(!g.titleKo&&!g.titleEn){out.textContent='제목을 먼저 적어 주세요.';$('#e_titleKo').focus();return}
+    out.textContent=L.name+'에서 찾는 중…';
+    try{L.list=await L.load()}catch(e){if(here()&&my===seq){out.textContent=linkMsg(L,e)+' ';
+      if(!L.err[e?.link]||/⚙/.test(out.textContent))out.insertAdjacentHTML('beforeend',`<a href="../backup/#${L.key}" target="_blank" rel="noopener">⚙ 열기</a>`)}return}
+    if(!here()||my!==seq)return;
+    const hit=linkFind(L,g);if(hit)return use(L,hit,my);
+    const p=L.key==='psn'?psnPlay(gNames(g)):null;   // 트로피 목록엔 없고 플레이 기록만 있는 게임
+    if(p?.min>0){setHours(L,p.min);setDay(p.first);return pick(L,`${Math.round(p.min/6)/10}시간을 채웠어요. 트로피는 목록에서 골라 주세요.`)}
+    pick(L,L.name+'에서 같은 이름을 못 찾았어요.')});
+}
 function bindLookup(){
   const box=$('#lkBox'),go=$('#lkGo'),out=$('#lkOut');if(!box)return;box.hidden=!(SMP||LK);if(LK&&!SMP&&!$('#lkSet')){const sb=document.createElement('button');sb.type='button';sb.id='lkSet';sb.className='lkb';sb.title='자동 채우기 설정(키)';sb.setAttribute('aria-label','자동 채우기 설정');sb.textContent='⚙';sb.style.cssText='padding-left:12px;padding-right:12px';sb.onclick=()=>window.AutoFill?.openSettings();const w=document.createElement('div');w.style.cssText='display:flex;gap:8px;align-items:center;justify-self:start';go.before(w);w.append(go,sb);box.style.gridTemplateColumns='minmax(0,1fr)'}
   const say=t=>{out.textContent=t};
@@ -3056,7 +3096,7 @@ function t3Ef(g,isNew){const ymd=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'',cur=g.end
   return `<form id="ef" class="eq" autocomplete="off"><div class="eqb" aria-hidden="true"><b>EDIT</b></div>
     ${rows.map(([n,h],i)=>`<label class="eqr" style="--i:${i}"><span>${n}</span>${h}</label>`).join('')}
     <label class="ecover" id="edrop"><div id="eth">${thumb(g)}</div><span>${g.thumb?'커버 바꾸기':'커버 추가'}</span><input type="file" id="eimg" accept="image/*" hidden></label>
-    <div class="eqm" style="--x:830;--y:60;--w:396"><h4>플랫폼 · 플레이 시간</h4><div class="plays" id="eplays">${(g.plays.length?g.plays:[{label:'',hours:null}]).map(playRow).join('')}</div><div class="pbs">${PLATS.map(l=>`<button type="button" class="lnk" data-addplay="${esc(l)}">+ ${esc(l)}</button>`).join('')}</div></div>
+    <div class="eqm" style="--x:830;--y:60;--w:396"><h4>플랫폼 · 플레이 시간</h4><div class="plays" id="eplays">${(g.plays.length?g.plays:[{label:'',hours:null}]).map(playRow).join('')}</div><div class="pbs">${PLATS.map(l=>`<button type="button" class="lnk" data-addplay="${esc(l)}">+ ${esc(l)}</button>`).join('')}</div>${ldHtml()}</div>
     <div class="eqm eqf" style="--x:830;--y:284;--w:500"><div class="lk" id="lkBox" hidden><button type="button" class="lkb" id="lkGo"><span aria-hidden="true">✦</span><span>제목으로 정보 채우기</span></button><div class="lks" id="lkOut" role="status"></div></div>${g.thumb?'<button type="button" class="lnk" id="eimgx">커버 빼기</button>':''}</div>
     <div class="eqm" style="--x:590;--y:384;--w:560"><h4>한줄평</h4><input class="eqi" autocomplete="off" type="text" id="e_oneLiner" maxlength="120" value="${esc(g.oneLiner)}" aria-label="한줄평"></div>
     <div class="eqm" style="--x:590;--y:482;--w:560"><h4>리뷰</h4><input class="eqi" autocomplete="off" type="text" id="e_reviewTitle" value="${esc(g.reviewTitle)}" placeholder="리뷰 제목" aria-label="리뷰 제목"><textarea autocomplete="off" id="e_review" placeholder="## 소제목&#10;&gt; 인용&#10;본문" aria-label="리뷰 본문">${esc(g.review)}</textarea></div>
@@ -3093,9 +3133,9 @@ function openEdit(id){if(window.SITE_RO)return;
         <label><span class="mw">${MMARK}메타 점수</span><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" id="e_score" value="${editing.score!=null?Math.round(editing.score):''}" placeholder="–" aria-label="메타 점수 1~100"></label>
         <label>유저 점수<input type="text" inputmode="decimal" maxlength="4" autocomplete="off" id="e_userScore" value="${editing.userScore??''}" placeholder="–" aria-label="유저 점수 0~10"></label>
       </div></div>
-      <div><h4>플랫폼 · 플레이 시간</h4>
+      <div class="ldw"><h4>플랫폼 · 플레이 시간</h4>
         <div class="plays" id="eplays">${(editing.plays.length?editing.plays:[{label:'',hours:null}]).map(playRow).join('')}</div>
-        <div class="pbs" style="margin-top:2px">${PLATS.map(l=>`<button type="button" class="lnk" data-addplay="${esc(l)}" style="padding:6px 8px;min-height:36px">+ ${esc(l)}</button>`).join('')}</div></div>
+        <div class="pbs" style="margin-top:2px">${PLATS.map(l=>`<button type="button" class="lnk" data-addplay="${esc(l)}" style="padding:6px 8px;min-height:36px">+ ${esc(l)}</button>`).join('')}</div>${ldHtml()}</div>
       <div><h4>한줄평</h4><input autocomplete="off" type="text" id="e_oneLiner" maxlength="120" value="${esc(editing.oneLiner)}" placeholder="목록 카드에 보여요" aria-label="한줄평"></div>
       <div><h4>블로그 리뷰 주소</h4><input autocomplete="off" type="text" inputmode="url" id="e_blog" value="${esc(editing.blog||'')}" placeholder="https://blog.naver.com/..." aria-label="블로그 리뷰 주소"></div>
       <div><h4>리뷰</h4><div style="display:grid;gap:8px"><input autocomplete="off" type="text" id="e_reviewTitle" value="${esc(editing.reviewTitle)}" placeholder="리뷰 제목" aria-label="리뷰 제목" style="font-weight:700"><textarea autocomplete="off" id="e_review" rows="14" placeholder="## 소제목&#10;&gt; 인용&#10;본문" aria-label="리뷰 본문" style="line-height:1.7">${esc(editing.review)}</textarea></div></div>
@@ -3126,6 +3166,7 @@ function openEdit(id){if(window.SITE_RO)return;
   pl.oninput=e=>{const el=e.target;if(!el.classList.contains('phrs'))return;let v=el.value.replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');if(v!==el.value)el.value=v};
   pl.onkeydown=e=>{if(e.target.classList.contains('phrs')&&(e.key==='ArrowUp'||e.key==='ArrowDown'))e.preventDefault()};
   dlg.querySelectorAll('input.dpk').forEach(datePicker);
+  bindLoad(isNew);
   $('#ef').onsubmit=async e=>{
     e.preventDefault();
     const v=k=>$('#e_'+k).value;
