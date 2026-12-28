@@ -466,10 +466,15 @@ html.calm .wall.go .tkb{animation:none}
 .wall~.grid2 .panel{border-top:1px solid #333}.wall~.grid2 .panel h3{font-style:normal}.wall~.grid2 .hot{background:#fff}.wall~.grid2 .vbar i:not(.hot){background:#5a5a61}
 /* 티켓에서 포스터가 나와 커짐 */
 .lvw.fw .lvp{opacity:0;transition:opacity .15s,transform .75s cubic-bezier(.2,.8,.2,1)}.lvw.fw.on .lvp{opacity:1}.lvw.fw.bye .lvp{transition:opacity .2s .5s,transform .7s cubic-bezier(.3,.7,.2,1)}
-/* 입장: 어두운 화면이 가운데 포스터부터 조명이 켜지듯 환해짐(lightOn). --r=빛이 닿는 거리, --a=가운데에 남은 어둠 */
-@property --r{syntax:'<length>';inherits:false;initial-value:0px}@property --a{syntax:'<number>';inherits:false;initial-value:1}
-html.cin{background:#000}html.cin body::after{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;--r:14vw;--a:1;background:radial-gradient(ellipse var(--r) calc(var(--r)*.86) at 50% var(--ly,42%),rgba(0,0,0,var(--a)) 0 34%,rgba(0,0,0,max(var(--a),.16)) 48%,rgba(0,0,0,max(var(--a),.46)) 63%,rgba(0,0,0,max(var(--a),.78)) 80%,rgba(0,0,0,max(var(--a),.94)) 92%,#000)}
-html.cin.on body::after{animation:lton 1.5s both}@keyframes lton{0%{--r:14vw;--a:1;animation-timing-function:cubic-bezier(.3,0,.5,1)}30%{--r:34vw;--a:.12;animation-timing-function:cubic-bezier(.4,.15,.75,.75)}100%{--r:190vw;--a:0}}
+/* 입장: 위에서 내려온 빛이 가운데서 양옆으로 벌어지며 환해짐(lightOn). 어두운 판 둘(.lp)이 화면 위 한 점에서 양쪽으로 돌아 걷힘.
+   움직이는 것은 transform·opacity뿐 — 그러데이션 크기를 바꾸면 프레임마다 화면 전체를 다시 칠해 버벅거림(2026-12-28 사용자) */
+html.cin{background:#000}html.cin:not(.on) body::after{content:"";position:fixed;inset:0;z-index:9001;pointer-events:none;background:#000}
+html.cin:not(.on) :is(.fh,.fh *){transition:none!important}html:not(.cin) .lt{display:none}.lt{position:fixed;inset:0;z-index:9000;overflow:hidden;pointer-events:none;contain:strict}.lt i{position:absolute;will-change:transform,opacity;animation:2.4s both paused}html.cin.on .lt i{animation-play-state:running}
+.lt .ld{inset:0;background:#000;animation-name:ltD;animation-timing-function:cubic-bezier(.3,0,.45,1)}@keyframes ltD{0%{opacity:1}55%,100%{opacity:0}}
+.lt .lp{top:calc(-8vh - 130vmax);width:130vmax;height:260vmax;--s:#0000 0,rgba(0,0,0,.02) 3vw,rgba(0,0,0,.09) 7vw,rgba(0,0,0,.22) 11vw,rgba(0,0,0,.42) 15.5vw,rgba(0,0,0,.63) 20vw,rgba(0,0,0,.81) 25vw,rgba(0,0,0,.93) 30vw,rgba(0,0,0,.985) 35vw,#000 40vw}
+.lt .l{right:50%;transform-origin:100% 50%;background:linear-gradient(to left,var(--s));animation-name:ltL}.lt .r{left:50%;transform-origin:0 50%;background:linear-gradient(to right,var(--s));animation-name:ltR}
+.lt .lp{animation-timing-function:cubic-bezier(.52,.04,.72,.72)}@keyframes ltL{0%{transform:rotate(3deg);opacity:1}55%{opacity:1}100%{transform:rotate(88deg);opacity:0}}@keyframes ltR{0%{transform:rotate(-3deg);opacity:1}55%{opacity:1}100%{transform:rotate(-88deg);opacity:0}}
+.lt .lw{inset:0 -60vw;background:conic-gradient(from 180deg at 50% -8vh,rgba(255,226,178,.15),rgba(255,226,178,.1) 9deg,rgba(255,226,178,.035) 18deg,#0000 27deg 333deg,rgba(255,226,178,.035) 342deg,rgba(255,226,178,.1) 351deg,rgba(255,226,178,.15));transform-origin:50% 0;animation-name:ltW;animation-timing-function:cubic-bezier(.4,0,.6,1)}@keyframes ltW{0%{opacity:0;transform:none}30%{opacity:1}55%{opacity:.75}100%{opacity:0;transform:scaleX(4)}}
 </style>
 <script>
 /* 허브 등에서 새로 들어올 때만 입장 모션(새로고침·뒤로가기·다른 탭 주소는 바로) */
@@ -852,11 +857,16 @@ function wallFit(){const w=$('#wall .tks');if(!w)return;const n=w.children.lengt
   for(let c=1;c<=12;c++){const r=Math.ceil(n/c),u=Math.min((W/c-14)/800,(H/r-20)/300,.62);if(u>b[0])b=[u,c]}
   if(b[0]<.2)b=[.3,Math.max(1,Math.floor(W/256))];w.style.setProperty('--tu',b[0].toFixed(4)+'px');w.style.setProperty('--n',b[1]);w.style.setProperty('--gy','20px');w.style.justifyContent=n<b[1]||b[0]>=.62?'start':'';w.style.columnGap=n<b[1]||b[0]>=.62?'22px':''}
 addEventListener('resize',wallFit);
-/* 조명 입장(2026-12-26 사용자): 보이는 포스터가 준비되면(최대 2.5초) 불을 켬 */
-function lightOn(){const R=document.documentElement;if(!R.classList.contains('cin'))return;const t0=performance.now();
-  const rdy=()=>{const h=[...document.querySelectorAll('#rail .hc')].filter(c=>c.style.opacity!=='0').map(c=>c.querySelector('img.thumb')).filter(Boolean);return car.items.length>0&&h.every(i=>i.complete)&&!!GLC[car.items[car.i]?.id]};
-  const go=()=>{const b=$('#rail')?.getBoundingClientRect();if(b)R.style.setProperty('--ly',(b.top+b.height/2).toFixed(0)+'px');R.classList.add('on');if(ui.view==='list')carRun();setTimeout(()=>{R.classList.remove('cin','on');R.style.removeProperty('--ly')},1550)};
-  const w=()=>rdy()||performance.now()-t0>2500?go():setTimeout(w,40);w()}
+/* 조명 입장(2026-12-28 사용자): 보이는 포스터가 준비되고(최대 2.5초) 화면이 한가해지면 불을 켬 */
+function lightOn(){const R=document.documentElement;if(!R.classList.contains('cin'))return;const t0=performance.now(),late=ms=>performance.now()-t0>ms;
+  const L=document.createElement('div');L.className='lt';L.innerHTML='<i class="ld"></i><i class="lp l"></i><i class="lp r"></i><i class="lw"></i>';document.body.append(L);   // 미리 깔아 그래픽 카드에 올려 둠
+  const ims=()=>[...document.querySelectorAll('#rail .hc')].filter(c=>c.style.opacity!=='0').map(c=>c.querySelector('img.thumb')).filter(Boolean);
+  const rdy=()=>car.items.length>0&&ims().every(i=>i.complete)&&!!GLC[car.items[car.i]?.id];
+  const end=()=>{L.remove();R.classList.remove('cin','on')};
+  const go=()=>{if(ui.view==='list')carRun();R.classList.add('on');L.querySelector('.lp').onanimationend=end;setTimeout(end,3200)};
+  // 무거운 일(사진 풀기·색 계산)이 끝나 프레임 여섯이 잇달아 제때 나오면 시작
+  const calm=()=>{let n=0,p=performance.now();const f=t=>{n=t-p<26?n+1:0;p=t;n>5||late(3400)?go():requestAnimationFrame(f)};requestAnimationFrame(f)};
+  const w=()=>{if(!rdy()&&!late(2500))return setTimeout(w,40);Promise.race([Promise.all(ims().map(i=>i.decode?.().catch(()=>{}))),new Promise(r=>setTimeout(r,600))]).then(calm)};w()}
 function vRecap(){
   if(!YEARS.includes(ui.year))ui.year=YEARS.find(y=>inYear(y).length)||defYear;
   const y=ui.year,s=stats(y),arr=s.arr;
