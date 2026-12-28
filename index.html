@@ -173,7 +173,8 @@ html.calm{.p,.ln,.big,.ic,.tx span{transition:none}}
   const y=String(new Date().getFullYear());
   for(const el of document.querySelectorAll('.tx .ct')){
     try{
-      const {count,error}=await sb.from('records').select('id',{count:'exact',head:true}).eq('app',el.dataset.app).eq('data->>year',y);
+      let q=sb.from('records').select('id',{count:'exact',head:true}).eq('app',el.dataset.app).eq('data->>year',y);if(el.dataset.app==='movie')q=q.or('data->>kind.is.null,data->>kind.neq.series');   // 영화 수에 시리즈는 안 셈
+      const {count,error}=await q;
       if(!error&&count!=null)el.textContent=`${y} · ${count}${el.dataset.unit}`;
     }catch(e){}
   }
