@@ -172,8 +172,10 @@
   const sitelinkCount = e => Object.keys((e && e.sitelinks) || {}).length;
   const GAME_Q = new Set(['Q7889', 'Q4393107', 'Q64170203', 'Q65963104', 'Q209163', 'Q1066707', 'Q21125433', 'Q16070115', 'Q848991']);
   const FILM_Q = new Set(['Q11424', 'Q24869', 'Q202866', 'Q506240', 'Q24862', 'Q17517379', 'Q229390', 'Q93204', 'Q20650540', 'Q18011172', 'Q1257444']);
+  const TV_Q = new Set(['Q5398426', 'Q1259759', 'Q63952888', 'Q581714', 'Q526877', 'Q117467246', 'Q15416', 'Q21188110', 'Q1366112']);
   const isKind = (e, kind) => {
     const p31 = qids(e, 'P31');
+    if (kind === 'tv') return p31.some(q => TV_Q.has(q)) || (/television|tv series|web series|miniseries|anime series|드라마|텔레비전|애니메이션/.test((desc(e, 'en') + ' ' + desc(e, 'ko')).toLowerCase()) && !/season|시즌|episode|character|등장인물|actor|배우|film|영화|channel|network|방송국/.test((desc(e, 'en') + ' ' + desc(e, 'ko')).toLowerCase()));
     if (p31.some(q => (kind === 'game' ? GAME_Q : FILM_Q).has(q))) return true;
     const d = (desc(e, 'en') + ' ' + desc(e, 'ko')).toLowerCase();
     if (/series|시리즈|franchise|character|등장인물|soundtrack|사운드트랙|novel|소설|television series|드라마 시리즈/.test(d)) return false;
@@ -497,6 +499,75 @@
           fillMissing(out, { director: d.director, releaseDate: /^\d{4}/.test(String(d.releaseDate || '')) ? d.releaseDate : '', imdbId: /^tt\d+$/.test(String(d.imdbId || '')) ? d.imdbId : '' });
         }
       }
+      if (!out.sources.length) throw err('not_found', '정보를 찾지 못했어요');
+      out.cover = out.covers[0] || '';
+      return out;
+    },
+    coverFile
+  };
+
+  /* ---------------- 시리즈(드라마·애니, 2026-12-28 사용자): TMDB 키가 있으면 TMDB, 없으면 위키데이터 ---------------- */
+  const wdNum = (e, p) => { const v = claims(e, p).map(dv).find(Boolean); return v ? Math.abs(+v.amount) || null : null; };
+  const wdFirst = e => claims(e, 'P580').map(c => wdTime(dv(c))).filter(Boolean).sort()[0] || wdDate(e);
+  const series = {
+    // [{title, titleEn, year, director, ref}]
+    async suggest(q) {
+      q = String(q || '').trim(); if (!q) return [];
+      if (keys().tmdb) {
+        const r = await tmdb('/search/tv', { query: q, language: 'ko-KR', include_adult: 'false' });
+        const rs = (r.results || []).slice().sort((a, b) => (nk(b.name).startsWith(nk(q)) - nk(a.name).startsWith(nk(q))) || (b.popularity || 0) - (a.popularity || 0)).slice(0, 6);
+        return rs.map(m => ({ title: m.name, titleEn: m.original_language === 'ko' ? '' : m.original_name, year: yearOf(m.first_air_date), director: '', ref: { tmdb: m.id } }));
+      }
+      return (await wdCandidates(q, 'tv')).slice(0, 6).map(e => ({ title: label(e, ['ko', 'en']), titleEn: label(e, ['en', 'mul'], true), year: yearOf(wdFirst(e)), director: '', ref: { wd: e.id } }));
+    },
+    // {titleKo, titleEn, director(감독·제작), releaseDate(첫 방영), runtime(한 회 분), episodes, seasons[{n,count,date,poster}], genres[], metascore, imdb, imdbId, covers[], ids{}}
+    async details(c) {
+      c = c || {}; const ref = c.ref || {}, title = String(c.title || '').trim();
+      const out = { titleKo: '', titleEn: '', director: '', releaseDate: '', runtime: null, episodes: null, seasons: [], genres: [], metascore: null, imdb: null, imdbId: '', covers: [], ids: {}, sources: [] };
+      if (keys().tmdb) {
+        try {
+          let id = ref.tmdb;
+          if (!id && title) {
+            const rs = (await tmdb('/search/tv', { query: title, language: 'ko-KR', include_adult: 'false', ...(c.year ? { first_air_date_year: c.year } : {}) })).results || [];
+            const m = rs.find(x => nk(x.name) === nk(title) || nk(x.original_name) === nk(title)) || rs[0]; id = m && m.id;
+          }
+          if (id) {
+            const d = await tmdb(`/tv/${id}`, { language: 'ko-KR', append_to_response: 'external_ids,translations,credits' });
+            const img = p => p ? 'https://image.tmdb.org/t/p/w780' + p : '';
+            out.sources.push('tmdb'); out.ids.tmdb = d.id; out.titleKo = d.name || '';
+            out.titleEn = d.original_language === 'ko' ? (((d.translations && d.translations.translations) || []).find(t => t.iso_639_1 === 'en' && t.data && t.data.name) || { data: {} }).data.name || '' : d.original_name || '';
+            const by = (d.created_by || []).slice(0, 2), dir = ((d.credits && d.credits.crew) || []).filter(p => p.job === 'Director' || p.job === 'Series Director').slice(0, 1);
+            out.director = (await Promise.all((by.length ? by : dir).map(tmdbKoName))).filter(Boolean).join(', ');
+            out.releaseDate = ymd(d.first_air_date); out.episodes = d.number_of_episodes || null;
+            out.runtime = (d.episode_run_time || [])[0] || (d.last_episode_to_air && d.last_episode_to_air.runtime) || null;
+            out.seasons = (d.seasons || []).filter(x => x.season_number > 0 && x.episode_count).map(x => ({ n: x.season_number, count: x.episode_count, date: ymd(x.air_date), poster: img(x.poster_path) }));
+            out.genres = (d.genres || []).map(g => g.name).slice(0, 3); out.imdbId = (d.external_ids && d.external_ids.imdb_id) || '';
+            if (d.poster_path) out.covers.push(img(d.poster_path));
+          }
+        } catch (er) { if (er.code === 'bad_key') throw er; console.warn('[AutoFill] TMDB', er); }
+      }
+      if (!out.sources.length) {
+        try {
+          let e = null;
+          if (ref.wd) e = (await wdGet([ref.wd]))[ref.wd];
+          else if (title) { const cs = await wdCandidates(title, 'tv'); e = cs.find(x => c.year && yearOf(wdFirst(x)) === String(c.year)) || cs.find(x => nk(label(x, ['ko'], true)) === nk(title) || nk(label(x, ['en', 'mul'], true)) === nk(title)) || cs[0] || null; }
+          if (e) {
+            out.sources.push('wikidata'); out.ids.wikidata = e.id;
+            const who = (qids(e, 'P170').length ? qids(e, 'P170') : qids(e, 'P57')).slice(0, 2), gs = qids(e, 'P136').slice(0, 4);
+            const lb = await wdLabels([...who, ...gs]).catch(() => ({})), ko = label(e, ['ko'], true), dur = claims(e, 'P2047').map(dv).find(Boolean);
+            const n = wdNum(e, 'P2437');
+            fillMissing(out, {
+              titleKo: hasKo(ko) ? ko : '', titleEn: label(e, ['en', 'mul'], true), director: who.map(q => lb[q]).filter(Boolean).join(', '), releaseDate: wdFirst(e),
+              runtime: dur ? Math.round(Math.abs(+dur.amount) * (/Q25235$/.test(dur.unit || '') ? 60 : 1)) : null, episodes: wdNum(e, 'P1113'),
+              genres: [...new Set(gs.map(q => String(lb[q] || '').replace(/\s*(텔레비전 (시리즈|드라마)|TV 드라마)$/, '').replace(/ (television series|anime and manga)$/i, '').trim()).filter(Boolean))].slice(0, 3), imdbId: String(claims(e, 'P345').map(dv)[0] || '')
+            });
+            if (n > 1 && n < 60) out.seasons = Array.from({ length: n }, (_, i) => ({ n: i + 1, count: null, date: '', poster: '' }));   // 시즌마다의 회차는 위키데이터에 없음
+            out.metascore = wdMetacritic(e).meta;
+          }
+        } catch (er) { console.warn('[AutoFill] 위키데이터', er); }
+      }
+      try { const o = await omdb(out.imdbId); if (o) { out.sources.push('omdb'); if (o.imdb != null) out.imdb = o.imdb; if (o.metascore != null) out.metascore = o.metascore; } }
+      catch (er) { if (er.code === 'bad_key') throw er; console.warn('[AutoFill] OMDb', er); }
       if (!out.sources.length) throw err('not_found', '정보를 찾지 못했어요');
       out.cover = out.covers[0] || '';
       return out;
@@ -958,7 +1029,7 @@ ${cand.kind === 'track' ? '곡' : '앨범'}: "${out.name}"
     d.innerHTML = `<form method="dialog">
       <h2 style="margin:0 0 4px;font-size:18px">자동 채우기 설정</h2>
       <p style="margin:0;color:#aaa;font-size:12.5px">키는 이 브라우저에만 저장돼요. 비워 두면 키 없이 되는 기본(위키데이터·iTunes)만 써요.</p>
-      ${row('tmdb', '영화 · TMDB', 'API 키 또는 읽기 토큰(eyJ…)', '<a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" style="color:#8bf">themoviedb.org</a> 무료 가입 → 설정 → API. 포스터·한국 개봉일·감독까지 채워져요.')}
+      ${row('tmdb', '영화·시리즈 · TMDB', 'API 키 또는 읽기 토큰(eyJ…)', '<a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" style="color:#8bf">themoviedb.org</a> 무료 가입 → 설정 → API. 포스터·한국 개봉일·감독까지 채워져요.')}
       ${row('omdb', '영화 점수 · OMDb', 'API 키', '<a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener" style="color:#8bf">omdbapi.com</a> 무료 키(하루 1,000번). IMDb 평점·메타스코어.')}
       ${row('spotifyId', '음악 · Spotify Client ID', 'Client ID', '<a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener" style="color:#8bf">Spotify 개발자 대시보드</a>에서 앱 만들기(앱 주인은 Premium이어야 해요). 원어 제목·수록곡·자주 듣는 곡 재생 링크.')}
       ${row('spotifySecret', '음악 · Spotify Client Secret', 'Client Secret', '같은 앱 화면의 Client Secret.')}
@@ -980,5 +1051,5 @@ ${cand.kind === 'track' ? '곡' : '앨범'}: "${out.name}"
     return d;
   }
 
-  window.AutoFill = { version: '2026-12-21', inClaude: IN_CLAUDE, active: !IN_CLAUDE, keys, setKeys, status, openSettings, game, movie, music, coverFile, _claudeJSON: claudeJSON };
+  window.AutoFill = { version: '2026-12-21', inClaude: IN_CLAUDE, active: !IN_CLAUDE, keys, setKeys, status, openSettings, game, movie, series, music, coverFile, _claudeJSON: claudeJSON };
 })();

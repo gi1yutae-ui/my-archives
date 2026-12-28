@@ -6,7 +6,7 @@
 <script src="../lib/config.js?v=41"></script>
 <script src="../lib/supabase.js?v=41"></script>
 <script src="../lib/site.js?v=42"></script>
-<script src="../autofill/autofill.js?v=42"></script>
+<script src="../autofill/autofill.js?v=43"></script>
 <script>/* 허브에서 다시 들어오면 기본 화면으로(사용자 요청 2026-12-20): 화면 설정 기억 안 함, 숨겨졌다 다시 보이면 새로 시작 */
 try{['movielog.v1.ui'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -290,6 +290,10 @@ html.calm{.wst{animation:none}}
 .nv.sc{background:rgba(0,0,0,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .nv .lg{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:-.02em;text-decoration:none;color:#fff;margin-right:auto}
 .nv .lg i{width:22px;height:22px;border-radius:50%;border:2.5px solid #fff;display:grid;place-items:center}.nv .lg i::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.nv .kn{display:flex;align-items:baseline;gap:18px;margin-right:auto}.nv .kn a{color:#6d6d75;text-decoration:none;font-size:20px;font-weight:700;letter-spacing:-.03em;padding:8px 0;transition:color .15s}.nv .kn a:hover{color:#c9c9cf}.nv .kn a[aria-current]{color:#fff}
+.hc .nw.on{background:rgba(0,0,0,.6);color:#fff}#wdBox[hidden]{display:none}.wall .tkb.ps .tk{display:block;width:calc(200*var(--u));height:calc(300*var(--u));margin:0;background:none;-webkit-mask:none;mask:none;clip-path:none}.wall .tkb.ps .tk .ph{position:static;display:block;width:100%;height:100%;margin:0;-webkit-mask:none;mask:none}.wall .tkb.ps .tk .ph::before,.wall .tkb.ps .tk .ph::after,.wall .tkb.ps .tk::before,.wall .tkb.ps .tk::after{content:none}.wall .tkb.ps .tk .thumb{position:static;width:100%;height:100%;object-fit:cover;-webkit-mask:none;mask:none;display:grid;place-items:center;font-size:calc(80*var(--u));color:#fff}.wall .tkb.ps{rotate:none;translate:none}.wall .tkb.ps:is(:hover,:focus-visible){scale:1.06}
+html.ro .epn{display:none!important}
+.snb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.snb button{background:#141416;border:1px solid #26262b;color:#f4f4f4;padding:0 12px;border-radius:8px;min-height:36px;font-size:13px}.snb button:hover,.snb button[aria-pressed=true]{border-color:#f4f4f4}
 .nv a.t{white-space:nowrap;flex:none;padding:8px 14px;border-radius:999px;color:#bdbdc3;text-decoration:none;font-size:15px;font-weight:600}
 .nv a.t:hover{color:#fff}.nv a.t[aria-current=page]{background:#2a2a2e;color:#fff}
 .nv .ad{width:36px;height:36px;border-radius:50%;border:0;background:none;color:#cfcfd4;font-size:24px;line-height:1;display:grid;place-items:center;margin-left:4px}.nv .ad:hover{background:#1c1c20;color:#fff}
@@ -482,7 +486,7 @@ try{const h=document.documentElement;if((performance.getEntriesByType('navigatio
 </script>
 </head>
 <body>
-<nav class="nv" id="nv" aria-label="메뉴"><a class="lg" href="#list" aria-label="처음으로"></a><span id="tabs" style="display:contents"><a class="t" href="#list">라이브러리</a><a class="t" href="#tier">티어리스트</a><a class="t" href="#recap">연말 결산</a></span><button class="ad" id="addTop" aria-label="영화 추가" title="영화 추가">+</button></nav>
+<nav class="nv" id="nv" aria-label="메뉴"><span class="kn" id="kinds"><a href="#list">영화</a><a href="#series">시리즈</a></span><span id="tabs" style="display:contents"><a class="t" href="#list">라이브러리</a><a class="t" href="#tier">티어리스트</a><a class="t" href="#recap">연말 결산</a></span><button class="ad" id="addTop" aria-label="추가" title="추가">+</button></nav>
 <main class="wrap" id="app"></main>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -494,6 +498,8 @@ try{const h=document.documentElement;if((performance.getEntriesByType('navigatio
    runtime(분), genres[], watchDate(관람일), venueType('theater'|'ott'|'etc'|''), venue(관람처 이름), format(상영 포맷),
    rewatch(재관람), rerelease(재개봉 관람, 2026-12-20 추가), rereleaseDate(재개봉일), myScore(1~100), score(평론가/메타 0~100), userScore(관객 0~10), tier(S~F|''), tierRank,
    oneLiner, reviewTitle, review, blog, links[], ext{source, tmdbId, imdbId, watchaId, ...}, createdAt, updatedAt */
+/* 시리즈(2026-12-28 사용자): 같은 저장소에 kind:'series'로. 영화 칸에 더해 season(시즌 번호), startDate(보기 시작한 날), status('watching'|'done'|'dropped'),
+   seen(본 회차), episodes(전체 회차). watchDate = 다 본 날(그만 본 날), releaseDate = 첫 방영일, runtime = 한 회 분, director = 감독·제작. 시즌 하나 = 기록 하나 */
 const APP='movielog',KIND='movie',SCHEMA=1,LS='movielog.v1';
 const YEARS=['2027','2026'];const OLD='OLD';
 const yearLabel=y=>y==='ALL'?'전체':y===OLD?'이전':y;
@@ -502,6 +508,7 @@ const VT={theater:'극장',ott:'OTT',etc:'기타'};
 const VENUES={theater:['CGV','메가박스','롯데시네마','씨네Q','독립·예술영화관'],ott:['넷플릭스','디즈니+','티빙','쿠팡플레이','웨이브','왓챠','Apple TV+','프라임 비디오'],etc:['TV','블루레이·DVD','영화제','VOD']};
 const FORMATS=['일반','IMAX','4DX','돌비 시네마','ScreenX','SUPER 4D'];
 // 영화관마다 없는 상영관은 빼기(사용자 요청 2026-12-20): CGV는 일반·IMAX·4DX·ScreenX, 메가박스는 IMAX 없음. 예전에 고른 값은 목록에 남김
+const SVEN={ott:[...VENUES.ott,'라프텔'],etc:['TV','블루레이·DVD','VOD']},ST={watching:'보는 중',done:'다 봤음',dropped:'그만 봄'};
 const fmtList=(venue,cur)=>{const L=venue==='CGV'?['일반','IMAX','4DX','ScreenX']:venue==='메가박스'?FORMATS.filter(f=>f!=='IMAX'):FORMATS;return cur&&!L.includes(cur)?[...L,cur]:L};
 const fmtOpts=(venue,cur)=>fmtList(venue,cur).map(f=>`<option value="${f}" ${f===(cur||'일반')?'selected':''}>${f}</option>`).join('');   // '선택' 없이 기본 일반(사용자 요청)
 const VCOL={'CGV':'#e71a0f','메가박스':'#351f66','롯데시네마':'#fff','넷플릭스':'#e50914','디즈니+':'#113ccf','티빙':'#ff153c','쿠팡플레이':'#5a2dc9','웨이브':'#1351f9','왓챠':'#ff0558','Apple TV+':'#111','프라임 비디오':'#00a8e1'};
@@ -530,7 +537,7 @@ const defYear=YEARS.includes(thisYear)?thisYear:'2026';
 
 /* ---------- state ---------- */
 let S={movies:{}};
-let ui={view:'list',year:'ALL',q:'',vt:'',sort:'date',genre:''};
+let ui={kind:'movie',view:'list',year:'ALL',q:'',vt:'',sort:'date',genre:''};
 let db=null,uidUser=null,synced=false;
 try{Object.assign(ui,JSON.parse(localStorage.getItem(LS+'.ui')||'{}'))}catch(e){}
 if(![...YEARS,'ALL',OLD].includes(ui.year))ui.year=defYear;
@@ -538,6 +545,9 @@ if(!['date','my','score','user','tier','title'].includes(ui.sort))ui.sort='date'
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({movies:S.movies,synced}))}catch(e){}}
 function saveUi(){try{localStorage.setItem(LS+'.ui',JSON.stringify({year:ui.year,sort:ui.sort}))}catch(e){}}
 
+const wd=g=>g.watchDate||g.startDate||'';   // 기준 날짜: 본 날, 보는 중인 시리즈는 시작한 날
+const eps=g=>g.seen!=null&&g.episodes&&g.status!=='done'?`${g.seen}/${g.episodes}화`:g.episodes||g.seen?`${g.episodes||g.seen}화`:'';
+const seenMin=g=>g.kind==='series'?(g.runtime||0)*(g.seen??(g.status==='done'?g.episodes:0)??0):g.runtime||0;
 function normDate(v){
   if(v==null||v==='')return '';
   if(typeof v==='number'&&v>20000&&v<80000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
@@ -557,12 +567,15 @@ const numOr=(v,lo,hi,dec)=>{if(v===''||v==null)return null;const n=Number(String
 /* 알 수 없는 필드는 그대로 둠 => 앞으로 필드가 늘어도 호환 */
 function norm(g){
   g={...g};
-  g.id=g.id||uid();g.kind=KIND;
+  g.id=g.id||uid();g.kind=g.kind==='series'?'series':KIND;const sr=g.kind==='series';
   g.titleKo=String(g.titleKo||'').trim();g.titleEn=String(g.titleEn||'').trim();
   g.director=String(g.director||'').trim();
   g.releaseDate=normDate(g.releaseDate);
   g.watchDate=normDate(g.watchDate);
-  g.year=normYear(g.year,/^\d{4}/.test(g.watchDate)?g.watchDate.slice(0,4):defYear);
+  if(sr){g.startDate=normDate(g.startDate);g.status=ST[g.status]?g.status:'done';if(g.status==='watching')g.watchDate='';
+    g.season=numOr(g.season,1,99);g.episodes=numOr(g.episodes,1,9999);g.seen=numOr(g.seen,0,9999);
+    if(g.episodes!=null&&(g.status==='done'||g.seen>g.episodes))g.seen=g.episodes}
+  {const d=wd(g);g.year=normYear(g.year,/^\d{4}/.test(d)?d.slice(0,4):defYear)}
   g.runtime=numOr(g.runtime,1,999);
   g.genres=(Array.isArray(g.genres)?g.genres:String(g.genres||'').split(/[,/|·]/)).map(x=>String(x).trim()).filter(Boolean).slice(0,6);
   g.venue=String(g.venue||'').trim();
@@ -586,7 +599,8 @@ function norm(g){
   g.schemaVersion=SCHEMA;
   return g;
 }
-const list=()=>Object.values(S.movies);
+const all=()=>Object.values(S.movies);const list=()=>all().filter(g=>g.kind===ui.kind);   // 화면은 늘 지금 고른 쪽(영화·시리즈)만
+const SR=()=>ui.kind==='series',KN=()=>SR()?'시리즈':'영화';
 const inYear=y=>list().filter(g=>y==='ALL'||g.year===y||(y===OLD&&!YEARS.includes(g.year)));
 
 /* ---------- persistence ---------- */
@@ -606,8 +620,8 @@ async function connect(){
       if(snap.metadata?.fromCache&&!snap.docs.length)return;
       const remote={};
       for(const d of snap.docs){const v=d.data();if(v&&v.id&&v.schemaVersion!=null)remote[v.id]=norm(v)}
-      if(!snap.metadata?.fromCache&&!Object.keys(remote).length&&!synced&&list().length){
-        for(const g of list())await db.doc(path(g.id)).set(g);
+      if(!snap.metadata?.fromCache&&!Object.keys(remote).length&&!synced&&all().length){
+        for(const g of all())await db.doc(path(g.id)).set(g);
         synced=true;saveLocal();return;
       }
       if(!snap.metadata?.fromCache)synced=true;
@@ -628,7 +642,7 @@ function thumb(g){
   const s=(g.titleKo||g.titleEn||'?').trim();let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;
   return `<div class="thumb" style="background:${pal[Math.abs(h)%pal.length]}" aria-hidden="true">${esc(s[0]||'?')}</div>`;
 }
-const T=g=>esc(g.titleKo||g.titleEn);
+const T=g=>esc((g.titleKo||g.titleEn)+(g.season?` 시즌 ${g.season}`:''));
 const tierBadge=g=>`<span class="tier t${g.tier||'N'}" title="티어">${g.tier||'–'}</span>`;
 const tone=(v,max)=>v==null?'na':v/max>=.75?'good':v/max>=.5?'mid':'bad';
 const myTone=v=>v==null?'na':v>=76?'good':v>=51?'mid':'bad';
@@ -648,7 +662,7 @@ function venueBadges(g,big){const b=[];
   else if(g.venue||g.venueType)b.push(`<span class="vb${big?' big':''}" style="--k:${vColor(g)}${VINK[g.venue]?`;color:${VINK[g.venue]};box-shadow:inset 0 0 0 1.5px ${VINK[g.venue]}`:''}">${ICO[g.venueType||'etc']}<span>${esc(g.venue||VT[g.venueType])}</span></span>`);
   if(g.format&&g.format!=='일반')b.push(FLOGO[g.format]?`<span class="vb lgo${big?' big':''}" title="${esc(g.format)}"><span>${fLogo(g,big?20:15)}</span></span>`:`<span class="vb fmt${big?' big':''}"><span>${esc(g.format)}</span></span>`);
   if(g.rerelease)b.push(`<span class="vb re${big?' big':''}"><span>재개봉</span></span>`);
-  if(g.rewatch)b.push(`<span class="vb re${big?' big':''}"><span>재관람</span></span>`);
+  if(g.rewatch)b.push(`<span class="vb re${big?' big':''}"><span>${g.kind==='series'?'다시 봄':'재관람'}</span></span>`);
   return b.length?`<span class="vbs">${b.join('')}</span>`:''}
 function reviewHtml(t){const out=[];let ul=null,para=[];const flush=()=>{if(para.length){out.push(`<p>${para.map(esc).join('<br>')}</p>`);para=[]}if(ul){out.push(`<ul>${ul.join('')}</ul>`);ul=null}};
   for(const raw of String(t||'').split(/\r?\n/)){const l=raw.trim();
@@ -658,7 +672,7 @@ function reviewHtml(t){const out=[];let ul=null,para=[];const flush=()=>{if(para
     if((m=/^[-•*]\s+(.*)$/.exec(l))){if(para.length){out.push(`<p>${para.map(esc).join('<br>')}</p>`);para=[]}(ul||=[]).push(`<li>${esc(m[1])}</li>`);continue}
     if(ul){out.push(`<ul>${ul.join('')}</ul>`);ul=null}para.push(l)}
   flush();return out.join('')}
-const byWatch=(a,b)=>(a.watchDate||'9999').localeCompare(b.watchDate||'9999')||a.createdAt-b.createdAt;
+const byWatch=(a,b)=>(wd(a)||'9999').localeCompare(wd(b)||'9999')||a.createdAt-b.createdAt;
 const ti=g=>TIERS.indexOf(g.tier)<0?9:TIERS.indexOf(g.tier);
 function sorted(arr){const k=ui.sort;return [...arr].sort((a,b)=>
   k==='my'?(b.myScore??-1)-(a.myScore??-1):k==='score'?(b.score??-1)-(a.score??-1):k==='user'?(b.userScore??-1)-(a.userScore??-1)
@@ -683,32 +697,36 @@ function heroItems(){const L=list(),ids=new Set(L.map(g=>g.id));
   const a=car.ord.map(id=>S.movies[id]);if(!a.length)return [];const out=[...a];while(out.length<17)out.push(...a);return out}
 function heroInner(){
   car.items=heroItems();
-  if(!car.items.length)return `<div class="emp" style="padding:80px 0"><h2>첫 영화를 기록해 보세요</h2><div class="bar" style="justify-content:center"><button class="btn pri" id="add2">+ 영화 추가</button><button class="btn ghost" id="sample">예시 데이터 보기</button></div></div>`;
+  if(!car.items.length)return `<div class="emp" style="padding:80px 0"><h2>${SR()?'첫 시리즈를':'첫 영화를'} 기록해 보세요</h2><div class="bar" style="justify-content:center"><button class="btn pri" id="add2">+ ${KN()} 추가</button>${SR()?'':'<button class="btn ghost" id="sample">예시 데이터 보기</button>'}</div></div>`;
   car.i%=car.items.length;car.prev={};car.pre=0;
   const wk=Date.now()-30*864e5;
   return `<div class="rail" id="rail">${car.items.map((g,j)=>{
     const vi=VLOGO[g.venue]?`<span class="vi lgo">${vLogo(g,15)}</span>`:g.venue||g.venueType?`<span class="vi" style="--k:${vColor(g)}${VINK[g.venue]?`;color:${VINK[g.venue]}`:''}">${esc(g.venue||VT[g.venueType])}</span>`:'';
     const img=hasImg(g.thumb)?thumb(g):`<div class="pp" style="--pb:${pal[Math.abs([...(g.titleKo||g.titleEn||'?')].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0))%pal.length]}"><b>${T(g)}</b>${g.titleKo&&g.titleEn?`<small>${esc(g.titleEn)}</small>`:''}</div>`;
     const isNew=g.watchDate&&new Date(g.watchDate).getTime()>wk;   // 티어는 'S 티어' 대신 글자 하나만 티어 색으로(2026-12-22 사용자)
-    const nw=isNew?'<span class="nw">NEW</span>':g.tier?`<span class="nw tl" style="--tc:var(--t${/^[SABCDF]$/.test(g.tier)?g.tier:'F'})">${esc(g.tier)}</span>`:'';
+    const nw=g.status==='watching'?`<span class="nw on">보는 중${eps(g)?' '+eps(g):''}</span>`:isNew?'<span class="nw">NEW</span>':g.tier?`<span class="nw tl" style="--tc:var(--t${/^[SABCDF]$/.test(g.tier)?g.tier:'F'})">${esc(g.tier)}</span>`:'';
     return `<div class="hc jump" data-j="${j}" data-id="${g.id}" role="button" tabindex="-1" aria-label="${T(g)}">${img}${g.myScore!=null?`<span class="sc" data-t="${myTone(g.myScore)}">${g.myScore}</span>`:''}${vi}${nw}</div>`}).join('')}</div>
   <div class="cap" id="cap" aria-live="polite"></div><div class="hin" id="hin" aria-live="polite">${car.open&&S.movies[car.open]?hinText(S.movies[car.open]):''}</div>`}
-function hinText(g,tab){tab=tab||car.tab||'ov';
-  const m=[rel(g),g.runtime?rt(g.runtime):'',g.watchDate?esc(fmtD(g.watchDate))+' 관람':'',g.format&&g.format!=='일반'?(fLogo(g,13)||esc(g.format)):'',g.rerelease?'재개봉':'',g.rewatch?'재관람':''].filter(Boolean);
+function hinText(g,tab){tab=tab||car.tab||'ov';const sr=g.kind==='series',pd=[g.startDate,g.watchDate].filter(Boolean).map(fmtD);
+  const m=sr?[rel(g),ST[g.status]+(eps(g)?' '+eps(g):''),g.runtime?'한 회 '+rt(g.runtime):'',g.rewatch?'다시 봄':''].filter(Boolean):[rel(g),g.runtime?rt(g.runtime):'',g.watchDate?esc(fmtD(g.watchDate))+' 관람':'',g.format&&g.format!=='일반'?(fLogo(g,13)||esc(g.format)):'',g.rerelease?'재개봉':'',g.rewatch?'재관람':''].filter(Boolean);
   const venue=VLOGO[g.venue]?vLogo(g,16):esc(g.venue||VT[g.venueType]||'');
-  const rows=[['감독',esc(g.director)],['장르',esc(g.genres.join(', '))],['관람처',venue],['개봉',esc(g.releaseDate||'')],['재개봉',g.rerelease?esc(g.rereleaseDate||'재개봉'):''],['평론가',g.score!=null?g.score+' / 100':''],['관객',g.userScore!=null?fmtUser(g.userScore)+' / 10':'']].filter(r=>r[1]);
+  const rows=(sr?[['감독·제작',esc(g.director)],['장르',esc(g.genres.join(', '))],['본 곳',venue],['본 기간',g.status==='watching'?(g.startDate?esc(fmtD(g.startDate))+' ~':''):esc([...new Set(pd)].join(' ~ '))],['첫 방영',esc(g.releaseDate||'')],['평론가',g.score!=null?g.score+' / 100':''],['시청자',g.userScore!=null?fmtUser(g.userScore)+' / 10':'']]:[['감독',esc(g.director)],['장르',esc(g.genres.join(', '))],['관람처',venue],['개봉',esc(g.releaseDate||'')],['재개봉',g.rerelease?esc(g.rereleaseDate||'재개봉'):''],['평론가',g.score!=null?g.score+' / 100':''],['관객',g.userScore!=null?fmtUser(g.userScore)+' / 10':'']]).filter(r=>r[1]);
   const hasRv=!!(g.review||'').trim();
   const rl=list().filter(x=>x.id!==g.id).map(x=>[x,(x.director&&x.director===g.director?3:0)+x.genres.filter(y=>g.genres.includes(y)).length]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]||byWatch(b[0],a[0])).slice(0,4).map(a=>a[0]);
   const nv=/naver\.com/i.test(g.blog);
   const body=tab==='rv'&&hasRv?`<div class="rv">${g.reviewTitle?`<h4 style="margin-top:0">${esc(g.reviewTitle)}</h4>`:''}${reviewHtml(g.review)}</div>`
     :`${g.oneLiner?`<p class="ol">${esc(g.oneLiner)}</p>`:''}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-      ${rl.length?`<div class="rel"><h4>비슷한 영화</h4><div>${rl.map(x=>`<button type="button" data-hgo="${x.id}" title="${T(x)}" aria-label="${T(x)}">${thumb(x)}</button>`).join('')}</div></div>`:''}`;
+      ${rl.length?`<div class="rel"><h4>비슷한 ${sr?'시리즈':'영화'}</h4><div>${rl.map(x=>`<button type="button" data-hgo="${x.id}" title="${T(x)}" aria-label="${T(x)}">${thumb(x)}</button>`).join('')}</div></div>`:''}`;
   return `<button type="button" class="x" id="hinX" aria-label="닫기">✕</button>
     <div class="hd"><div style="flex:1"><h2>${T(g)}</h2>${g.titleKo&&g.titleEn?`<div class="en">${esc(g.titleEn)}</div>`:''}</div>${g.myScore!=null?`<div class="rt">${g.myScore}${g.tier?`<small>${g.tier}</small>`:''}</div>`:''}</div>
     <div class="m">${m.map(x=>`<span>${x}</span>`).join('')}</div>
     <div class="tb" role="tablist"><button type="button" role="tab" data-htab="ov" aria-selected="${tab!=='rv'||!hasRv}">개요</button>${hasRv?`<button type="button" role="tab" data-htab="rv" aria-selected="${tab==='rv'}">리뷰</button>`:''}</div>
     <div class="bd2">${body}</div>
-    <div class="ac"><button type="button" id="hinEdit">편집</button>${g.blog?`<a class="nvb" href="${esc(g.blog)}" target="_blank" rel="noopener noreferrer"><i>${nv?'N':'B'}</i>${nv?'네이버 블로그':'블로그'} 리뷰 ↗</a>`:''}</div>`}
+    <div class="ac">${sr&&g.status==='watching'?'<button type="button" class="epn" data-epn="'+g.id+'">한 회 더 봤음</button>':''}<button type="button" id="hinEdit">편집</button>${g.blog?`<a class="nvb" href="${esc(g.blog)}" target="_blank" rel="noopener noreferrer"><i>${nv?'N':'B'}</i>${nv?'네이버 블로그':'블로그'} 리뷰 ↗</a>`:''}</div>`}
+// 보는 중인 시리즈: 한 회 더 봤음. 마지막 회까지 보면 '다 봤음'과 오늘 날짜로
+async function epNext(id){const g=S.movies[id];if(window.SITE_RO||!g||g.status!=='watching')return;const n=(g.seen||0)+1,fin=!!g.episodes&&n>=g.episodes;
+  await put({...g,seen:n,...(fin?{status:'done',watchDate:today(),year:thisYear}:{})});
+  if(lv.id===id&&lv.el){render();libSwap(id,true)}else render();toast(fin?'다 봤어요':n+'화까지 봤어요')}
 function heroOpen(id){const f=$('#hero'),h=$('#hin');if(!f||!h)return;car.open=id;if(id)window.SiteBack?.open('hero',()=>heroOpen(null));else window.SiteBack?.done('hero');car.tab='ov';if(id){h.innerHTML=hinText(S.movies[id]);h.querySelector('.bd2').scrollTop=0}f.classList.toggle('open',!!id);carLayout();if(id)setTimeout(()=>$('#hinX')?.focus({preventScroll:true}),500)}
 const wideHero=()=>innerWidth>=820;
 /* 라이브러리 포스터 펼치기: FLIP으로 포스터를 원래 자리에서 왼쪽 큰 자리로 옮기고 오른쪽에 hinText 정보 */
@@ -727,6 +745,7 @@ function libOpen(card){const id=card.dataset.id,g=S.movies[id];if(!g||lv.el)retu
   setTimeout(()=>w.querySelector('.hin .x')?.focus({preventScroll:true}),800);
   w.addEventListener('click',e=>{const t=e.target;
     if(t.closest('.x')){libClose();return}
+    const ep=t.closest('[data-epn]');if(ep){epNext(ep.dataset.epn);return}
     if(t.closest('#hinEdit')){openEdit(lv.id);return}
     const ht=t.closest('[data-htab]');if(ht){car.tab=ht.dataset.htab;w.querySelector('.hin').innerHTML=hinText(S.movies[lv.id],car.tab);return}
     const hg=t.closest('[data-hgo]');if(hg){libSwap(hg.dataset.hgo);return}
@@ -748,7 +767,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&lv.el&&!dlg.open){e.preventD
 function quick(){const L=list();const n=f=>L.filter(f).length;
   const Q=[['th','극장','▶',n(g=>g.venueType==='theater')],['ott','OTT','▣',n(g=>g.venueType==='ott')],['re','다시 본 영화','↻',n(g=>g.rewatch)],['s','S 티어','★',n(g=>g.tier==='S')]];
   return `<div class="qk">${Q.filter(q=>q[3]).map(([k,l,i,c])=>`<button type="button" data-jump="${k}"><i aria-hidden="true">${i}</i>${l}<small>${c}</small></button>`).join('')}<button type="button" data-jump="lib"><i aria-hidden="true">▦</i>라이브러리</button></div>`}
-function capText(g){if(!g)return '';const m=[g.releaseDate?esc(fmtD(g.releaseDate))+' 개봉':'',g.director?esc(g.director):'',g.runtime?rt(g.runtime):''].filter(Boolean);
+function capText(g){if(!g)return '';const m=[g.releaseDate?esc(fmtD(g.releaseDate))+(g.kind==='series'?' 첫 방영':' 개봉'):'',g.director?esc(g.director):'',g.kind==='series'?eps(g):g.runtime?rt(g.runtime):''].filter(Boolean);
   return `<h2>${T(g)}</h2><div class="m">${m.join('<i>·</i>')}</div>${g.oneLiner?`<p>${esc(g.oneLiner)}</p>`:''}`}
 function shelves(){const L=[...list()];if(!L.length)return '';
   const rec=[...L].sort((a,b)=>byWatch(b,a));
@@ -792,9 +811,9 @@ function libInner(){
   if(ui.genre&&!gc[ui.genre])ui.genre='';
   const arr=sorted(base.filter(g=>(!ui.genre||g.genres.includes(ui.genre))&&(!q||[g.titleKo,g.titleEn,g.director,g.genres.join(' '),g.venue,g.oneLiner,g.reviewTitle,g.review].join(' ').toLowerCase().includes(q))));
   const ys=['ALL',...YEARS];if(inYear(OLD).length)ys.push(OLD);
-  const badges=g=>(VLOGO[g.venue]?`<span class="lgo">${vLogo(g,13)}</span>`:'')+(FLOGO[g.format]?`<span class="lgo">${fLogo(g,13)}</span>`:'')+[VLOGO[g.venue]?'':g.venue||VT[g.venueType]||'',g.format&&g.format!=='일반'&&!FLOGO[g.format]?g.format:'',g.rerelease?'재개봉':'',g.rewatch?'재관람':''].filter(Boolean).map(b=>`<span>${esc(b)}</span>`).join('');
+  const badges=g=>(VLOGO[g.venue]?`<span class="lgo">${vLogo(g,13)}</span>`:'')+(FLOGO[g.format]?`<span class="lgo">${fLogo(g,13)}</span>`:'')+[VLOGO[g.venue]?'':g.venue||VT[g.venueType]||'',g.format&&g.format!=='일반'&&!FLOGO[g.format]?g.format:'',g.status==='watching'?'보는 중 '+eps(g):g.status==='dropped'?'그만 봄':'',g.rerelease?'재개봉':'',g.rewatch?(SR()?'다시 봄':'재관람'):''].filter(Boolean).map(b=>`<span>${esc(b)}</span>`).join('');
   return `<div class="lh"><h2>라이브러리</h2><span class="cnt">${arr.length}편</span>
-    <select id="sort" aria-label="정렬">${[['date','최근 관람순'],['my','내 점수순'],['score','평론가 점수순'],['user','관객 점수순'],['tier','티어순'],['title','제목순']].map(([v,l])=>`<option value="${v}" ${v===ui.sort?'selected':''}>${l}</option>`).join('')}</select></div>
+    <select id="sort" aria-label="정렬">${[['date',SR()?'최근 본 순':'최근 관람순'],['my','내 점수순'],['score','평론가 점수순'],['user',SR()?'시청자 점수순':'관객 점수순'],['tier','티어순'],['title','제목순']].map(([v,l])=>`<option value="${v}" ${v===ui.sort?'selected':''}>${l}</option>`).join('')}</select></div>
   <div class="flt"><label class="srch"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><input autocomplete="off" type="search" id="q" placeholder="검색" value="${esc(ui.q)}" aria-label="검색"></label>
     <div class="chs" id="chs"><div class="yg" role="group" aria-label="연도">${ys.map(y=>`<button class="ch" data-year="${y}" aria-pressed="${ui.year===y}">${yearLabel(y)}</button>`).join('')}</div>
     ${gens.map(([k,v])=>`<button class="ch" data-genre="${esc(k)}" aria-pressed="${ui.genre===k}">${esc(k)}<small>${v}</small></button>`).join('')}</div>
@@ -816,12 +835,12 @@ function vTier(){
 function stats(y){
   const arr=inYear(y);
   const th=arr.filter(g=>g.venueType==='theater').length,ott=arr.filter(g=>g.venueType==='ott').length;
-  const mins=arr.reduce((s,g)=>s+(g.runtime||0),0);
+  const mins=arr.reduce((s,g)=>s+seenMin(g),0);
   const avg=(f)=>{const a=arr.map(f).filter(v=>v!=null);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
   const byTier=[...arr].sort((a,b)=>ti(a)-ti(b)||(a.tierRank??1e9)-(b.tierRank??1e9)||(b.myScore??-1)-(a.myScore??-1));
   const byScore=arr.filter(g=>g.myScore!=null).sort((a,b)=>b.myScore-a.myScore||ti(a)-ti(b));
   const goty=byTier.find(g=>g.tier==='S')||byScore[0]||null;
-  const months=Array.from({length:12},(_,i)=>arr.filter(g=>g.watchDate.startsWith(y+'-')&&+g.watchDate.slice(5,7)===i+1).length);
+  const months=Array.from({length:12},(_,i)=>arr.filter(g=>wd(g).startsWith(y+'-')&&+wd(g).slice(5,7)===i+1).length);
   const cnt=f=>{const m={};arr.forEach(g=>[].concat(f(g)).filter(Boolean).forEach(k=>m[k]=(m[k]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   return {arr,th,ott,mins,myavg:avg(g=>g.myScore),avg:avg(g=>g.score),uavg:avg(g=>g.userScore),byTier,byScore,goty,months,
     venues:cnt(g=>g.venue||(g.venueType?VT[g.venueType]:'')),genres:cnt(g=>g.genres),directors:cnt(g=>g.director),
@@ -851,11 +870,12 @@ document.addEventListener('load',e=>{const k=e.target.closest?.('.tk');if(k&&e.t
 /* 티켓 벽: 모든 티켓이 한 화면에 들어오는 가장 큰 크기와 줄 수 */
 let wallOn='';
 function wallHtml(y,arr,s){const a=[...arr].sort(byWatch),q=i=>((i*7919)%13-6)/6,h=Math.round(arr.filter(g=>g.venueType==='theater').reduce((t,g)=>t+(g.runtime||0),0)/60);
-  return `<section class="wall${wallOn===y?'':' go'}" id="wall"><div class="wh0">${[...YEARS].sort().map(v=>`<button type="button" data-year="${v}" aria-pressed="${v===y}" aria-label="${v}년">${v}</button>`).sort((A,B)=>B.includes('"true"')-A.includes('"true"')).join('')}${arr.length?`<span>영화 ${arr.length}편${h?`, 극장에서 보낸 ${h}시간`:''}</span>`:''}</div>
-  <div class="tks">${a.map((g,i)=>`<button type="button" class="tkb" data-id="${g.id}" aria-label="${T(g)}" style="--i:${i};--a:${(q(i+1)*2).toFixed(1)}deg;--tx:${(q(i+5)*4).toFixed(0)}px;--ty:${(q(i+9)*4).toFixed(0)}px">${tkHtml(g,i+1)}</button>`).join('')}</div></section>`}
-function wallFit(){const w=$('#wall .tks');if(!w)return;const n=w.children.length,W=document.documentElement.clientWidth-104,H=innerHeight-w.getBoundingClientRect().top-scrollY-34;let b=[0,1];
-  for(let c=1;c<=12;c++){const r=Math.ceil(n/c),u=Math.min((W/c-14)/800,(H/r-20)/300,.62);if(u>b[0])b=[u,c]}
-  if(b[0]<.2)b=[.3,Math.max(1,Math.floor(W/256))];w.style.setProperty('--tu',b[0].toFixed(4)+'px');w.style.setProperty('--n',b[1]);w.style.setProperty('--gy','20px');w.style.justifyContent=n<b[1]||b[0]>=.62?'start':'';w.style.columnGap=n<b[1]||b[0]>=.62?'22px':''}
+  const sr=SR(),sh=sr?Math.round(s.mins/60):0;
+  return `<section class="wall${wallOn===y?'':' go'}" id="wall"><div class="wh0">${[...YEARS].sort().map(v=>`<button type="button" data-year="${v}" aria-pressed="${v===y}" aria-label="${v}년">${v}</button>`).sort((A,B)=>B.includes('"true"')-A.includes('"true"')).join('')}${arr.length?`<span>${sr?`시리즈 ${arr.length}편${sh?`, 모두 ${sh}시간`:''}`:`영화 ${arr.length}편${h?`, 극장에서 보낸 ${h}시간`:''}`}</span>`:''}</div>
+  <div class="tks">${a.map((g,i)=>`<button type="button" class="tkb${sr?' ps':''}" data-id="${g.id}" aria-label="${T(g)}" style="--i:${i};--a:${(q(i+1)*2).toFixed(1)}deg;--tx:${(q(i+5)*4).toFixed(0)}px;--ty:${(q(i+9)*4).toFixed(0)}px">${sr?`<span class="tk"><span class="ph">${thumb(g)}</span></span>`:tkHtml(g,i+1)}</button>`).join('')}</div></section>`}
+function wallFit(){const w=$('#wall .tks');if(!w)return;const n=w.children.length,W=document.documentElement.clientWidth-104,H=innerHeight-w.getBoundingClientRect().top-scrollY-34,ps=SR();let b=[0,1];   // 시리즈는 티켓 대신 포스터(200x300)
+  for(let c=1;c<=(ps?24:12);c++){const r=Math.ceil(n/c),u=Math.min((W/c-(ps?22:14))/(ps?200:800),(H/r-20)/300,ps?1.3:.62);if(u>b[0])b=[u,c]}
+  if(!ps&&b[0]<.2)b=[.3,Math.max(1,Math.floor(W/256))];if(ps&&b[0]<.4)b=[.6,Math.max(1,Math.floor(W/142))];w.style.setProperty('--tu',b[0].toFixed(4)+'px');w.style.setProperty('--n',b[1]);w.style.setProperty('--gy','20px');w.style.justifyContent=ps||n<b[1]||b[0]>=.62?'start':'';w.style.columnGap=ps||n<b[1]||b[0]>=.62?'22px':''}
 addEventListener('resize',wallFit);
 /* 조명 입장(2026-12-28 사용자): 보이는 포스터가 준비되고(최대 2.5초) 화면이 한가해지면 불을 켬 */
 function lightOn(){const R=document.documentElement;if(!R.classList.contains('cin'))return;const t0=performance.now(),late=ms=>performance.now()-t0>ms;
@@ -869,13 +889,14 @@ function lightOn(){const R=document.documentElement;if(!R.classList.contains('ci
   const w=()=>{if(!rdy()&&!late(2500))return setTimeout(w,40);Promise.race([Promise.all(ims().map(i=>i.decode?.().catch(()=>{}))),new Promise(r=>setTimeout(r,600))]).then(calm)};w()}
 function vRecap(){
   if(!YEARS.includes(ui.year))ui.year=YEARS.find(y=>inYear(y).length)||defYear;
-  const y=ui.year,s=stats(y),arr=s.arr;
+  const y=ui.year,s=stats(y),arr=s.arr,sr=SR();
+  const epN=arr.reduce((t,g)=>t+(g.seen??(g.status==='done'?g.episodes:0)??0),0),long=sr?arr.map(g=>[T(g).replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),Math.round(seenMin(g)/60)]).filter(v=>v[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6):[];
   const hb=(rows,max,cls)=>rows.map(([k,v])=>`<div class="hb"><span title="${esc(k)}">${esc(k)}</span><div class="tr"><div class="fl ${cls?cls(k):''}" style="width:${v/max*100}%"></div></div><b>${v}</b></div>`).join('');
   const tiers=[...TIERS.filter(t=>!LEGACY.includes(t)||arr.some(g=>g.tier===t)).map(t=>[t,arr.filter(g=>g.tier===t).length]),['미분류',arr.filter(g=>!g.tier).length]];
   const mmax=Math.max(1,...s.months),peak=s.months.indexOf(Math.max(...s.months));
   const yrs=[...YEARS].reverse().map(v=>[v,inYear(v).length]);
   const vtop=s.venues.slice(0,6);if(s.venues.length>6)vtop.push(['그 밖', s.venues.slice(6).reduce((t,[,v])=>t+v,0)]);
-  const donut=()=>{const tot=vtop.reduce((t,[,v])=>t+v,0);if(!tot)return '<p class="note">관람처를 적은 영화가 없어요.</p>';let at=0;const gap=vtop.length>1?.8:0;
+  const donut=()=>{const tot=vtop.reduce((t,[,v])=>t+v,0);if(!tot)return `<p class="note">${SR()?'본 곳을 적은 시리즈가':'관람처를 적은 영화가'} 없어요.</p>`;let at=0;const gap=vtop.length>1?.8:0;
     const col=k=>k==='그 밖'?'#9a9aa3':['#1f4fff','#e10c04','#13a35a','#ffbd3f','#6c2bd9','#7cc4ff'][vtop.findIndex(v=>v[0]===k)%6];
     const segs=vtop.map(([k,v])=>{const p=v/tot*100;const c=`<circle cx="60" cy="60" r="46" fill="none" stroke="${col(k)}" stroke-width="18" pathLength="100" stroke-dasharray="${Math.max(.01,p-gap)} ${100-Math.max(.01,p-gap)}" stroke-dashoffset="${-at}" transform="rotate(-90 60 60)"><title>${esc(k)} ${v}편</title></circle>`;at+=p;return c}).join('');
     return `<div class="donut"><svg viewBox="0 0 120 120" role="img" aria-label="관람처 비율">${segs}<text x="60" y="60" text-anchor="middle"><tspan x="60" dy="2" style="font-size:24px;font-weight:800;fill:var(--ink)">${arr.length}</tspan><tspan x="60" dy="16" style="font-size:11px;fill:var(--mute)">편</tspan></text></svg>
@@ -885,32 +906,26 @@ function vRecap(){
   const gp=arr.filter(x=>x.myScore!=null&&x.score!=null),gapN=gp.length,gap=gapN?Math.round(gp.reduce((t,x)=>t+x.myScore-x.score,0)/gapN):0;
   const fm={};arr.filter(x=>x.venueType==='theater').forEach(x=>{const k=x.format||'일반';fm[k]=(fm[k]||0)+1});const fmts=Object.entries(fm).sort((a,b)=>b[1]-a[1]);
   const dm={};arr.forEach(x=>{const d=(x.releaseDate||'').slice(0,4);if(/^\d{4}$/.test(d)){const k=d.slice(0,3)+'0년대';dm[k]=(dm[k]||0)+1}});const decs=Object.entries(dm).sort((a,b)=>b[0].localeCompare(a[0]));
-  return wallHtml(y,arr,s)+(!arr.length?`<div class="empty"><h2>${y}년 기록이 아직 없어요</h2><p class="note">목록에서 영화를 추가하면 결산이 채워져요.</p></div>`:`
+  return wallHtml(y,arr,s)+(!arr.length?`<div class="empty"><h2>${y}년 기록이 아직 없어요</h2><p class="note">목록에서 ${sr?'시리즈를':'영화를'} 추가하면 결산이 채워져요.</p></div>`:`
   <section class="hero">
-    <h2>${y}년 관람 통계</h2>
+    <h2>${y}년 ${sr?'시리즈':'관람'} 통계</h2>
     <div class="kpis">
-      <div class="kpi"><b>${arr.length}</b><span>본 영화</span></div>
-      <div class="kpi"><b>${s.th}</b><span>극장 관람</span></div>
-      <div class="kpi"><b>${s.ott}</b><span>OTT</span></div>
-      <div class="kpi"><b>${s.mins?Math.round(s.mins/60):'–'}</b><span>상영 시간(시간)</span></div>
-      <div class="kpi"><b>${s.myavg==null?'–':Math.round(s.myavg)}</b><span>평균 내 점수</span></div>
-      <div class="kpi"><b>${s.avg==null?'–':Math.round(s.avg)}</b><span>평균 평론가 점수</span></div>
-      <div class="kpi"><b>${s.sCount}</b><span>S티어</span></div>
-      <div class="kpi"><b>${s.re}</b><span>재관람</span></div>
+${(sr?[[arr.length,'본 시리즈'],[epN||'–','본 회차'],[s.mins?Math.round(s.mins/60):'–','본 시간(시간)'],[arr.filter(g=>g.status==='watching').length,'보는 중'],[s.myavg==null?'–':Math.round(s.myavg),'평균 내 점수'],[s.avg==null?'–':Math.round(s.avg),'평균 평론가 점수'],[s.sCount,'S티어'],[arr.filter(g=>g.status==='dropped').length,'그만 봄']]
+        :[[arr.length,'본 영화'],[s.th,'극장 관람'],[s.ott,'OTT'],[s.mins?Math.round(s.mins/60):'–','상영 시간(시간)'],[s.myavg==null?'–':Math.round(s.myavg),'평균 내 점수'],[s.avg==null?'–':Math.round(s.avg),'평균 평론가 점수'],[s.sCount,'S티어'],[s.re,'재관람']]).map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}
     </div>
   </section>
     <div class="grid2">
     <section class="panel"><h3>티어 분포</h3>${hb(tiers,Math.max(1,...tiers.map(t=>t[1])),k=>'t'+(TIERS.includes(k)?k:'N'))}</section>
-    <section class="panel"><h3>${s.months[peak]?`${peak+1}월에 가장 많이 봤다`:'월별 관람'}</h3>
+    <section class="panel"><h3>${s.months[peak]?`${peak+1}월에 가장 많이 봤다`:sr?'월별로 본 시리즈':'월별 관람'}</h3>
       <div class="vbar">${s.months.map((v,i)=>`<div><span>${v||''}</span><i class="${i===peak&&v?'hot':''}" style="height:${v/mmax*100}%"></i><span>${i+1}</span></div>`).join('')}</div>
-      <p class="note">관람일 기준${arr.filter(x=>!x.watchDate.startsWith(y)).length?`. 관람일이 없는 ${arr.filter(x=>!x.watchDate.startsWith(y)).length}편은 빠짐`:''}.</p></section>
-    <section class="panel"><h3>내 점수 분포</h3>${s.byScore.length?hb(sbin,Math.max(1,...sbin.map(v=>v[1]))):'<p class="note">점수를 준 영화가 없어요.</p>'}${gapN?`<p class="note">평론가 점수와 비교한 ${gapN}편: 내 점수가 평균 ${Math.abs(gap)}점 ${gap>=0?'높음':'낮음'}.</p>`:''}</section>
-    <section class="panel"><h3>극장 상영 포맷</h3>${fmts.length?hb(fmts,fmts[0][1]):'<p class="note">극장에서 본 영화가 없어요.</p>'}</section>
-    <section class="panel"><h3>많이 본 감독</h3>${s.directors.length?hb(s.directors.slice(0,6),s.directors[0][1]):'<p class="note">감독을 적은 영화가 없어요.</p>'}</section>
-    <section class="panel"><h3>개봉 연대</h3>${decs.length?hb(decs,Math.max(1,...decs.map(v=>v[1]))):'<p class="note">개봉일을 적은 영화가 없어요.</p>'}</section>
-    <section class="panel"><h3>관람처</h3>${donut()}</section>
-    <section class="panel"><h3>많이 본 장르</h3>${s.genres.length?hb(s.genres.slice(0,6),s.genres[0][1]):'<p class="note">장르를 적은 영화가 없어요.</p>'}</section>
-    <section class="panel"><h3>연도별 본 영화</h3>${hb(yrs,Math.max(1,...yrs.map(v=>v[1])))}</section>
+      <p class="note">${sr?'다 본 날(보는 중이면 시작한 날)':'관람일'} 기준${arr.filter(x=>!wd(x).startsWith(y)).length?`. 날짜가 없는 ${arr.filter(x=>!wd(x).startsWith(y)).length}편은 빠짐`:''}.</p></section>
+    <section class="panel"><h3>내 점수 분포</h3>${s.byScore.length?hb(sbin,Math.max(1,...sbin.map(v=>v[1]))):'<p class="note">점수를 준 기록이 없어요.</p>'}${gapN?`<p class="note">평론가 점수와 비교한 ${gapN}편: 내 점수가 평균 ${Math.abs(gap)}점 ${gap>=0?'높음':'낮음'}.</p>`:''}</section>
+    <section class="panel"><h3>${sr?'오래 본 시리즈(시간)':'극장 상영 포맷'}</h3>${sr?long.length?hb(long,long[0][1]):'<p class="note">회차와 한 회 길이를 적으면 보여요.</p>':fmts.length?hb(fmts,fmts[0][1]):'<p class="note">극장에서 본 영화가 없어요.</p>'}</section>
+    <section class="panel"><h3>${sr?'많이 본 감독·제작':'많이 본 감독'}</h3>${s.directors.length?hb(s.directors.slice(0,6),s.directors[0][1]):'<p class="note">감독을 적은 기록이 없어요.</p>'}</section>
+    <section class="panel"><h3>${sr?'첫 방영 연대':'개봉 연대'}</h3>${decs.length?hb(decs,Math.max(1,...decs.map(v=>v[1]))):'<p class="note">날짜를 적은 기록이 없어요.</p>'}</section>
+    <section class="panel"><h3>${sr?'본 곳':'관람처'}</h3>${donut()}</section>
+    <section class="panel"><h3>많이 본 장르</h3>${s.genres.length?hb(s.genres.slice(0,6),s.genres[0][1]):'<p class="note">장르를 적은 기록이 없어요.</p>'}</section>
+    <section class="panel"><h3>연도별 본 ${sr?'시리즈':'영화'}</h3>${hb(yrs,Math.max(1,...yrs.map(v=>v[1])))}</section>
   </div>`);
 }
 
@@ -1088,7 +1103,7 @@ const dlg=$('#dlg');
 let editing=null;
 function openView(id){
   const g=S.movies[id];if(!g)return;editing=null;
-  const facts=[`<span><b>${esc(yearLabel(YEARS.includes(g.year)?g.year:g.year))}</b></span>`,g.watchDate?`<span>관람 <b>${esc(g.watchDate)}</b></span>`:'',g.releaseDate?`<span>개봉 <b>${esc(g.releaseDate)}</b></span>`:'',g.rerelease?`<span>재개봉 <b>${esc(g.rereleaseDate||'O')}</b></span>`:'',g.director?`<span>감독 <b>${esc(g.director)}</b></span>`:'',g.runtime?`<span>${rt(g.runtime)}</span>`:''].join('');
+  const sr=g.kind==='series',facts=sr?[`<span><b>${ST[g.status]}${eps(g)?' '+eps(g):''}</b></span>`,g.startDate?`<span>시작 <b>${esc(g.startDate)}</b></span>`:'',g.watchDate?`<span>${g.status==='dropped'?'그만 본 날':'다 본 날'} <b>${esc(g.watchDate)}</b></span>`:'',g.releaseDate?`<span>첫 방영 <b>${esc(g.releaseDate)}</b></span>`:'',g.director?`<span>감독·제작 <b>${esc(g.director)}</b></span>`:'',g.runtime?`<span>한 회 ${rt(g.runtime)}</span>`:''].join(''):[`<span><b>${esc(yearLabel(YEARS.includes(g.year)?g.year:g.year))}</b></span>`,g.watchDate?`<span>관람 <b>${esc(g.watchDate)}</b></span>`:'',g.releaseDate?`<span>개봉 <b>${esc(g.releaseDate)}</b></span>`:'',g.rerelease?`<span>재개봉 <b>${esc(g.rereleaseDate||'O')}</b></span>`:'',g.director?`<span>감독 <b>${esc(g.director)}</b></span>`:'',g.runtime?`<span>${rt(g.runtime)}</span>`:''].join('');
   const nv=/naver\.com/i.test(g.blog);
   dlg.innerHTML=`<div class="vw">
     <button type="button" class="xbtn" id="mClose" aria-label="닫기">✕</button>
@@ -1099,7 +1114,7 @@ function openView(id){
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0">${g.tier?tierBadge(g):''}${venueBadges(g,true)}</div>
       ${g.blog?`<a class="blogl" href="${esc(g.blog)}" target="_blank" rel="noopener noreferrer"><i>${nv?'N':'B'}</i>${nv?'네이버 블로그':'블로그'} 리뷰 <span aria-hidden="true">↗</span></a>`:''}
     </div></div>
-    <div class="scores2">${scoreBlk('내 점수',g.myScore,100,myBox(g,true),g.oneLiner,myTone(g.myScore))}${scoreBlk('평론가 점수',g.score,100,metaM(g,true))}${scoreBlk('관객 점수',g.userScore,10,userBox(g,true))}</div>
+    <div class="scores2">${scoreBlk('내 점수',g.myScore,100,myBox(g,true),g.oneLiner,myTone(g.myScore))}${scoreBlk('평론가 점수',g.score,100,metaM(g,true))}${scoreBlk(sr?'시청자 점수':'관객 점수',g.userScore,10,userBox(g,true))}</div>
     ${g.reviewTitle||g.review.trim()?`<article class="art">${g.reviewTitle?`<h3>${esc(g.reviewTitle)}</h3>`:''}${reviewHtml(g.review)}</article>`:''}
     <div class="vfoot"><button type="button" class="lnk danger" id="mDel">삭제</button><button type="button" class="btn pri" id="mEdit">편집</button></div>
   </div>`;
@@ -1108,21 +1123,23 @@ function openView(id){
   $('#mEdit').onclick=()=>openEdit(id);
   $('#mDel').onclick=()=>{const b=$('#mDel');if(b.dataset.c){del(id);dlg.close();render();toast('삭제했어요')}else{b.dataset.c=1;b.textContent='정말 삭제할까요?'}};
 }
-function venueOpts(vt,cur){const ps=VENUES[vt]||[];const ex=cur&&!ps.includes(cur)?[cur]:[];return `<option value="">${vt?'선택':'관람처 구분부터'}</option>`+[...ps,...ex].map(v=>`<option ${v===cur?'selected':''}>${esc(v)}</option>`).join('')+(vt?'<option value="__own">직접 입력…</option>':'')}
+function venueOpts(vt,cur){const ps=(editing?.kind==='series'?SVEN:VENUES)[vt]||[];const ex=cur&&!ps.includes(cur)?[cur]:[];return `<option value="">${vt?'선택':'관람처 구분부터'}</option>`+[...ps,...ex].map(v=>`<option ${v===cur?'selected':''}>${esc(v)}</option>`).join('')+(vt?'<option value="__own">직접 입력…</option>':'')}
 /* ---------- 자동 채우기 (2026-12-20): 제목을 치다 멈추면 Claude가 실제 영화 후보를 보여 주고,
    고르면 웹 검색으로 원제·감독·개봉일·러닝타임·장르·메타스코어·IMDb 평점을 빈 칸에만 채움. 포스터는 바깥 이미지가 막혀 있어 직접 올려야 함 */
-let SMP=null,LK=null;   // LK = 독립 사이트용 자동 채우기(site/autofill/autofill.js, 2026-12-21). Claude 안에서는 늘 null이라 동작 그대로
-async function initLookup(){if(!window.claude?.use){LK=window.AutoFill?.movie||null;const b=$('#lkBox');if(b)b.hidden=!LK;return}try{SMP=await claude.use('sample')}catch(e){SMP=null}const b=$('#lkBox');if(b)b.hidden=!SMP}
+let SMPX=null,LK=null;   // LK = 독립 사이트용 자동 채우기(site/autofill/autofill.js, 2026-12-21). Claude 안에서는 늘 null이라 동작 그대로
+async function initLookup(){if(!window.claude?.use){LK=window.AutoFill?.movie||null;const b=$('#lkBox');if(b)b.hidden=!lk();return}try{SMPX=await claude.use('sample')}catch(e){SMPX=null}const b=$('#lkBox');if(b)b.hidden=!SMPX}
+const lk=()=>editing?.kind==='series'?(window.claude?.use?null:window.AutoFill?.series||null):LK;   // 시리즈는 사이트에서만 채움
 async function infoSearch(title,year,director,ref){
-  if(!SMP&&LK)return LK.details({title,year,director,ref});
+  if(editing?.kind==='series')return lk().details({title,year,ref});
+  if(!SMPX&&LK)return LK.details({title,year,director,ref});
   const prompt=`영화 기록 앱에 채울 정보를 웹에서 찾아 주세요.
 영화: "${title}"${year?` (${year}년)`:''}${director?`, 감독 ${director}`:''}
 정확히 이 영화의 정보만 찾아, 아래 JSON 하나로만 답하세요. 설명 문장 없이 JSON만.
 {"titleKo":"한국 개봉 제목(한국 정식 제목, 없으면 원제)","titleEn":"원제 (한국 영화면 영어 제목)","director":"감독 이름 (한국 감독은 한글, 외국 감독은 한국에서 흔히 쓰는 한글 표기)","releaseDate":"한국 개봉일 YYYY-MM-DD (한국 미개봉이면 첫 개봉일, 모르면 null)","runtime":러닝타임 분(정수) 또는 null,"genres":["한국어 장르 최대 3개"],"metascore":메타크리틱 메타스코어 0~100 정수 또는 null,"imdb":IMDb 평점 0~10 숫자 또는 null,"imdbId":"tt로 시작하는 IMDb ID 또는 null"}
 메타스코어와 IMDb 평점은 metacritic.com·imdb.com에서 꼭 찾아 채우고, 확실하지 않은 값은 null로 두세요.`;
-  return await SMP.json(prompt,{webSearch:true})}
+  return await SMPX.json(prompt,{webSearch:true})}
 function bindLookup(){
-  const box=$('#lkBox'),go=$('#lkGo'),out=$('#lkOut');if(!box)return;box.hidden=!(SMP||LK);if(LK&&!SMP&&!$('#lkSet')){const sb=document.createElement('button');sb.type='button';sb.id='lkSet';sb.className='lkb';sb.title='자동 채우기 설정(키)';sb.setAttribute('aria-label','자동 채우기 설정');sb.textContent='⚙';sb.style.cssText='padding-left:12px;padding-right:12px';sb.onclick=()=>window.AutoFill?.openSettings();const w=document.createElement('div');w.style.cssText='display:flex;gap:8px;align-items:center;justify-self:start';go.before(w);w.append(go,sb);box.style.gridTemplateColumns='minmax(0,1fr)'}
+  const box=$('#lkBox'),go=$('#lkGo'),out=$('#lkOut');if(!box)return;const sr=editing.kind==='series',LK=lk(),SMP=sr?null:SMPX;box.hidden=!(SMP||LK);if(LK&&!SMP&&!$('#lkSet')){const sb=document.createElement('button');sb.type='button';sb.id='lkSet';sb.className='lkb';sb.title='자동 채우기 설정(키)';sb.setAttribute('aria-label','자동 채우기 설정');sb.textContent='⚙';sb.style.cssText='padding-left:12px;padding-right:12px';sb.onclick=()=>window.AutoFill?.openSettings();const w=document.createElement('div');w.style.cssText='display:flex;gap:8px;align-items:center;justify-self:start';go.before(w);w.append(go,sb);box.style.gridTemplateColumns='minmax(0,1fr)'}
   const say=t=>{out.textContent=t};
   const set=(id,v)=>{const el=$('#e_'+id);if(el&&v!=null&&v!=='')el.value=String(v)};   // 정보 채우기(2026-12-21 사용자 요청): 바깥 정보 칸은 찾은 값으로 새로 덮어씀(최신화). 한글 제목은 빈 칸일 때만, 내가 쓴 칸(점수·한줄평·리뷰 등)은 건드리지 않음
   const setEmpty=(id,v)=>{const el=$('#e_'+id);if(el&&!el.value.trim()&&v!=null&&v!=='')el.value=String(v)};
@@ -1131,6 +1148,7 @@ function bindLookup(){
     if(r){if(r.title)$('#e_titleKo').value=r.title;set('titleEn',r.titleEn);set('director',r.director)}
     const t=$('#e_titleKo').value.trim();if(!t){say('제목을 먼저 적어 주세요.');$('#e_titleKo').focus();return}
     say('개봉일·러닝타임·점수 찾는 중…');go.disabled=true;
+    let sb1=null;
     try{const d=await infoSearch(t,r?.year||'',$('#e_director').value.trim(),r?.ref);
       if(!d||typeof d!=='object')throw new Error('답이 비었어요');
       const str=v=>typeof v==='string'&&v.trim()&&v!=='null'?v.trim():'';
@@ -1143,11 +1161,17 @@ function bindLookup(){
       const num=v=>{const m=/\d+(?:\.\d+)?/.exec(String(v??''));return m?+m[0]:NaN};   // "77/100", "7.5/10" 같은 글자 답도 받기
       {const n=Math.round(num(d.metascore));if(n>=0&&n<=100)set('score',n)}
       {const n=Math.round(num(d.imdb)*10)/10;if(n>=0&&n<=10)set('userScore',n)}
-      const miss=[!(num(d.metascore)>=0)&&'평론가 점수',!(num(d.imdb)>=0)&&'관객 점수'].filter(Boolean);
+      if(sr){const put1=(k,v)=>{if(v)$('#e_'+k).value=v};
+        const pick=n=>{const x=(d.seasons||[]).find(q=>q.n===n);put1('season',n);if(x){put1('episodes',x.count);set('releaseDate',x.date);if(editing.status==='done')put1('seen',x.count)}return x};
+        const cur=+$('#e_season').value||0;if(cur)pick(cur);else{put1('episodes',d.episodes);if(editing.status==='done')put1('seen',d.episodes)}
+        if((d.seasons||[]).length>1)sb1=()=>{const w=document.createElement('div');w.className='snb';for(const x of d.seasons){const b=document.createElement('button');b.type='button';b.textContent=`시즌 ${x.n}`;b.setAttribute('aria-pressed',+$('#e_season').value===x.n);
+          b.onclick=async()=>{pick(x.n);w.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b));if(x.poster){const f=await LK.coverFile([x.poster]);if(f&&editing&&+$('#e_season')?.value===x.n){editing.thumb=await shrink(f);$('#eth').innerHTML=thumb(editing)}}};w.append(b)}
+          out.append('어느 시즌을 봤어요?',w)}}
+      const miss=[!(num(d.metascore)>=0)&&'평론가 점수',!(num(d.imdb)>=0)&&sr?'시청자 점수':'관객 점수'].filter(Boolean);
       if(/^tt\d+$/.test(str(d.imdbId)))editing.ext={...editing.ext,imdbId:str(d.imdbId),source:editing.ext.source||'lookup'};
       if(d.ids?.tmdb)editing.ext={...editing.ext,tmdbId:d.ids.tmdb};
       let cov=false;if(LK&&(d.covers||[]).length){say('포스터 가져오는 중…');const f=await LK.coverFile(d.covers);if(f){editing.thumb=await shrink(f);$('#eth').innerHTML=thumb(editing);const sp2=$('#edrop span');if(sp2)sp2.textContent='포스터 바꾸기';cov=true}}   // 사이트에서만(2026-12-22: 이미 있어도 새로 받음): TMDB 포스터
-      say('채웠어요.'+(miss.length?` ${miss.join('·')}는 찾은 곳이 없어 비워 뒀어요.`:'')+(cov?' 포스터도 넣었어요.':' 포스터는 직접 올려 주세요.')+' 틀린 곳이 있으면 고쳐 주세요.')}
+      say('채웠어요.'+(miss.length?` ${miss.join('·')}는 찾은 곳이 없어 비워 뒀어요.`:'')+(cov?' 포스터도 넣었어요.':' 포스터는 직접 올려 주세요.')+' 틀린 곳이 있으면 고쳐 주세요.');if(sb1){out.append(document.createElement('br'));sb1()}}
     catch(e){say(e&&e.code==='bad_key'?e.message+' ⚙ 설정에서 확인해 주세요.':e&&e.code==='not_granted'?'Claude 검색이 허용되지 않았어요.':e&&e.code==='rate_limited'?'잠시 뒤에 다시 해 주세요.':'정보를 찾지 못했어요. 직접 적어 주세요.')}
     finally{go.disabled=false}};
   go.onclick=()=>fill(null);
@@ -1168,14 +1192,14 @@ JSON 배열로만 답하세요: [{"title":"한국 개봉 제목","titleEn":"원�
       try{const rs=await suggest(q);if(my!==acSeq)return;out.innerHTML='';if(!rs.length)return;
         const ul=document.createElement('div');ul.className='lkl';
         rs.forEach(r=>{const b=document.createElement('button');b.type='button';const t=document.createElement('b');t.textContent=r.title+(r.year?` (${r.year})`:'');
-          const sp=document.createElement('span');sp.textContent=[r.titleEn&&keyTitle(r.titleEn)!==keyTitle(r.title)?r.titleEn:'',r.director?r.director+' 감독':''].filter(Boolean).join(' · ');
+          const sp=document.createElement('span');sp.textContent=[r.titleEn&&keyTitle(r.titleEn)!==keyTitle(r.title)?r.titleEn:'',r.director?r.director+(sr?'':' 감독'):''].filter(Boolean).join(' · ');
           b.append(t,sp);b.onclick=()=>fill(r);ul.appendChild(b)});
         out.append(ul)}catch(e){if(my===acSeq)out.innerHTML=''}},700)};
   $('#e_titleKo').addEventListener('input',ac);
 }
 function openEdit(id){if(window.SITE_RO)return;
-  const g=id?S.movies[id]:norm({year:ui.year==='ALL'||!YEARS.includes(ui.year)?defYear:ui.year,watchDate:ui.year===thisYear?today():'',venueType:'theater'});   // 새 기록은 극장 기본(사용자 요청 2026-12-20)
-  editing={...g};const isNew=!id;
+  const g=id?S.movies[id]:norm({year:ui.year==='ALL'||!YEARS.includes(ui.year)?defYear:ui.year,watchDate:ui.year===thisYear?today():'',venueType:'theater',...(SR()?{kind:'series',venueType:'ott',status:'watching',watchDate:'',startDate:ui.year===thisYear||ui.year==='ALL'?today():''}:{})});   // 새 기록은 극장 기본(사용자 요청 2026-12-20)
+  editing={...g};const isNew=!id,sr=g.kind==='series',dv=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
   dlg.innerHTML=`<form id="ef" class="vw" autocomplete="off">
     <button type="button" class="xbtn" id="eCancel" aria-label="닫기">✕</button>
     <div class="vtop">
@@ -1183,13 +1207,27 @@ function openEdit(id){if(window.SITE_RO)return;
       <div class="etitle" style="display:grid;gap:8px;padding-right:36px">
         <input type="text" id="e_titleKo" value="${esc(editing.titleKo)}" placeholder="제목" required aria-label="제목">
         <input type="text" id="e_titleEn" value="${esc(editing.titleEn)}" placeholder="원제·영문 제목" aria-label="원제" style="font-size:16px;font-weight:400">
-        <input type="text" id="e_director" value="${esc(editing.director)}" placeholder="감독" aria-label="감독" style="font-size:16px;font-weight:400">
+        <input type="text" id="e_director" value="${esc(editing.director)}" placeholder="${sr?'감독·제작':'감독'}" aria-label="감독" style="font-size:16px;font-weight:400">
         <div class="lk" id="lkBox" hidden><button type="button" class="lkb" id="lkGo"><span aria-hidden="true">✦</span><span>제목으로 정보 채우기</span></button><div class="lks" id="lkOut" role="status"></div></div>
         ${editing.thumb?'<button type="button" class="lnk" id="eimgx" style="justify-self:start;padding:6px 0;min-height:auto">포스터 빼기</button>':''}
       </div>
     </div>
     <div class="ef">
-      <div><h4>관람</h4><div class="fg">
+${sr?`<div><h4>시청</h4>
+      <div class="seg" id="est" role="group" aria-label="상태">${Object.entries(ST).map(([k,l])=>`<button type="button" data-st="${k}" aria-pressed="${editing.status===k}">${l}</button>`).join('')}</div>
+      <div class="fg" style="margin-top:12px">
+        <label class="f">시작한 날<input type="text" class="dpk" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" id="e_startDate" value="${dv(editing.startDate)}"></label>
+        <label class="f" id="wdBox" ${editing.status==='watching'?'hidden':''}><span id="wdLab">${editing.status==='dropped'?'그만 본 날':'다 본 날'}</span><input type="text" class="dpk" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" id="e_watchDate" value="${dv(editing.watchDate)}"></label>
+        <label class="f">연도 탭<select id="e_year">${[...YEARS,...(YEARS.includes(editing.year)?[]:[editing.year])].map(y=>`<option value="${y}" ${y===editing.year?'selected':''}>${y}</option>`).join('')}</select></label>
+      </div>
+      <div class="fg" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+        <label class="f">시즌<input type="text" inputmode="numeric" maxlength="2" id="e_season" value="${editing.season??''}" placeholder="하나뿐이면 비워 두기"></label>
+        <label class="f">본 회차<input type="text" inputmode="numeric" maxlength="4" id="e_seen" value="${editing.seen??''}" placeholder="–"></label>
+        <label class="f">전체 회차<input type="text" inputmode="numeric" maxlength="4" id="e_episodes" value="${editing.episodes??''}" placeholder="–"></label>
+      </div>
+      <div class="seg" id="evt" role="group" aria-label="본 곳 구분" style="margin-top:14px">${['ott','etc'].map(k=>`<button type="button" data-vt="${k}" aria-pressed="${editing.venueType===k}">${k==='etc'?'TV·기타':VT[k]}</button>`).join('')}</div>
+      <div class="fg" style="margin-top:12px"><label class="f">본 곳<select id="e_venueSel">${venueOpts(editing.venueType,editing.venue)}</select><input type="text" id="e_venueOwn" placeholder="본 곳 이름" aria-label="본 곳 직접 입력" hidden></label></div>
+      <label class="chk"><input type="checkbox" id="e_rewatch" ${editing.rewatch?'checked':''}> 다시 본 시리즈</label></div>`:`<div><h4>관람</h4><div class="fg">
         <label class="f">관람일<input type="text" class="dpk" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" id="e_watchDate" value="${/^\d{4}-\d{2}-\d{2}$/.test(editing.watchDate)?editing.watchDate:''}"></label>
         <label class="f">연도 탭<select id="e_year">${[...YEARS,...(YEARS.includes(editing.year)?[]:[editing.year])].map(y=>`<option value="${y}" ${y===editing.year?'selected':''}>${y}</option>`).join('')}</select></label>
       </div>
@@ -1199,15 +1237,15 @@ function openEdit(id){if(window.SITE_RO)return;
         <label class="f" id="fmtBox" ${editing.venueType==='theater'?'':'hidden'}>상영 포맷<select id="e_format">${fmtOpts(editing.venue,editing.format)}</select></label>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:0 22px"><label class="chk"><input type="checkbox" id="e_rerelease" ${editing.rerelease?'checked':''}> 재개봉</label><label class="chk"><input type="checkbox" id="e_rewatch" ${editing.rewatch?'checked':''}> 다시 본 영화 (재관람)</label></div>
-      <div class="fg" id="rrBox" style="grid-template-columns:1fr 1fr;margin-top:6px" ${editing.rerelease?'':'hidden'}><label class="f">재개봉일<input type="text" class="dpk" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" id="e_rereleaseDate" value="${/^\d{4}-\d{2}-\d{2}$/.test(editing.rereleaseDate||'')?editing.rereleaseDate:''}"></label></div></div>
+      <div class="fg" id="rrBox" style="grid-template-columns:1fr 1fr;margin-top:6px" ${editing.rerelease?'':'hidden'}><label class="f">재개봉일<input type="text" class="dpk" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" id="e_rereleaseDate" value="${/^\d{4}-\d{2}-\d{2}$/.test(editing.rereleaseDate||'')?editing.rereleaseDate:''}"></label></div></div>`}
       <div><h4>점수</h4><div class="sin">
         <label>내 점수<input type="text" inputmode="numeric" maxlength="3" id="e_myScore" value="${editing.myScore??''}" placeholder="–" aria-label="내 점수 1~100"></label>
         <label><span class="mw">${MMARK}평론가</span><input type="text" inputmode="numeric" maxlength="3" id="e_score" value="${editing.score??''}" placeholder="–" aria-label="평론가 점수 0~100"></label>
-        <label>관객 점수<input type="text" inputmode="decimal" maxlength="4" id="e_userScore" value="${editing.userScore??''}" placeholder="–" aria-label="관객 점수 0~10"></label>
+        <label>${sr?'시청자':'관객'} 점수<input type="text" inputmode="decimal" maxlength="4" id="e_userScore" value="${editing.userScore??''}" placeholder="–" aria-label="관객 점수 0~10"></label>
       </div></div>
-      <div><h4>영화 정보</h4><div class="fg">
-        <label class="f">개봉일<input type="text" class="dpk" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" id="e_releaseDate" value="${esc(editing.releaseDate)}"></label>
-        <label class="f">러닝타임(분)<input type="text" inputmode="numeric" maxlength="3" id="e_runtime" value="${editing.runtime??''}" placeholder="예: 148"></label>
+      <div><h4>${sr?'시리즈':'영화'} 정보</h4><div class="fg">
+        <label class="f">${sr?'첫 방영일':'개봉일'}<input type="text" class="dpk" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" id="e_releaseDate" value="${esc(editing.releaseDate)}"></label>
+        <label class="f">${sr?'한 회 길이(분)':'러닝타임(분)'}<input type="text" inputmode="numeric" maxlength="3" id="e_runtime" value="${editing.runtime??''}" placeholder="예: ${sr?50:148}"></label>
         <label class="f">장르<input type="text" id="e_genres" value="${esc(editing.genres.join(', '))}" placeholder="드라마, SF"></label>
       </div></div>
       <div><h4>한줄평</h4><input type="text" id="e_oneLiner" maxlength="120" value="${esc(editing.oneLiner)}" placeholder="목록 카드에 보여요" aria-label="한줄평"></div>
@@ -1231,26 +1269,29 @@ function openEdit(id){if(window.SITE_RO)return;
   dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');setImg(e.dataTransfer.files[0])};
   $('#ef').onpaste=e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();setImg(it.getAsFile())}};
   const numOnly=(el,max)=>{el.oninput=()=>{let v=el.value.replace(/\D/g,'');if(v!==''&&Number(v)>max)v=String(max);if(v!==el.value)el.value=v}};
-  numOnly($('#e_myScore'),100);numOnly($('#e_score'),100);numOnly($('#e_runtime'),999);
+  numOnly($('#e_myScore'),100);numOnly($('#e_score'),100);numOnly($('#e_runtime'),999);if(sr){numOnly($('#e_season'),99);numOnly($('#e_seen'),9999);numOnly($('#e_episodes'),9999)}
   const fixUser=v=>{v=String(v).trim();if(!v||v.includes('.'))return v;const n=Number(v);if(!Number.isFinite(n))return '';return n<=10?String(n):String(Math.min(10,Math.round(n)/10))};
   {const u=$('#e_userScore');u.oninput=()=>{let v=u.value.replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');if(v.includes('.')){if(Number(v)>10)v='10'}else v=v.slice(0,3);if(v!==u.value)u.value=v};u.onblur=()=>{u.value=fixUser(u.value)}}
   // 관람처 구분 → 관람처 목록, 극장이면 상영 포맷
   const vsel=$('#e_venueSel'),vown=$('#e_venueOwn');
   $('#evt').onclick=e=>{const b=e.target.closest('[data-vt]');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';
     editing.venueType=on?b.dataset.vt:'';$('#evt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b&&on));
-    vsel.innerHTML=venueOpts(editing.venueType,'');vown.hidden=true;vown.value='';fmtSync();$('#fmtBox').hidden=editing.venueType!=='theater'};
-  const fmtSync=()=>{const f=$('#e_format'),cur=f.value;f.innerHTML=fmtOpts(vsel.value,'');if(fmtList(vsel.value).includes(cur))f.value=cur};
+    vsel.innerHTML=venueOpts(editing.venueType,'');vown.hidden=true;vown.value='';fmtSync();if(!sr)$('#fmtBox').hidden=editing.venueType!=='theater'};
+  const fmtSync=()=>{if(sr)return;const f=$('#e_format'),cur=f.value;f.innerHTML=fmtOpts(vsel.value,'');if(fmtList(vsel.value).includes(cur))f.value=cur};
   vsel.onchange=()=>{const own=vsel.value==='__own';vown.hidden=!own;if(own)vown.focus();fmtSync()};
   // 관람일 → 연도 탭 자동
-  const wd=$('#e_watchDate'),syncYear=()=>{const m=/^(\d{4})-/.exec(wd.value);if(m){const ys=$('#e_year');if(![...ys.options].some(o=>o.value===m[1]))ys.insertAdjacentHTML('beforeend',`<option value="${m[1]}">${m[1]}</option>`);ys.value=m[1]}};
-  wd.addEventListener('input',syncYear);wd.addEventListener('change',syncYear);
+  const wi=$('#e_watchDate'),si=$('#e_startDate'),syncYear=()=>{const m=/^(\d{4})-/.exec(sr?(editing.status!=='watching'&&wi.value)||si.value:wi.value);if(m){const ys=$('#e_year');if(![...ys.options].some(o=>o.value===m[1]))ys.insertAdjacentHTML('beforeend',`<option value="${m[1]}">${m[1]}</option>`);ys.value=m[1]}};
+  for(const el of [wi,si])if(el){el.addEventListener('input',syncYear);el.addEventListener('change',syncYear)}
+  // 시리즈 상태: '다 봤음'을 누르면 빈 날짜는 오늘, 본 회차는 전체 회차로
+  if(sr)$('#est').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;const k=editing.status=b.dataset.st;$('#est').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('#wdBox').hidden=k==='watching';$('#wdLab').textContent=k==='dropped'?'그만 본 날':'다 본 날';if(k!=='watching'&&!wi.value)wi.value=today();if(k==='done'&&$('#e_episodes').value)$('#e_seen').value=$('#e_episodes').value;syncYear()};
   dlg.querySelectorAll('input.dpk').forEach(inp=>datePicker(inp,syncYear));
-  $('#e_rerelease').addEventListener('change',e=>{$('#rrBox').hidden=!e.target.checked});
+  $('#e_rerelease')?.addEventListener('change',e=>{$('#rrBox').hidden=!e.target.checked});
   bindLookup();
   $('#ef').onsubmit=async e=>{
     e.preventDefault();const v=k=>$('#e_'+k).value;
     const venue=vsel.value==='__own'?vown.value.trim():vsel.value;
-    const g2={...editing,titleKo:v('titleKo'),titleEn:v('titleEn'),director:v('director'),watchDate:v('watchDate'),year:v('year'),venueType:editing.venueType,venue,format:v('format'),rewatch:$('#e_rewatch').checked,rerelease:$('#e_rerelease').checked,rereleaseDate:$('#e_rerelease').checked?v('rereleaseDate'):'',
+    const g2={...editing,titleKo:v('titleKo'),titleEn:v('titleEn'),director:v('director'),watchDate:v('watchDate'),year:v('year'),venueType:editing.venueType,venue,rewatch:$('#e_rewatch').checked,...(sr?{status:editing.status,startDate:v('startDate'),season:v('season'),seen:v('seen'),episodes:v('episodes')}:{format:v('format'),rerelease:$('#e_rerelease').checked,rereleaseDate:$('#e_rerelease').checked?v('rereleaseDate'):''}),
       myScore:v('myScore'),score:v('score'),userScore:fixUser(v('userScore')),releaseDate:v('releaseDate'),runtime:v('runtime'),genres:v('genres'),oneLiner:v('oneLiner'),blog:v('blog'),reviewTitle:v('reviewTitle'),review:v('review')};
     await put(g2);if((car.open===g2.id&&$('#hin'))||lv.id===g2.id)dlg.close();else openView(g2.id);render();if(lv.id===g2.id)libSwap(g2.id,true);toast('저장했어요');
   };
@@ -1263,7 +1304,7 @@ function datePicker(inp,onPick){
   let pop=null,vy,vm,mode='day',openY;
   const pad=n=>String(n).padStart(2,'0');
   const cur=()=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(inp.value);return m?{y:+m[1],m:+m[2],d:+m[3]}:null};
-  const set=v=>{inp.value=v;close();if(inp.id==='e_watchDate'&&onPick)onPick()};
+  const set=v=>{inp.value=v;close();if(/^e_(watch|start)Date$/.test(inp.id)&&onPick)onPick()};
   const close=()=>{if(pop){pop.remove();pop=null}document.removeEventListener('pointerdown',outside,true)};
   const outside=e=>{if(pop&&!pop.contains(e.target)&&!btn.contains(e.target)&&e.target!==inp)close()};
   const draw=()=>{
@@ -1271,7 +1312,7 @@ function datePicker(inp,onPick){
     if(mode==='year'){const Y1=now.getFullYear()+3;let h='<div class="dpy">';
       for(let y=1950;y<=Y1;y++){h+=`<button type="button" class="dyr${y===openY?' on':''}" data-y="${y}">${y}</button>`;
         if(y===openY)h+='<div class="dms">'+Array.from({length:12},(_,i)=>`<button type="button" data-m="${i+1}" class="${c&&c.y===y&&c.m===i+1?'sel':''}">${i+1}</button>`).join('')+'</div>'}
-      pop.innerHTML=h+'</div>';const box=pop.querySelector('.dpy'),top=box.querySelector(`[data-y="${inp.id==='e_watchDate'?2023:(c?c.y-2:2020)}"]`);if(top)box.scrollTop=top.offsetTop-box.offsetTop;return}
+      pop.innerHTML=h+'</div>';const box=pop.querySelector('.dpy'),top=box.querySelector(`[data-y="${/^e_(watch|start)Date$/.test(inp.id)?2023:(c?c.y-2:2020)}"]`);if(top)box.scrollTop=top.offsetTop-box.offsetTop;return}
     const first=new Date(vy,vm-1,1).getDay(),days=new Date(vy,vm,0).getDate();
     let g='';for(let i=0;i<first;i++)g+='<span></span>';
     for(let d=1;d<=days;d++){const sel=c&&c.y===vy&&c.m===vm&&c.d===d,td=now.getFullYear()===vy&&now.getMonth()+1===vm&&now.getDate()===d;g+=`<button type="button" data-d="${d}" class="${sel?'sel':''}${td?' td':''}">${d}</button>`}
@@ -1327,9 +1368,12 @@ function sample(){
 
 /* ---------- render & events ---------- */
 const app=$('#app');const VIEWS=['list','tier','recap'];
+// 주소: 영화 #list·#tier·#recap, 시리즈 #series·#series-tier·#series-recap(새로고침해도 그 자리)
+const hashOf=(k,v)=>k==='series'?'#series'+(v==='list'?'':'-'+v):'#'+v;
 function render(){
   const v=ui.view;
-  document.querySelectorAll('#tabs a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelectorAll('#tabs a').forEach((a,i)=>{a.href=hashOf(ui.kind,VIEWS[i])});document.querySelectorAll('#kinds a').forEach((a,i)=>{const k=['movie','series'][i];a.href=hashOf(k,v);if(k===ui.kind)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.hash===hashOf(ui.kind,v))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const f=document.activeElement?.id;
   app.innerHTML=v==='tier'?vTier():v==='recap'?vRecap():vList();
   app.classList.toggle('lst',v==='list');$('#nv').classList.toggle('sc',v!=='list'||scrollY>20);
@@ -1338,7 +1382,9 @@ function render(){
   if(f==='q'){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   saveUi();
 }
-function route(){const h=location.hash.slice(1),was=ui.view;ui.view=VIEWS.includes(h)?h:'list';render();if(was!==ui.view)scrollTo({top:0,behavior:'instant'})}   // 탭을 바꾸면 늘 맨 위부터
+function route(){const h=location.hash.slice(1),was=ui.view,wk=ui.kind,sr=/^series(-|$)/.test(h),v=sr?h.slice(7)||'list':h;ui.view=VIEWS.includes(v)?v:'list';ui.kind=sr?'series':'movie';
+  if(wk!==ui.kind){if(car.open)heroOpen(null);Object.assign(car,{i:0,ord:null,open:null});Object.assign(ui,{q:'',genre:'',vt:'',year:'ALL'});wallOn=''}   // 영화 ↔ 시리즈: 찾던 말·칩은 새로
+  render();if(was!==ui.view||wk!==ui.kind)scrollTo({top:0,behavior:'instant'})}   // 탭을 바꾸면 늘 맨 위부터
 addEventListener('hashchange',route);
 // 앱 안 탭 이동은 방문 기록에 안 쌓음(사용자 요청 2026-12-21): 뒤로 가기 = 허브(playlist)로
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||a.target)return;const h=a.getAttribute('href');if(h.length<2)return;e.preventDefault();if(location.hash!==h){history.replaceState(history.state,'',h);route()}});
@@ -1350,6 +1396,7 @@ app.addEventListener('click',e=>{const t=e.target;
   const sa=t.closest('[data-shr]');if(sa){const r=sa.parentNode.querySelector('.shr');r.scrollBy({left:r.clientWidth*.85,behavior:'smooth'});return}
   const hc=t.closest('.hc');if(hc){const n=car.items.length,j=+hc.dataset.j;let k=((j-car.i)%n+n)%n;if(k>n/2)k-=n;if(k){if(car.open)return;carGo(k);carRun()}else if(car.open)heroOpen(null);else if(wideHero())heroOpen(hc.dataset.id);else openView(hc.dataset.id);return}
   if(t.closest('#hinX')){heroOpen(null);return}
+  const ep=t.closest('[data-epn]');if(ep){epNext(ep.dataset.epn);return}
   if(t.closest('#hinEdit')){openEdit(car.open);return}
   const ht=t.closest('[data-htab]');if(ht){car.tab=ht.dataset.htab;$('#hin').innerHTML=hinText(S.movies[car.open],car.tab);return}
   const hg=t.closest('[data-hgo]');if(hg){const id=hg.dataset.hgo,j=car.items.findIndex(x=>x.id===id);
